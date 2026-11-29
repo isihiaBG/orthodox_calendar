@@ -148,8 +148,21 @@ _TITLE_RE = re.compile(r'(?<![А-Яа-я])(' + '|'.join(sorted(TITLES, key=len, 
                        + r')(?:\.|(?<=[Мм]чк)(?=\s))(\s*)(?=([А-Яа-я]*))', re.I)
 
 
+# Титлите за много светии — „Св. мчч.“ → „Светите мъченици“.
+PLURAL_TITLES = {'мчч', 'мцц', 'мчци', 'свщмчч', 'сщмчч', 'прпмчч', 'прмчч', 'вмчч', 'свтт',
+                 'прпп', 'препп', 'апп'}
+
+# Титли, които са и обикновени думи — с малка буква се разгъват само след „свети“.
+AMBIG_TITLES = {'прав'}
+
+
 def titles_text(txt):
     def rep(m):
+        # „прав." е и прилагателно: „съвършено прав. Несъмнено…“ (c03,
+        # 29.11.2026). С малка буква е титла само след „свети/света/светите“.
+        if m.group(1) in AMBIG_TITLES and not re.search(
+                r'(?<![А-Яа-я])[Сс]вет(?:и|а|ите)\s*$', m.string[:m.start()]):
+            return m.group(0)
         forms = TITLES[m.group(1).lower()]
         name = m.group(3).lower()
         fem = len(forms) > 1 and name[-1:] in ('а', 'я') and name not in SV_MALE
@@ -172,7 +185,21 @@ def expand_abbr(txt):
 
     def sv(m):
         low = m.group(3).lower()
-        w = 'света' if low[-1] in 'ая' and low not in SV_MALE else 'свети'
+        # „Св. мц. Татяна“ — родът е по титлата/името СЛЕД нея, не по „мц“
+        # (29.11.2026; беше „Свети мъченица“).
+        if low in TITLES and m.string[m.end():m.end() + 1] == '.':
+            forms = TITLES[low]
+            nxt = re.match(r'\.\s*([А-Яа-я]+)', m.string[m.end():])
+            name = nxt.group(1).lower() if nxt else ''
+            if len(forms) > 1:
+                low = name
+            elif forms[0].endswith('а'):
+                low = 'а'
+            else:
+                low = forms[0]
+        w = 'света' if low[-1:] in ('а', 'я') and low not in SV_MALE else 'свети'
+        if m.group(3).lower() in PLURAL_TITLES and m.string[m.end():m.end() + 1] == '.':
+            w = 'светите'
         if m.group(1)[0] == 'С':
             w = w.capitalize()
         return w + (m.group(2) or ' ') + m.group(3)

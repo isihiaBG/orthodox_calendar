@@ -577,7 +577,18 @@ String _deathWord(RegExpMatch m) {
   }
   // „Кир и Йоан", „Агапия, Хиония и Ирина" — множествено (но не
   // „Смоленски и Киевски").
-  final plural = _plural.hasMatch(ctx) || _twoNames.hasMatch(ctx);
+  var plural = _twoNames.hasMatch(ctx);
+  final pm = _plural.allMatches(ctx).toList();
+  if (pm.isNotEmpty && !plural) {
+    // „Свв. Андрей Кесарийски (+637), Ириней Лионски (…)" — титлата е за
+    // списъка, кръстчето е за ЕДИН (29.11.2026). Множествено само ако след
+    // титлата има повече от едно име (без „-ски").
+    final after = _capWord
+        .allMatches(ctx.substring(pm.last.end))
+        .where((n) => !n[0]!.endsWith('ски'))
+        .length;
+    plural = after != 1;
+  }
   final martyr = _martyr.hasMatch(ctx);
   final name = names.isEmpty ? '' : names.last[0]!.toLowerCase();
   final fem = !plural &&
@@ -903,10 +914,24 @@ void expandAbbr(SpokenText t) {
   bibleText(t);
   // „св." става „свети"/„света" по името след него.
   t.sub(_re(r'(?<![А-Яа-я])([Сс]в)\.(\s+)?([А-Яа-я]+)'), (m) {
-    final low = m[3]!.toLowerCase();
-    var w = 'аяАЯ'.contains(low[low.length - 1]) && !kSpeechSvMale.contains(low)
+    final title = m[3]!.toLowerCase();
+    var low = title;
+    // „Св. мц. Татяна" — родът е по титлата/името СЛЕД нея (pilot.sv, 29.11.2026).
+    final forms = kSpeechTitles[title];
+    final rest = m.input.substring(m.end);
+    if (forms != null && rest.startsWith('.')) {
+      if (forms.length > 1) {
+        low = RegExp(r'^\.\s*([А-Яа-я]+)').firstMatch(rest)?[1]?.toLowerCase() ?? '';
+      } else {
+        low = forms[0].endsWith('а') ? 'а' : forms[0];
+      }
+    }
+    var w = low.isNotEmpty &&
+            'ая'.contains(low[low.length - 1]) &&
+            !kSpeechSvMale.contains(low)
         ? 'света'
         : 'свети';
+    if (_pluralTitles.contains(title) && rest.startsWith('.')) w = 'светите';
     if (m[1]![0] == 'С') w = w[0].toUpperCase() + w.substring(1);
     return w + (m[2] ?? ' ') + m[3]!;
   });
@@ -939,6 +964,12 @@ void expandAbbr(SpokenText t) {
   t.sub(_re(r'(\d)\s*гл\.'), (m) => '${m[1]} глава');
   // Титлите — СЛЕД годините: „(ок. 306–373)" е тяхно правило.
   t.sub(_titleRe, (m) {
+    // „прав." е и прилагателно: „съвършено прав. Несъмнено…" (29.11.2026).
+    // С малка буква е титла само след „свети/света/светите".
+    if (_ambigTitles.contains(m[1]) &&
+        !_afterSvet.hasMatch(m.input.substring(0, m.start))) {
+      return m[0]!;
+    }
     final forms = kSpeechTitles[m[1]!.toLowerCase()]!;
     final name = m[3]!.toLowerCase();
     final fem = forms.length > 1 &&
@@ -959,6 +990,16 @@ void expandAbbr(SpokenText t) {
     return n < 10000 ? 'параграф ${cardinal(n)}' : m[0]!;
   });
 }
+
+/// Титли, които са и обикновени думи (pilot.AMBIG_TITLES).
+const _ambigTitles = {'прав'};
+final _afterSvet = RegExp(r'(?<![А-Яа-я])[Сс]вет(?:и|а|ите)\s*$', unicode: true);
+
+/// Титлите за много светии — „Св. мчч." → „Светите мъченици" (pilot.PLURAL_TITLES).
+const _pluralTitles = {
+  'мчч', 'мцц', 'мчци', 'свщмчч', 'сщмчч', 'прпмчч', 'прмчч', 'вмчч', 'свтт', //
+  'прпп', 'препп', 'апп',
+};
 
 final _titleRe = RegExp(
     '(?<![А-Яа-я])(${(kSpeechTitles.keys.toList()..sort((a, b) => b.length - a.length)).join('|')})'
@@ -1188,8 +1229,26 @@ void _phoneAbbr(SpokenText t) {
   t.sub(RegExp(r'(\d)\s*км(?![А-Яа-я])'), (m) => '${m[1]} километра');
 }
 
+/// Многоточието (автора, 28.11.2026: на места гласът казва „точка, точка,
+/// точка"). Залепено след дума („дума...") — пауза, остава. Иначе:
+/// - в началото / след кавичка или скоба („„... и от Сина") — маха се;
+/// - след „?", „!", „," и пр. („Господи!...") — маха се, знакът стига;
+/// - само между интервали („дума ... дума") — става запетая.
+/// ⚠ Поправките на автора („–, ... това") идват СЛЕД това — не се пипат.
+void _ellipsis(SpokenText t) {
+  t.sub(RegExp(r'\.{4,}|\.\s\.\s\.|…\.+|\.+…'), (_) => '...');
+  t.sub(RegExp(r'(^|[„"«(\[“])\s*(?:\.{3}|…)\s*'), (m) => m[1]!);
+  t.sub(RegExp(r'([?!,;:])\s*(?:\.{3}|…)'), (m) => m[1]!);
+  t.sub(RegExp(r'(?<=[^\s])\s+(?:\.{3}|…)(?=\s)'), (_) => ',');
+}
+
 SpokenText _forPhoneVoice(SpokenText t) {
+  // Кой говори („И:", „К:", „Ц:" в „Разговори…") — не се казва (автора,
+  // 28.11.2026: „И:" се чуваше като съюза „и", „К:" — не). Само една главна
+  // с двоеточие в началото или след края на изречение.
+  t.sub(RegExp(r'(?:^|(?<=[.!?…»“”"]\s))\s*[А-ЯЍ]:\s+'), (_) => '');
   _phoneAbbr(t);
+  _ellipsis(t);
   _colloquialNumbers(t);
   // Тирето между думи — като запетая, инак гласът ги слива (автора, 07.11.2026).
   t.sub(RegExp(',?[ \u00a0]+[–—][ \u00a0]+'), (_) => ', ');

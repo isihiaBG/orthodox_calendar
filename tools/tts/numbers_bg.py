@@ -260,8 +260,15 @@ def _death_word(m):
         return ''
     # „Кир и Йоан", „Агапия, Хиония и Ирина" — множествено (но не
     # „Смоленски и Киевски").
-    plural = bool(_PLURAL.search(ctx) or re.search(
-        r'[А-Я][а-я]+(?<!ски)\s+и\s+[А-Я][а-я]+(?<!ски)\s*$', ctx))
+    plural = bool(re.search(r'[А-Я][а-я]+(?<!ски)\s+и\s+[А-Я][а-я]+(?<!ски)\s*$', ctx))
+    pm = list(_PLURAL.finditer(ctx))
+    if pm and not plural:
+        # „Свв. Андрей Кесарийски (+637), Ириней Лионски (…)“ — титлата е за
+        # списъка, кръстчето е за ЕДИН (29.11.2026, c10). Множествено само ако
+        # след титлата има повече от едно име (без „-ски“).
+        after = [n for n in re.findall(r'[А-Я][а-я]+', ctx[pm[-1].end():])
+                 if not n.endswith('ски')]
+        plural = len(after) != 1
     martyr = bool(_MARTYR.search(ctx))
     name = names[-1].lower() if names else ''
     fem = not plural and name[-1:] in ('а', 'я') and name not in _MALE_A
@@ -271,7 +278,7 @@ def _death_word(m):
 
 
 # Мъжки имена на -а/-я — с тях числото остава в мъжки род („Сава I").
-_MALE_A = {'Сава', 'Никола', 'Илия', 'Лука', 'Фома', 'Никита', 'Кузма', 'Иона', 'Йона',
+_MALE_A_ROMAN = {'Сава', 'Никола', 'Илия', 'Лука', 'Фома', 'Никита', 'Кузма', 'Иона', 'Йона',
            'Захария', 'Иеремия', 'Исая', 'Осия', 'Софония', 'Авдия'}
 _NAME_ROMAN = re.compile(r'(?<![\w-])([А-Я][а-я]+(?:-[А-Я][а-я]+)?)\s+'
                          r'(?=[IVX])(X{0,3}(?:IX|IV|V?I{0,3}))(?:-(?:ви|ри|ти|ми|и))?(?![\w])')
@@ -282,7 +289,7 @@ def _name_roman(m):
     if not num:
         return m.group(0)
     last = name.split('-')[-1]
-    female = last[-1] in 'ая' and last not in _MALE_A
+    female = last[-1] in 'ая' and last not in _MALE_A_ROMAN
     return name + ' ' + ordinal(roman(num), 'f' if female else 'm')
 
 

@@ -522,20 +522,28 @@ def synth(k, speaker, text, budget, prev='', nxt='', kind=None):
     if left - need < budget['reserve']:
         sys.exit(f'⚠ Спрях: остават {left} кредита, абзацът иска ~{need:.0f}, '
                  f'резервът е {budget["reserve"]}. Продължава се със същата команда.')
-    for t in range(4):
-        r = requests.post(f'{API}/text-to-speech/{VOICES[speaker]["voice_id"]}/with-timestamps',
+    r = None
+    for t in range(6):
+        try:
+            r = requests.post(f'{API}/text-to-speech/{VOICES[speaker]["voice_id"]}/with-timestamps',
                           params={'output_format': f'pcm_{RATE}'},
                           headers={'xi-api-key': k},
                           json={'text': text, 'model_id': MODEL, 'voice_settings': s, 'seed': SEED,
                                 'previous_text': prev[-1000:], 'next_text': nxt[:1000]},
                           timeout=600)
+        except (requests.ConnectionError, requests.Timeout) as e:
+            # Прекъсната връзка (29.11.2026, c10) — не е отказ; опит пак.
+            print(f'  ⚠ връзката прекъсна ({e.__class__.__name__}), опит {t + 2}…', flush=True)
+            time.sleep(15 * (t + 1))
+            continue
         if r.status_code == 200:
             break
         if r.status_code in (401, 402, 403) or 'quota' in r.text:
             sys.exit(f'⚠ ElevenLabs отказа ({r.status_code}): {r.text[:300]}')
         time.sleep(10 * (t + 1))
     else:
-        sys.exit(f'⚠ ElevenLabs не отговаря: {r.status_code} {r.text[:300]}')
+        sys.exit(f'⚠ ElevenLabs не отговаря: {r.status_code} {r.text[:300]}' if r is not None
+                 else '⚠ Няма връзка с ElevenLabs. Продължава се със същата команда.')
     d = r.json()
     a = d['alignment']
     al = {'chars': a['characters'], 'start': a['character_start_times_seconds'],
