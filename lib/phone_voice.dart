@@ -157,6 +157,8 @@ class ReadingBlock {
 }
 
 final _tag = RegExp(r'<[^>]+>');
+/// Има ли какво да се чете — поне една буква или цифра.
+final _hasWord = RegExp(r'[\p{L}\p{N}]', unicode: true);
 final _href = RegExp(r'''href\s*=\s*["']([^"']*)["']''');
 
 /// HTML → [ReadingBlock]. Текстът е ТОЧНО като в четеца (`_plainOf`: без
@@ -445,7 +447,10 @@ class PhoneVoicePlayback implements ReadAloud {
     await PhoneVoice._tts.stop();
     if (gen != _gen) return;
     final text0 = spoken.text.trim();
-    if (text0.isEmpty) {
+    // „…тишина.” (Мат. 8:26). В…" — препратката е отделно изречение; без нея
+    // остава само „." и гласът казва „точка" (автора, 30.11.2026). Без нито
+    // една буква или цифра няма какво да се чете.
+    if (!_hasWord.hasMatch(text0)) {
       _started = true;
       _onDone();
       return;
