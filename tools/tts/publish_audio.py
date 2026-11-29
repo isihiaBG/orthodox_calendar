@@ -173,7 +173,8 @@ def main():
                     continue
                 r.raise_for_status()
                 break
-            except requests.exceptions.ConnectionError:
+            except (requests.exceptions.ConnectionError, requests.exceptions.Timeout):
+                # Бавната връзка (30.11.2026, ~18 KB/s) — изтеклото време също.
                 if attempt == 3:
                     raise
                 time.sleep(10)
@@ -188,19 +189,34 @@ def main():
 
     # ⚠ Качват се ШИФРОВАНИ (`.mp3x`, `.jsonx`) — свален с браузъра, файлът
     # е безсмислен; приложението го дешифрира при сваляне.
-    for p in todo:
-        for ext in ('mp3', 'json'):
-            name = f'{p}.{ext}x'
-            upload(name, keystream_xor((out / f'{p}.{ext}').read_bytes(), name),
+    # ⚠ По беседа: качва mp3, json и лекия вариант и ВЕДНАГА вписва беседата в
+    # манифеста и регистъра (30.11.2026, бавна връзка — качване от часове).
+    # Прекъсне ли, следващото пускане продължава от непокачените; докато
+    # една беседа се качва, регистърът още сочи нейното старо.
+    cur = {p: x for p, x in old.items() if p in parts}
+    for p in parts:
+        if p not in todo and p not in todo_low:
+            continue
+        if p in todo:
+            for ext in ('mp3', 'json'):
+                name = f'{p}.{ext}x'
+                upload(name, keystream_xor((out / f'{p}.{ext}').read_bytes(), name),
+                       'application/octet-stream')
+        if p in todo_low:
+            name = f'{p}.opusx'
+            upload(name, keystream_xor((out / f'{p}.opus').read_bytes(), name),
                    'application/octet-stream')
-    for p in todo_low:
-        name = f'{p}.opusx'
-        upload(name, keystream_xor((out / f'{p}.opus').read_bytes(), name),
-               'application/octet-stream')
-    # Манифестът — ПОСЛЕДЕН: докато частите се качват, старият още сочи старото.
-    upload(f'{a.book}.json', json.dumps({'parts': parts}, ensure_ascii=False).encode(),
+        cur[p] = parts[p]
+        upload(f'{a.book}.json', json.dumps({'parts': cur}, ensure_ascii=False).encode(),
+               'application/json')
+        assets = {x['name']: x for x in requests.get(
+            f'{API}/releases/{rel["id"]}/assets?per_page=100', headers=hd, timeout=60).json()}
+        update_index(hd, a.book, tag, cur)
+        print(f'✓ {p} — вписана', flush=True)
+    cur.update(parts)
+    upload(f'{a.book}.json', json.dumps({'parts': cur}, ensure_ascii=False).encode(),
            'application/json')
-    update_index(hd, a.book, tag, parts)
+    update_index(hd, a.book, tag, cur)
 
 
 def update_index(hd, book, tag, parts):
