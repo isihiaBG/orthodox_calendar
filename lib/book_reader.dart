@@ -2218,8 +2218,12 @@ class _BookReaderState extends State<BookReader>
   }
 
   /// Чистият текст на главата — по него се броят и разполагат съвпаденията.
-  static String _plainOf(String html) => html
-      .replaceAll(RegExp(r'<[^>]+>'), '')
+  // ⚠ Разкодирай знаците (`&gt;` → `>`): на екрана flutter_html ги показва
+  // разкодирани и изречението се търси там. С `-&gt;` в c11 („помисъл ->
+  // словесност -> действие“) цитатът не се намираше и изречението не
+  // светваше, докато се чете на глас (автора, 30.11.2026).
+  static String _plainOf(String html) => decodeEntities(html
+          .replaceAll(RegExp(r'<[^>]+>'), ''))
       .replaceAll(RegExp(r'\s+'), ' ')
       .trim();
 
