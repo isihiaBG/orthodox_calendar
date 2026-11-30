@@ -88,7 +88,7 @@ def settings(speaker, kind=None, text=''):
     speed = HEAD_SPEED.get(text, HEAD_SPEED['']) if titled else v.get('speed', 1.0)
     if not titled and kind in KIND_SPEED:
         speed = KIND_SPEED[kind]
-    return {'stability': v.get('stability', 0.85), 'similarity_boost': 0.75,
+    return {'stability': KIND_STABILITY.get(kind, v.get('stability', 0.85)), 'similarity_boost': 0.75,
             'style': v.get('style', 0.0), 'use_speaker_boost': True, 'speed': speed}
 
 
@@ -108,9 +108,12 @@ PINS = [
 
 # Темпо по вид блок. Посвещението — бавно (автора, 12.10.2026).
 KIND_SPEED = {'dedication': 0.85,
-              # Цс цитатите — еднакво и осезаемо по-бавно (автора, 29 и
-              # 30.11.2026: „като скоропоговорка“). ⚠ ElevenLabs не приема под 0.7.
-              'cs': 0.8}
+              # Цс цитатите — обичайната скорост: 0.8 и 0.7 карат гласа да
+              # „театралничи“ (изтънява, затихва); бавността идва от паузите
+              # (synth_cs). Избрано на слух от автора, 30.11.2026.
+              'cs': 0.92}
+# Цс цитатите — най-малко вариране (автора: „твърде артистично“).
+KIND_STABILITY = {'cs': 1.0}
 
 HEAD_SPEED = {'': 0.9, 'Вме\u0301сто, предисло\u0301вие.': 0.78,
               # Подзаглавието с Ивайло — без скоби, по-бавно (автора, 13.10.2026).
@@ -754,6 +757,72 @@ def silence(sec):
 CS_GAP = 0.25     # тишина между цс цитата и текста около него, с
 
 
+# ⚠⚠ ЦС ЦИТАТЪТ (проби с автора, 30.11.2026 — „преправя гласа, театралничи,
+# говори на руски“). Помогна:
+#   • българско изречение ПРЕДИ и СЛЕД цитата — гласът започва на български
+#     и не сменя езика; изреченията се изрязват по времената на знаците;
+#   • без кавички — иначе „играе“ цитат;
+#   • пауза след всеки препинателен знак (<break>) — иначе е „картечница“;
+#   • краят БЕЗ точка: цитатът продължава с „, и това́ е вси́чко.“ (изрязано),
+#     иначе последните думи се провлачват;
+#   • обичайната скорост; разтягане след генерирането звучи металически.
+# Не помогна: скорост 0.7–0.8 (театралничи), тежки ударения (чете по-бързо),
+# неутрални изречения около цитата и без контекст (развали „Госпо́д“).
+CS_LEAD = 'И така́, проро́кът пи́ше сле́дното. '
+CS_END = ', и това́ е вси́чко.'
+CS_TAIL = ' Това́ са ду́мите на проро́ка.'
+CS_BREAK = ' <break time="0.4s" />'
+CS_QUOTES = '„“”"«»'
+# Слепени на ръка цитати (монтаж, одобрен от автора): откъс от текста на
+# цитата → файл в CACHE; подравняването е знак срещу знак с текста.
+CS_PINS = [
+    ('стоя́й на огра́де адама́нтове', 'pin_c15_17'),   # c15 17–18, Амос — проба „3“ (30.11.2026)
+    ('учиню́ адама́нта среде́', 'pin_c15_18'),
+]
+
+
+def synth_cs(k, speaker, core, budget, prev='', nxt=''):
+    """Цс цитат → (pcm, подравняване към core). Виж бележката отгоре."""
+    for needle, name in CS_PINS:
+        if needle in core:
+            pcm_p, al_p = CACHE / f'{name}.pcm', CACHE / f'{name}.json'
+            if not pcm_p.exists():
+                sys.exit(f'⚠ Липсва слепеният цитат {pcm_p.name} (CS_PINS).')
+            al = json.loads(al_p.read_text())
+            if ''.join(al['chars']) != core:
+                sys.exit(f'⚠ {pcm_p.name}: текстът на цитата се е сменил — слепи го наново.')
+            return pcm_p.read_bytes(), al
+    out, where = [CS_LEAD], []
+    pos = len(CS_LEAD)
+    body = core.rstrip(CS_QUOTES + '.:;, ')
+    for i, c in enumerate(core):
+        if i >= len(body) or c in CS_QUOTES:
+            where.append(None)
+            continue
+        where.append(pos)
+        out.append(c)
+        pos += 1
+        if c in ',:;.' and i + 1 < len(body) and body[i + 1] == ' ':
+            out.append(CS_BREAK)
+            pos += len(CS_BREAK)
+    sent = ''.join(out) + CS_END + CS_TAIL
+    audio, al = synth(k, speaker, sent, budget, prev, nxt, 'cs')
+    if ''.join(al['chars']) != sent:
+        sys.exit(f'⚠ Цс цитат: подравняването не съвпада с текста ({len(al["chars"])}/{len(sent)}).')
+    a0 = len(CS_LEAD)
+    t0 = (al['end'][a0 - 2] + al['start'][a0]) / 2
+    last = max(w for w in where if w is not None)
+    t1 = al['end'][last] + 0.12
+    pcm = audio[int(t0 * RATE) * 2:int(t1 * RATE) * 2]
+    st, en, prev_t = [], [], 0.0
+    for w in where:
+        if w is None:
+            st.append(prev_t); en.append(prev_t)
+        else:
+            st.append(al['start'][w] - t0); en.append(al['end'][w] - t0); prev_t = en[-1]
+    return pcm, {'chars': list(core), 'start': st, 'end': en}
+
+
 def synth_part(k, bl, text, base, spans, budget, prev='', nxt=''):
     """Парчето → (pcm, подравняване). Без цс цитат в него — едно извикване
     (кешът е същият като досега). С цитат — отрязъци: цитатът с вида 'cs'
@@ -776,8 +845,11 @@ def synth_part(k, bl, text, base, spans, budget, prev='', nxt=''):
             pcm += silence(CS_GAP)
             t += CS_GAP
         is_cs = any(x <= a and b <= y for x, y in slow)
-        audio, al = synth(k, bl['speaker'], core, budget, prev + text[:a], text[b:] + ' ' + nxt,
-                          'cs' if is_cs else bl['kind'])
+        if is_cs:
+            audio, al = synth_cs(k, bl['speaker'], core, budget, prev + text[:a], text[b:] + ' ' + nxt)
+        else:
+            audio, al = synth(k, bl['speaker'], core, budget, prev + text[:a], text[b:] + ' ' + nxt,
+                              bl['kind'])
         if len(al['chars']) != len(core):
             print(f'  ⚠ отрязък: подравняването е {len(al["chars"])} знака, текстът {len(core)}')
         chars += list(seg[:lead]); st += [t] * lead; en += [t] * lead
