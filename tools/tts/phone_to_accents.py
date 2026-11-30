@@ -54,8 +54,12 @@ def main():
         if re.search(r'\|\s*(главна|малка|преди:|след:)', rest):
             cond.append(line)
             continue
-        if ' ' in line.split(' | ')[0].split(' = ')[0].strip():
+        head = line.split(' | ')[0]
+        key = head.split(' = ')[0] if ' = ' in head else re.sub(r' (тире|двойна|латинска)$', '', head)
+        if ' ' in key.strip():
             continue                              # израз, не дума
+        # ⚠ Начинът („бЕсовски тире“) не е част от ключа — до 30.11.2026 тези
+        # редове се пропускаха като изрази и ударенията им не стигаха до тук.
         w, i = x.lower(), idx(x)
         if i is None:
             two.append(x)
