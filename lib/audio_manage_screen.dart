@@ -391,7 +391,7 @@ class _AudioManageScreenState extends State<AudioManageScreen> {
       if (missing.isNotEmpty) {
         // И обновява остарелите (AudioBook.pendingParts, автора 30.11.2026).
         return act(Icons.download, 'Свали останалите', book.bytesOf(book.pendingParts()),
-            () => askAudioDownloadAll(context, book), AppColors.textSecondary);
+            () => askAudioDownloadAll(context, book, withUpdates: true), AppColors.textSecondary);
       }
       if (outdated.isNotEmpty) {
         return act(Icons.update, 'Обнови (нови версии)', book.bytesOf(outdated),

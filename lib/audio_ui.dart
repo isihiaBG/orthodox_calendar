@@ -110,9 +110,11 @@ Future<bool> askAudioDelete(BuildContext context, AudioBook book, String part,
 
 /// „Свали всички" — питане с общия размер, после сваляне поред. Общо за
 /// етикета „↓ всички" и за менюто ⋮.
-Future<void> askAudioDownloadAll(BuildContext context, AudioBook book) async {
-  // Новите И обновените — едно действие (виж AudioBook.pendingParts).
-  final todo = book.pendingParts();
+/// [withUpdates] — и обновява остарелите (само общото „Свали всички" в
+/// управлението на звука, автора 30.11.2026).
+Future<void> askAudioDownloadAll(BuildContext context, AudioBook book,
+    {bool withUpdates = false}) async {
+  final todo = withUpdates ? book.pendingParts() : book.missingParts();
   if (todo.isEmpty) return;
   final fresh = book.missingParts().length, upd = todo.length - fresh;
   final bytes = todo.fold<int>(0, (a, p) => a + book.sizeOf(p));
@@ -140,7 +142,7 @@ Future<void> askAudioDownloadAll(BuildContext context, AudioBook book) async {
   );
   if (ok != true) return;
   final messenger = ScaffoldMessenger.maybeOf(context);
-  final err = await book.downloadAll();
+  final err = await book.downloadAll(todo);
   messenger?.showSnackBar(SnackBar(content: Text(err ?? 'Звукът е свален.')));
 }
 
@@ -680,7 +682,7 @@ class AudioDownloadAllButton extends StatelessWidget {
           inner = Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(Icons.download, size: 14, color: fg),
             const SizedBox(width: 3),
-            Text('всички · ${audioSizeLabel(book.bytesOf(book.pendingParts()))}', style: muted),
+            Text('всички · ${audioSizeLabel(book.bytesOf(missing))}', style: muted),
           ]);
           tap = () => _ask(context);
         } else if (outdated.isNotEmpty) {
@@ -759,7 +761,7 @@ class AudioMoreButton extends StatelessWidget {
               value: 'download',
               padding: pad,
               child: row(Icons.download,
-                  'Свали останалите (${audioSizeLabel(book.bytesOf(book.pendingParts()))})')),
+                  'Свали останалите (${audioSizeLabel(book.bytesOf(missing))})')),
         if (onSelect != null)
           PopupMenuItem(
               value: 'select',
