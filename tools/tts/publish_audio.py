@@ -84,11 +84,32 @@ def make_low(mp3):
     ⚠ `-application voip` — настройката на Opus за глас (музиката в края е
     отделен плейър, в записите я няма)."""
     opus = mp3.with_suffix('.opus')
-    if not opus.exists() or opus.stat().st_mtime < mp3.stat().st_mtime:
+    # ⚠⚠ Прекъснато кодиране оставяше ОТРЯЗАН .opus с по-нова дата от MP3-то —
+    # и той минаваше за готов: c04 спираше на 552-рата от 836 секунди, по
+    # средата на абзаца, и телефонът прескачаше към следващата беседа (автора,
+    # 30.11.2026). Затова: във временен файл, преименуване накрая, и сверка на
+    # дължината всеки път — също и на вече готовия.
+    if not opus.exists() or opus.stat().st_mtime < mp3.stat().st_mtime \
+            or abs(_duration(opus) - _duration(mp3)) > 1.0:
+        tmp = opus.with_suffix('.opus.part')
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(mp3), '-ac', '1',
                         '-c:a', 'libopus', '-b:a', f'{LOW_KBPS}k', '-application', 'voip',
-                        str(opus)], check=True)
+                        '-f', 'opus', str(tmp)], check=True)
+        tmp.replace(opus)
+    a, b = _duration(mp3), _duration(opus)
+    if abs(a - b) > 1.0:
+        sys.exit(f'{opus.name}: {b:.1f} s, а MP3-то е {a:.1f} s — лекият вариант е отрязан')
     return opus
+
+
+def _duration(path):
+    """Дължината в секунди (ffprobe); 0 при нечетим файл."""
+    r = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration',
+                        '-of', 'csv=p=0', str(path)], capture_output=True, text=True)
+    try:
+        return float(r.stdout.strip())
+    except ValueError:
+        return 0.0
 
 
 def token():
