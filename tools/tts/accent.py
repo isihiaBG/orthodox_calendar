@@ -154,12 +154,28 @@ def book_blocks(epub):
         for i, b in enumerate(blocks):
             if b['kind'] == 'grouphead' and i + 1 < len(blocks) and blocks[i + 1]['_lab']:
                 b['speaker'] = blocks[i + 1]['speaker']
+        # Речта на антихриста (c10) — с гласа на разказвача, за да е ясно, че
+        # е друг персонаж, не о. Калиник (автора, 30.11.2026). От абзаца с
+        # началото до абзаца с края включително.
+        for f, first, last in NARRATOR_SPEECH:
+            if Path(name).stem != f:
+                continue
+            a = next((i for i, b in enumerate(blocks) if b['text'].startswith(first)), None)
+            z_ = next((i for i, b in enumerate(blocks) if b['text'].rstrip().endswith(last)), None)
+            if a is None or z_ is None or z_ < a:
+                sys.exit(f'NARRATOR_SPEECH: не намирам {f} „{first}“ … „{last}“')
+            for b in blocks[a:z_ + 1]:
+                b['speaker'] = 'narrator'
         for b in blocks:
             del b['_lab']
         if blocks:
             out.append((Path(name).stem, blocks))
     out.append(('notes', note_blocks(z)))
     return out
+
+
+# Цитирана реч на друг персонаж — чете я разказвачът: (файл, начало, край).
+NARRATOR_SPEECH = [('c10', '”Вие всички сте призвани за богове', 'Кажете ми кой съм аз, кой? ”')]
 
 
 NOTES_SKIP = HERE / 'notes_skip.txt'
