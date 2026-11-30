@@ -86,10 +86,10 @@ def speak(shown):
     # Номерът на стих пред цитиран стих („2. А земята беше…“, c12) е
     # отделно „изречение“; гласът го четеше „втора“. Стихът е от мъжки род
     # (автора, 30.11.2026) — „Втори.“; също „в стих 4“ → „в стих четвърти“.
-    m = re.fullmatch(r'\s*([1-9]\d{0,2})\.\s*', shown)
+    m = re.fullmatch(r'\s*([„"“«]?\s*)([1-9]\d{0,2})\.\s*', shown)
     if m:
-        w = ordinal(int(m.group(1)), 'm')
-        return w[0].upper() + w[1:] + '.'
+        w = ordinal(int(m.group(2)), 'm')
+        return m.group(1) + w[0].upper() + w[1:] + '.'
     shown = re.sub(r'(?<![А-Яа-я])(стих)\s+([1-9]\d{0,2})(?![\d:–-])',
                    lambda m: f'{m.group(1)} {ordinal(int(m.group(2)), "m")}', shown)
     return expand_abbr(cs_translit.convert(shown))
