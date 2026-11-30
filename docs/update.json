@@ -1,12 +1,30 @@
 {
- "build": 2209,
- "apk": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2209.apk",
- "size": 121911068,
- "sha256": "663b1219e877604b27e4d3feb6c8db9e8d280678794139e067fc7cb5b27b4e27",
- "apk_gz": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2209.apk.gz",
- "gz_size": 106992416,
- "date": "2026-10-28",
+ "build": 2240,
+ "apk": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2240.apk",
+ "size": 132713888,
+ "sha256": "434a1cc6fe9249c07cc95a222c10258ef33331a4d272cf2b1c9206815cb0343e",
+ "apk_gz": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2240.apk.gz",
+ "gz_size": 117175161,
+ "date": "2026-11-30",
  "news": [
+  {
+   "build": 2240,
+   "date": "30 ноември 2026",
+   "items": [
+    "„Разговори…“ е озвучена изцяло, а звукът на беседите е обновен: поправени ударения, по-бавни църковнославянски цитати. „Свали всички“ сваля новите беседи и обновява старите.",
+    "Гласът на устройството: над 1500 поправки на ударенията, по-естествени години и числа, разгънати съкращения.",
+    "Молитвослов: Малкият параклис по Канонника; отметките са подредени по извор."
+   ]
+  },
+  {
+   "build": 2229,
+   "date": "31 октомври 2026",
+   "items": [
+    "Четене на глас и без запис — с гласа на устройството, безплатно, за всички четива; записите остават като по-хубавото „екстра“.",
+    "Житията завършват със звън на камбани и пеене, а следващото почва върху затихването; тропарите и кондаците — по желание.",
+    "Знак „днес“ в дневния и месечния изглед; плъзгачи за скорост и височина на гласа."
+   ]
+  },
   {
    "build": 2209,
    "date": "27 октомври 2026",
