@@ -165,7 +165,7 @@ def book_blocks(epub):
             if a is None or z_ is None or z_ < a:
                 sys.exit(f'NARRATOR_SPEECH: не намирам {f} „{first}“ … „{last}“')
             for b in blocks[a:z_ + 1]:
-                b['speaker'] = 'narrator'
+                b['speaker'] = 'narrator_live'   # разказвачът, по-жив (eleven_voices.json)
         for b in blocks:
             del b['_lab']
         if blocks:

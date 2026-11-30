@@ -89,7 +89,7 @@ def settings(speaker, kind=None, text=''):
     if not titled and kind in KIND_SPEED:
         speed = KIND_SPEED[kind]
     return {'stability': v.get('stability', 0.85), 'similarity_boost': 0.75,
-            'style': 0.0, 'use_speaker_boost': True, 'speed': speed}
+            'style': v.get('style', 0.0), 'use_speaker_boost': True, 'speed': speed}
 
 
 # 0.78 се оказа „инфантилно флегматично" за беседа 1 (автора) — общото е
