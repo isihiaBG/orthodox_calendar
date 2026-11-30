@@ -89,7 +89,7 @@ def main():
     print(f'\nс две ударения — пропуснати ({len(two)}): ' + ', '.join(two))
     print(f'с условие — пропуснати ({len(cond)})')
     if write and add:
-        lines = [f'\n# {len(add)} ударения от речника на телефона (тестовия режим, автора), 29.11.2026']
+        lines = [f'\n# {len(add)} ударения от речника на телефона (тестовия режим, автора), ' + __import__('datetime').date.today().strftime('%d.%m.%Y')]
         lines += [w[:i] + w[i].upper() + w[i + 1:] for w, i in add.items()]
         with ACCENTS.open('a') as f:
             f.write('\n'.join(lines) + '\n')
