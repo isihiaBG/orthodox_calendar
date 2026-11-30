@@ -192,6 +192,12 @@ def main():
                             requests.delete(f'{API}/releases/assets/{x["id"]}', headers=hd,
                                             timeout=60)
                     continue
+                # 408 (GitHub не дочака тялото при бавна връзка) и 5xx — пак
+                # (30.11.2026: c02 гръмна с 408 на първия опит).
+                if (r.status_code == 408 or r.status_code >= 500) and attempt < 3:
+                    print(f'  ⚠ {name}: {r.status_code}, нов опит ({attempt + 2} от 4)')
+                    time.sleep(30)
+                    continue
                 r.raise_for_status()
                 break
             except (requests.exceptions.ConnectionError, requests.exceptions.Timeout):
