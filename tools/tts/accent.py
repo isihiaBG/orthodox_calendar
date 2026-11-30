@@ -29,6 +29,7 @@ from pathlib import Path
 import requests
 
 from pilot import expand_abbr
+from numbers_bg import ordinal
 import cs_translit
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -82,6 +83,15 @@ def split_sentences(text):
 
 def speak(shown):
     """Показаният текст → текстът за гласа (без ударенията)."""
+    # Номерът на стих пред цитиран стих („2. А земята беше…“, c12) е
+    # отделно „изречение“; гласът го четеше „втора“. Стихът е от мъжки род
+    # (автора, 30.11.2026) — „Втори.“; също „в стих 4“ → „в стих четвърти“.
+    m = re.fullmatch(r'\s*([1-9]\d{0,2})\.\s*', shown)
+    if m:
+        w = ordinal(int(m.group(1)), 'm')
+        return w[0].upper() + w[1:] + '.'
+    shown = re.sub(r'(?<![А-Яа-я])(стих)\s+([1-9]\d{0,2})(?![\d:–-])',
+                   lambda m: f'{m.group(1)} {ordinal(int(m.group(2)), "m")}', shown)
     return expand_abbr(cs_translit.convert(shown))
 
 
