@@ -111,9 +111,16 @@ Future<bool> askAudioDelete(BuildContext context, AudioBook book, String part,
 /// „Свали всички" — питане с общия размер, после сваляне поред. Общо за
 /// етикета „↓ всички" и за менюто ⋮.
 Future<void> askAudioDownloadAll(BuildContext context, AudioBook book) async {
-  final todo = book.missingParts();
+  // Новите И обновените — едно действие (виж AudioBook.pendingParts).
+  final todo = book.pendingParts();
   if (todo.isEmpty) return;
+  final fresh = book.missingParts().length, upd = todo.length - fresh;
   final bytes = todo.fold<int>(0, (a, p) => a + book.sizeOf(p));
+  String gl(int n) => n == 1 ? 'глава' : 'глави';
+  final what = [
+    if (fresh > 0) 'звука на $fresh ${gl(fresh)}, ${fresh == 1 ? 'която още я няма' : 'които още ги няма'} на устройството',
+    if (upd > 0) 'новата версия на $upd ${gl(upd)}',
+  ].join(', и ');
   final palette = ReaderTheme.palette;
   final ok = await showDialog<bool>(
     context: context,
@@ -121,8 +128,7 @@ Future<void> askAudioDownloadAll(BuildContext context, AudioBook book) async {
       backgroundColor: palette.sheet,
       title: Text('Сваляне на звука', style: TextStyle(color: palette.ink, fontSize: 19)),
       content: Text(
-        'Да сваля ли звука на всички ${todo.length} '
-        '${todo.length == 1 ? 'глава' : 'глави'}, които още ги няма на устройството? '
+        'Да сваля ли $what? '
         'Общо ${audioSizeLabel(bytes)}, безплатно. После се слушат и без интернет.',
         style: TextStyle(color: palette.ink, fontSize: 16, height: 1.35),
       ),
@@ -674,7 +680,7 @@ class AudioDownloadAllButton extends StatelessWidget {
           inner = Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(Icons.download, size: 14, color: fg),
             const SizedBox(width: 3),
-            Text('всички · ${audioSizeLabel(book.bytesOf(missing))}', style: muted),
+            Text('всички · ${audioSizeLabel(book.bytesOf(book.pendingParts()))}', style: muted),
           ]);
           tap = () => _ask(context);
         } else if (outdated.isNotEmpty) {
@@ -753,7 +759,7 @@ class AudioMoreButton extends StatelessWidget {
               value: 'download',
               padding: pad,
               child: row(Icons.download,
-                  'Свали останалите (${audioSizeLabel(book.bytesOf(missing))})')),
+                  'Свали останалите (${audioSizeLabel(book.bytesOf(book.pendingParts()))})')),
         if (onSelect != null)
           PopupMenuItem(
               value: 'select',

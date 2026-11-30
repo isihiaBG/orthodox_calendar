@@ -479,6 +479,11 @@ class AudioBook {
           if (!k.startsWith('note') && !_downloaded.contains(k)) k
       ]..sort((a, b) => a == 'title' ? -1 : b == 'title' ? 1 : a.compareTo(b));
 
+  /// „Свали всички": несвалените, после свалените с по-нова версия. Едно
+  /// действие за всичко — иначе след „Свали всички" остава напомняне за
+  /// обновяване и човек не разбира какво още иска (автора, 30.11.2026).
+  List<String> pendingParts() => [...missingParts(), ...outdatedParts()];
+
   /// Свалените глави (без бележките), в реда на книгата — за изтриването на
   /// няколко или на всички наведнъж.
   List<String> downloadedParts() => [
@@ -514,7 +519,7 @@ class AudioBook {
   /// Сваля всички несвалени глави една след друга. Връща грешка или `null`.
   Future<String?> downloadAll([List<String>? parts]) async {
     if (bulkTotal != null) return null;
-    final todo = parts ?? missingParts();
+    final todo = parts ?? pendingParts();
     bulkTotal = todo.length;
     bulkDone = 0;
     _bulkBytes = todo.fold(0, (a, p) => a + sizeOf(p));
