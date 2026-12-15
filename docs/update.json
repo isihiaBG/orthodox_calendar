@@ -1,12 +1,20 @@
 {
- "build": 2240,
- "apk": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2240.apk",
- "size": 132713888,
- "sha256": "434a1cc6fe9249c07cc95a222c10258ef33331a4d272cf2b1c9206815cb0343e",
- "apk_gz": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2240.apk.gz",
- "gz_size": 117175161,
- "date": "2026-11-30",
+ "build": 2241,
+ "apk": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2241.apk",
+ "size": 132715704,
+ "sha256": "69c324b2795e995a0f4f5b16223575cc0072971681da70bbfe2785e861fe65bd",
+ "apk_gz": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2241.apk.gz",
+ "gz_size": 117177278,
+ "date": "2026-12-15",
  "news": [
+  {
+   "build": 2241,
+   "date": "1 декември 2026",
+   "items": [
+    "Гласът на устройството: още над 100 поправки на ударенията (житието на прп. Порфирий Кавсокаливит и други).",
+    "„Разговори…“: поправено ударение в първата беседа."
+   ]
+  },
   {
    "build": 2240,
    "date": "30 ноември 2026",
