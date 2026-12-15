@@ -1,12 +1,19 @@
 {
- "build": 2241,
- "apk": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2241.apk",
- "size": 132715704,
- "sha256": "69c324b2795e995a0f4f5b16223575cc0072971681da70bbfe2785e861fe65bd",
- "apk_gz": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2241.apk.gz",
- "gz_size": 117177278,
+ "build": 2242,
+ "apk": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2242.apk",
+ "size": 132721052,
+ "sha256": "220d20527c4f731e97adc96864b1bed9f310fa3b6070d3e691fae413fa6407d1",
+ "apk_gz": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2242.apk.gz",
+ "gz_size": 117182768,
  "date": "2026-12-15",
  "news": [
+  {
+   "build": 2242,
+   "date": "15 декември 2026",
+   "items": [
+    "Гласът на устройството: още около 350 поправки на ударенията и изговора (житията на св. Вонифатий, вмц. Екатерина и други)."
+   ]
+  },
   {
    "build": 2241,
    "date": "1 декември 2026",
