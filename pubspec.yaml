@@ -239,3 +239,8 @@ hooks:
   user_defines:
     sqlite3:
       source: system
+
+# audio_service с кръпка (19.12.2026) — виж third_party/audio_service/PATCHED.md
+dependency_overrides:
+  audio_service:
+    path: third_party/audio_service
