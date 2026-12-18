@@ -240,6 +240,8 @@ final _noSplit = {
   'напр', 'др', 'сл', 'пр', 'р', 'ок', 'бел', 'вл', 'ст', 'изд', 'т.е',
   // Само тук (маркирането): „в с. Скрино", „гр. Солун".
   'с', 'гр',
+  // Двусловната книга „Прем. Солом. 4:9" (без връзка), само тук (18.12.2026).
+  'прем',
   // Разгъваните само за гласа (_phoneAbbr, 28.11.2026) — пред име или число.
   // Тези, след които може да свърши изречение („губ.", „свещ.", „ред."), НЕ.
   'нар', 'кн', 'ул', 'бр', 'л', 'лл', 'поч', 'нач', 'кр', 'канд', 'посл',
@@ -252,7 +254,10 @@ final _sentEnd = RegExp('[.!?…]+[»“”"\')\\]]*(?=\\s+[„"«(–—-]?\\s*
 final _wordBefore = RegExp(r'([А-Яа-яA-Za-z.]+)$');
 
 /// Изреченията на текста като (начало, край). Нов ред също дели.
-List<(int, int)> splitSentences(String text) {
+/// Вътре във връзка [links] изречението НЕ свършва: „(срв. Прем. Солом. 4:9)"
+/// се делеше след „Прем." и препратката оставаше разкъсана — нито се
+/// разгъваше, нито се прескачаше (автора, 18.12.2026).
+List<(int, int)> splitSentences(String text, [List<SpeechLink> links = const []]) {
   final out = <(int, int)>[];
   var lineStart = 0;
   for (final line in text.split('\n')) {
@@ -268,6 +273,8 @@ List<(int, int)> splitSentences(String text) {
       // (автора, 28.11.2026: пауза между „свети апостол" и името).
       // ⚠ Еднобуквеното не: „пр.н.е. В Рим" свършва („е" е в списъка).
       final tail = word.contains('.') ? word.substring(word.lastIndexOf('.') + 1) : '';
+      final at = lineStart + m.start;
+      if (links.any((l) => l.$1 <= at && at < l.$2 - 1)) continue;
       final closers = m[0]!.replaceAll(RegExp('[»“”"\')\\]]+\$'), '');
       if (m[0]!.startsWith('.') && closers.length == 1 &&
           (_noSplit.contains(word) || (tail.length > 1 && _noSplit.contains(tail)) ||
@@ -342,7 +349,7 @@ class PhoneVoicePlayback implements ReadAloud {
       {int prayerBlock = -1}) {
     final sents = <PhoneSentence>[];
     for (var b = 0; b < blocks.length; b++) {
-      for (final (s, e) in splitSentences(blocks[b].text)) {
+      for (final (s, e) in splitSentences(blocks[b].text, blocks[b].links)) {
         sents.add((b, s, e));
       }
     }

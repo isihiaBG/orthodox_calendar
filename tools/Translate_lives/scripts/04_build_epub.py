@@ -228,6 +228,29 @@ def bulgarian_bible_links(s):
     return RE_BIBLE_HREF.sub(repl, s), n
 
 
+def link_plain_bible_refs(oebps):
+    """Препратките към Писанието, които в книгата са САМО ТЕКСТ (без href
+    от azbyka) — „(срв. Прем. Солом. 4:9)" в житието на свт. Николай: не се
+    отваряха, а гласът на телефона не ги разгъваше (автора, 18.12.2026).
+    Правилото е общото за проекта — `tools/bible_refs/linkify.py`; то пипа
+    само текста извън съществуващите <a> и не пипа атрибутите. Само в
+    <body>. Връща броя на новите връзки."""
+    sys.path.insert(0, os.path.join(PROJECT_DIR, "..", "bible_refs"))
+    import linkify
+    table = linkify.abbreviations()
+    stats = {}
+    for path in sorted(glob.glob(os.path.join(oebps, "Text", "*.xhtml"))):
+        s = open(path, encoding="utf-8").read()
+        i = s.find("<body")
+        if i < 0:
+            continue
+        out = s[:i] + linkify.link(s[i:], table, stats)
+        if out != s:
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(out)
+    return sum(stats.get(k, 0) for k in ("links", "cont", "named", "chapters"))
+
+
 def rebuild_file(path, rel, blocks, notes_bg, html_title, extra, problems):
     s = open(path, encoding="utf-8").read()
     before_paras = len(RE_PARA.findall(s))
@@ -1267,6 +1290,11 @@ def process(vol, dry, epub3=False):
     n_split = split_notes(oebps)
     if n_split:
         print("  бележки, изнесени в отделни файлове: %d" % n_split)
+
+    # ⚠ СЛЕД split_notes — бележките вече са в свои файлове в Text/.
+    n_bl = link_plain_bible_refs(oebps)
+    if n_bl:
+        print("  нови връзки към Писанието (бяха само текст): %d" % n_bl)
 
     # ВНИМАНИЕ на реда: apply_meta превежда toc.ncx, а to_epub3 прави
     # nav.xhtml ОТ него. Обърнати, съдържанието в EPUB 3 излиза на руски.
