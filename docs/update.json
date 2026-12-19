@@ -1,12 +1,19 @@
 {
- "build": 2243,
- "apk": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2243.apk",
- "size": 132725360,
- "sha256": "1f4b142ebd2026d736f142b2c08bd746c62713a64a60465b4a1705c1db06ffd1",
- "apk_gz": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2243.apk.gz",
- "gz_size": 117188076,
- "date": "2026-12-18",
+ "build": 2244,
+ "apk": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2244.apk",
+ "size": 132725456,
+ "sha256": "d9515a6276e40ad7727fc65513b8b6173ed74e967c5881bb885f8a61f27151c8",
+ "apk_gz": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2244.apk.gz",
+ "gz_size": 117188131,
+ "date": "2026-12-20",
  "news": [
+  {
+   "build": 2244,
+   "date": "20 декември 2026",
+   "items": [
+    "Четене на глас: след затваряне на плейъра известието за звука горе на екрана вече се маха, а телефонът не остава буден и не хаби батерия; същото става и след 3 минути на пауза."
+   ]
+  },
   {
    "build": 2243,
    "date": "18 декември 2026",
