@@ -44,7 +44,7 @@ s{font-size:.72em;color:var(--no);font-weight:400;margin-left:3px}
 <p>Три текста за Рождество Христово. Докосни дума, за да преместиш ударението ѝ. Предложението на DeepSeek остава записано до твоята поправка.</p>
 <div id="bar"><i></i></div><div id="st">Зареждам…</div></header>
 <nav id="nav"></nav>
-<main><p id="msg" role="status"></p><p class="key" id="key"></p><div id="out"></div></main>
+<main><p id="msg" role="status"></p><p class="key" id="where" role="status"></p><p class="key" id="key"></p><div id="out"></div></main>
 <div id="sh" hidden role="dialog" aria-label="Ударение на думата"><div></div></div>
 <script>{
 const $=q=>document.querySelector(q),esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -54,6 +54,7 @@ const vow=w=>[...w].flatMap((c,i)=>V.includes(c.toLowerCase())?[i]:[]);
 let R=[],W=[],by={},view='text',part='',flt='todo',cur=null,ready=false,db=null;
 const saved={},pend={},busy={};              // част → {ключ: запис}
 try{view=localStorage.pv||'text';part=localStorage.pp||''}catch{}
+try{const q=JSON.parse(localStorage.pos||'{}');if(q.view){view=q.view;part=q.part||part}}catch{}
 const ent=o=>pend[o.p]?.[o.key]||busy[o.p]?.[o.key]||saved[o.p]?.[o.key];
 const now=o=>{const e=ent(o);return e?e.to:o.ds};
 const seen=o=>!!ent(o),fixed=o=>{const e=ent(o);return !!e&&e.to!==o.ds};
@@ -69,11 +70,16 @@ const load=async()=>{
   const tm=setTimeout(()=>msg('Записаните поправки още не са заредени. Изчаквам връзка…'),10000);
   ps.forEach(p=>db.doc('parts/'+p).onSnapshot(s=>{
     saved[p]=s.data()?.m||{};
-    if(!s.metadata.fromCache){got.add(p);has[p]=s.exists||has[p];if(got.size===ps.length&&!ready){ready=true;clearTimeout(tm);msg('')}}
+    if(!s.metadata.fromCache){got.add(p);has[p]=s.exists||has[p];if(got.size===ps.length&&!ready){ready=true;clearTimeout(tm);msg('');fromDb()}}
     refresh();
   },e=>{ready=false;clearTimeout(tm);msg('Връзката със записа прекъсна ('+e.code+'). Презареди страницата.')}));
 };
 const has={};
+// Мястото от базата (от друго устройство) печели, ако е по-ново от това тук.
+const fromDb=()=>db.doc('pos/me').get().then(s=>{const q=s.data();if(!q||(q.at||0)<=(P.at||0))return;
+  P={...P,...q,text:{...P.text,...q.text}};view=q.view||view;part=q.part||part;
+  try{localStorage.pos=JSON.stringify(P);localStorage.pv=view;localStorage.pp=part}catch{}
+  draw()}).catch(()=>{});
 const msg=t=>$('#msg').textContent=t;
 const flush=async p=>{
   if(busy[p]||!pend[p])return;
@@ -123,29 +129,59 @@ const row=(g,i)=>{const o=g[0],mix=g.some(x=>now(x)!==now(o));
 const pass=g=>flt==='all'||(flt==='todo'?!g.every(seen):flt==='fix'?g.some(fixed):g[0].k===2);
 const nav=()=>{const b=(k,v,t,on)=>`<button data-${k}="${v}" aria-pressed="${on}">${t}</button>`;
   $('#nav').innerHTML=b('view','text','Текст',view==='text')+b('view','list','Списък',view==='list')+'<span style="width:12px"></span>'+
-  (view==='text'?[...new Map(R.map(r=>[r.p,r.t]))].map(([p])=>b('part',p,({1136:'Сказание',1137:'Слово',1138:'Влъхвите'})[p]||p,p===part)).join('')
+  (view==='text'?[...new Map(R.map(r=>[r.p,r.t]))].map(([p])=>b('part',p,({1136:'Сказание',1137:'Слово',1138:'Влъхвите'})[p]||p,p===part)).join('')+'<span style="width:12px"></span><button data-first>Първата непрегледана</button>'
   :[['todo','Непрегледани'],['two','Двузначни'],['fix','Поправени'],['all','Всички']].map(([f,t])=>b('flt',f,t,f===flt)).join(''))};
 const para=b=>{let h='',l=0;for(const o of b.o){h+=esc(b.x.slice(l,o.s))+`<u id="w${o.i}" class="${cls(o)}" data-i="${o.i}">${word(o)}</u>`;l=o.s+o.w.length}return h+esc(b.x.slice(l))};
 const draw=()=>{nav();shut();
   if(view==='text'){
     $('#key').innerHTML='<span class="s1">предложено от DeepSeek</span> · <span class="s2">двузначна дума</span> · <span class="ok">потвърдено</span> · <span class="fx">поправено</span><s>старото</s>. Неоцветените са от речниците и също могат да се поправят.';
-    $('#out').innerHTML=R.map((b,i)=>b.p!==part?'':`<section class="${b.k==='head'?'h':''}"><p class="p">${para(b)}</p>${b.o.some(o=>o.k)?`<button data-ok="${i}">Останалите в абзаца са верни</button>`:''}</section>`).join('');
+    $('#out').innerHTML=R.map((b,i)=>b.p!==part?'':`<section data-bi="${i}" class="${b.k==='head'?'h':''}"><p class="p">${para(b)}</p>${b.o.some(o=>o.k)?`<button data-ok="${i}">Останалите в абзаца са верни</button>`:''}</section>`).join('');
   }else{G=groups();
     $('#key').textContent='Докосни вярното изписване. Синята рамка е предложението; докоснеш ли него, го потвърждаваш. Двузначните думи са поотделно, защото зависят от смисъла.';
     const L=G.map((g,i)=>pass(g)?`<div class="row ${g.every(seen)?'done':''}" id="g${i}">${row(g,i)}</div>`:'').join('');
     $('#out').innerHTML=L||'<p>Тук няма думи.</p>'}
-  refresh()};
+  refresh();setTimeout(restore,30);document.fonts?.ready.then(()=>setTimeout(restore,30))};
 const refresh=()=>{stat();
   if(view==='text'){for(const b of R)if(b.p===part)for(const o of b.o){const e=$('#w'+o.i),h=word(o),c=cls(o)+(cur===o?' cur':'');if(e&&(e._h!==h+c)){e.innerHTML=h;e.className=c;e._h=h+c}}
     document.querySelectorAll('[data-ok]').forEach(b=>{b.disabled=!R[b.dataset.ok].o.some(o=>o.k&&o.ds>=0&&!seen(o))})}
   else document.querySelectorAll('.row').forEach(r=>{const i=+r.id.slice(1),g=G[i],h=row(g,i);if(r._h!==h){const f=document.activeElement,v=r.contains(f)?f.dataset.v:null;r.innerHTML=h;r._h=h;r.classList.toggle('done',g.every(seen));if(v!=null)r.querySelector(`[data-v="${v}"]`)?.focus()}})};
+// Мястото в прегледа (автора, 21.12.2026: „губя много време да намеря докъде
+// съм стигнал“). Пази се горната видима дума за всяка част и за списъка —
+// на устройството (localStorage) и в базата (pos/me), за да важи и на друго.
+let P={view:'text',part:'',text:{},list:{}},restoring=false,posT=0;
+try{P={...P,...JSON.parse(localStorage.pos||'{}')}}catch{}
+const navH=()=>$('#nav').getBoundingClientRect().bottom;
+const topWord=()=>{const y=navH()+4;
+  if(view==='text'){for(const u of document.querySelectorAll('#out u')){if(u.getBoundingClientRect().bottom>y){const o=W[u.dataset.i];return {key:o.key,bi:o.bi}}}}
+  else for(const r of document.querySelectorAll('.row')){if(r.getBoundingClientRect().bottom>y)return {key:G[+r.id.slice(1)][0].key}}
+  return null};
+const savePos=()=>{if(restoring)return;clearTimeout(posT);posT=setTimeout(()=>{const t=topWord();if(!t)return;
+  if(view==='text')P.text[part]={...t,at:Date.now()};else P.list={...t,flt,at:Date.now()};
+  P.view=view;P.part=part;P.at=Date.now();
+  try{localStorage.pos=JSON.stringify(P)}catch{}
+  if(db&&ready)db.doc('pos/me').set(P).catch(()=>{})},700)};
+addEventListener('scroll',savePos,{passive:true});
+const goTo=el=>{if(!el)return false;restoring=true;
+  scrollTo(0,el.getBoundingClientRect().top+scrollY-navH()-12);
+  setTimeout(()=>{restoring=false},300);return true};
+const restore=()=>{
+  if(view==='text'){const t=P.text[part];if(!t)return;
+    const o=W.find(x=>x.key===t.key);
+    if(!goTo(o?$('#w'+o.i):document.querySelector(`[data-bi="${t.bi}"]`)))return;
+    $('#where').textContent='Продължаваш оттам, докъдето беше стигнал.';setTimeout(()=>$('#where').textContent='',6000)}
+  else{const t=P.list;if(!t?.key)return;
+    const gi=G.findIndex(g=>g.some(o=>o.key===t.key));goTo(gi>=0?$('#g'+gi):null)}};
+const firstTodo=()=>{const o=W.find(x=>x.p===part&&x.k&&x.ds>=0&&!seen(x));
+  if(!o){$('#where').textContent='В тази част няма непрегледани предложения.';return}
+  goTo($('#w'+o.i));$('#where').textContent=''};
 const shut=()=>{cur=null;$('#sh').hidden=true};
 const open=o=>{cur=o;const n=by[o.w.toLowerCase()].length;
   $('#sh>div').innerHTML=`<p class="c">${ctx(o)}</p>${chips(o,'s')}${trail(o)}`+(n>1?`<label><input type="checkbox" id="all" ${o.k===2?'':'checked'}> За всички ${n} срещания на думата в трите текста</label>`:'')+`<div class="f"><button data-nx>Следваща непрегледана</button><button data-x>Затвори</button></div>`;
   $('#sh').hidden=false;refresh()};
 document.addEventListener('click',ev=>{const t=ev.target.closest('button,u');if(!t)return;const d=t.dataset;
-  if(d.view){view=d.view;try{localStorage.pv=view}catch{}draw()}
-  else if(d.part){part=d.part;try{localStorage.pp=part}catch{}draw();scrollTo(0,0)}
+  if(d.view){view=d.view;try{localStorage.pv=view}catch{}scrollTo(0,0);draw()}
+  else if(d.part){part=d.part;try{localStorage.pp=part}catch{}scrollTo(0,0);draw()}
+  else if('first' in d)firstTodo()
   else if(d.flt){flt=d.flt;draw();scrollTo(0,0)}
   else if(d.ok)choose(R[d.ok].o.filter(o=>o.k&&o.ds>=0&&!seen(o)));
   else if(d.i)open(W[d.i]);
