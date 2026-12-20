@@ -23,6 +23,7 @@ from pathlib import Path
 
 import accent as A
 import accent_life as L
+import remap_izbori as R
 
 TL = A.ROOT / 'tools/Translate_lives'
 
@@ -77,6 +78,7 @@ def main():
     for p in (src[0], mp, cp, epub, A.ROOT / 'assets/lives_index.json'):
         shutil.copy2(p, bak)
 
+    R.remember(a.book, [b['text'] for c in json.loads(mp.read_text()) for b in c['blocks']])
     src[0].write_text(src[0].read_text().replace(a.old, a.new))
     run('scripts/04_build_epub.py', '--vol', vol, cwd=TL)
     built = TL / 'Output' / epub.name
