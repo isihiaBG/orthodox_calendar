@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="bg"><head><meta charset="utf-8">
+<title>Преглед на ударенията</title>
+<meta name="claude:search" content="Страница за преглед и поправка на ударенията в три слова за Рождество Христово преди запис. Показва текста с ударенията и списък на предложените от DeepSeek; с едно докосване ударението се потвърждава или мести, а първоначалното предложение остава видимо.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Noto+Serif:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f5f3f7,#1b1820);--card:light-dark(#fdfcfe,#26222d);--ink:light-dark(#2b2533,#e6e0ec);--dim:light-dark(#675f72,#aaa1b6);--line:light-dark(#d9d3e0,#423b4d);--top:light-dark(#5b2348,#3d1931);--ds:light-dark(#1a5aa6,#8dbcf5);--dsb:light-dark(#dfeafa,#22344d);--am:light-dark(#9a2c78,#f09ad2);--amb:light-dark(#f8e0f1,#4a2340);--ok:light-dark(#1c6b4a,#86d6ae);--okb:light-dark(#dcf1e6,#1e3d30);--no:light-dark(#b3261e,#ff9d94)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--top);color:#f7eef4;padding:22px max(4vw,16px) 18px}
+h1{font:600 32px/1.1 "Noto Serif",Georgia,serif;margin:0 0 6px}
+header p{margin:0;max-width:68ch}
+#bar{height:10px;border-radius:5px;background:#ffffff33;margin-top:14px;overflow:hidden}#bar i{display:block;height:100%;width:0;background:#f3b8dc}
+#st{font-size:14px;margin-top:6px}
+nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding:8px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px}
+button{font:600 15px "Noto Sans",system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:6px 14px;cursor:pointer}
+button[aria-pressed=true]{background:var(--top);color:#f7eef4;border-color:var(--top)}
+button:disabled{opacity:.5}:focus-visible{outline:3px solid var(--ds);outline-offset:2px}
+main{max-width:860px;margin:auto;padding:18px 16px 260px}
+.key{font-size:14px;color:var(--dim);margin:0 0 16px}
+.p{font:19px/1.85 "Noto Serif",Georgia,serif;margin:0}.h .p{font-weight:600;font-size:22px}
+section{margin-bottom:26px}section>button{margin-top:8px;font-size:14px}
+u{text-decoration:none;cursor:pointer;border-radius:4px}
+.s1{background:var(--dsb);color:var(--ds)}.s2{background:var(--amb);color:var(--am)}.sn{outline:2px dashed var(--no)}
+.ok{background:none;color:inherit;border-bottom:2px solid var(--ok)}.fx{background:var(--okb);color:var(--ok);font-weight:600}
+s{font-size:.72em;color:var(--no);font-weight:400;margin-left:3px}
+.cur{outline:3px solid var(--ds)}
+.row{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px;content-visibility:auto;contain-intrinsic-size:auto 120px}
+.row.done{border-color:var(--ok)}
+.c{font-family:"Noto Serif",Georgia,serif;color:var(--dim);margin:0 0 8px;overflow-wrap:anywhere}.c b{color:var(--ink)}
+.v{display:flex;flex-wrap:wrap;gap:8px}.v button{font:600 18px "Noto Serif",Georgia,serif;line-height:1.2}
+.v small{display:block;font:400 13px "Noto Sans",sans-serif;color:var(--dim)}
+.v .on{background:var(--okb);border:2px solid var(--ok);color:var(--ok)}.v .ds{border-color:var(--ds)}
+.t{font-size:14px;margin:8px 0 0;color:var(--dim)}
+#sh{position:fixed;inset:auto 0 0;z-index:3;background:var(--card);border-top:3px solid var(--top);padding:14px max(4vw,16px) max(16px,env(safe-area-inset-bottom));max-height:60vh;overflow:auto}
+#sh[hidden]{display:none}#sh>div{max-width:828px;margin:auto}
+#sh label{display:flex;gap:10px;align-items:center;min-height:44px}#sh input{width:22px;height:22px}
+.f{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+#msg{color:var(--no);font-weight:600;margin:0 0 12px}#msg:empty{display:none}
+</style></head><body>
+<header><h1>Преглед на ударенията</h1>
+<p>Три текста за Рождество Христово. Докосни дума, за да преместиш ударението ѝ. Предложението на DeepSeek остава записано до твоята поправка.</p>
+<div id="bar"><i></i></div><div id="st">Зареждам…</div></header>
+<nav id="nav"></nav>
+<main><p id="msg" role="status"></p><p class="key" id="key"></p><div id="out"></div></main>
+<div id="sh" hidden role="dialog" aria-label="Ударение на думата"><div></div></div>
+<script>{
+const $=q=>document.querySelector(q),esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const V='аеиоуъюяѝ',AC='\u0301';
+const put=(w,i)=>i<0?w:w.slice(0,i+1)+AC+w.slice(i+1);
+const vow=w=>[...w].flatMap((c,i)=>V.includes(c.toLowerCase())?[i]:[]);
+let R=[],W=[],by={},view='text',part='',flt='todo',cur=null,ready=false,db=null;
+const saved={},pend={},busy={};              // част → {ключ: запис}
+try{view=localStorage.pv||'text';part=localStorage.pp||''}catch{}
+const ent=o=>pend[o.p]?.[o.key]||busy[o.p]?.[o.key]||saved[o.p]?.[o.key];
+const now=o=>{const e=ent(o);return e?e.to:o.ds};
+const seen=o=>!!ent(o),fixed=o=>{const e=ent(o);return !!e&&e.to!==o.ds};
+const name={0:'речникът',1:'DeepSeek',2:'DeepSeek'};
+const load=async()=>{
+  const r=await fetch('data.json');if(!r.ok)throw Error(r.status);R=await r.json();
+  R.forEach((b,bi)=>{b.o=b.w.map(([s,w,k,ds,raw])=>{const o={p:b.p,bi,s,w,k,ds,raw,key:b.b+'_'+s,i:W.length};W.push(o);(by[w.toLowerCase()]??=[]).push(o);return o})});
+  if(!R.some(b=>b.p===part))part=R[0].p;
+  draw();
+  db=await claude.use('db');
+  if(!db)return msg('Записването не е достъпно в този изглед. Отвори страницата, влязъл в профила си в claude.ai.');
+  const ps=[...new Set(R.map(b=>b.p))],got=new Set();
+  const tm=setTimeout(()=>msg('Записаните поправки още не са заредени. Изчаквам връзка…'),10000);
+  ps.forEach(p=>db.doc('parts/'+p).onSnapshot(s=>{
+    saved[p]=s.data()?.m||{};
+    if(!s.metadata.fromCache){got.add(p);has[p]=s.exists||has[p];if(got.size===ps.length&&!ready){ready=true;clearTimeout(tm);msg('')}}
+    refresh();
+  },e=>{ready=false;clearTimeout(tm);msg('Връзката със записа прекъсна ('+e.code+'). Презареди страницата.')}));
+};
+const has={};
+const msg=t=>$('#msg').textContent=t;
+const flush=async p=>{
+  if(busy[p]||!pend[p])return;
+  const m=busy[p]=pend[p];delete pend[p];
+  for(let t=0;;t++){try{
+    const d=db.doc('parts/'+p);
+    if(has[p])await d.update({m});else{await d.set({m});has[p]=true}
+    saved[p]={...saved[p],...m};delete busy[p];msg('');break;
+  }catch(e){
+    if(t<4){await new Promise(r=>setTimeout(r,1500*(t+1)));continue}
+    pend[p]={...m,...pend[p]};delete busy[p];msg('Последната поправка НЕ е записана ('+(e.code||e)+'). Не затваряй страницата; следващото докосване ще опита пак.');return}}
+  stat();flush(p);
+};
+const choose=(os,pick)=>{
+  if(!ready){msg('Изчакай поправките да се заредят и опитай пак.');return}
+  const at=new Date().toISOString();
+  for(const o of os){const e=ent(o),to=pick??o.ds;
+    if(e&&e.to===to)continue;
+    const n={w:o.w,ds:o.ds,raw:o.raw,k:o.k,to,at};
+    if(e)n.h=[...(e.h||[]),{to:e.to,at:e.at}];
+    (pend[o.p]??={})[o.key]=n}
+  new Set(os.map(o=>o.p)).forEach(flush);refresh();
+};
+const stat=()=>{
+  const a=W.filter(o=>o.k),d=a.filter(seen).length,f=W.filter(fixed).length,wait=Object.keys(pend).length+Object.keys(busy).length;
+  $('#bar i').style.width=100*d/Math.max(1,a.length)+'%';
+  $('#st').textContent=`Прегледани ${d} от ${a.length} предложения · поправени ${f}`+(wait?' · записвам…':ready?' · записано':'');
+};
+const cls=o=>fixed(o)?'fx':seen(o)?'ok':o.ds<0&&o.k?'sn':o.k?'s'+o.k:'';
+const word=o=>esc(put(o.w,now(o)))+(fixed(o)?`<s>${esc(put(o.w,o.ds))}</s>`:'');
+const ctx=o=>{const x=R[o.bi].x,e=o.s+o.w.length;let a=Math.max(0,o.s-70),z=Math.min(x.length,e+70);
+  while(a>0&&x[a-1]!==' ')a--;while(z<x.length&&x[z]!==' ')z++;
+  return (a?'…':'')+esc(x.slice(a,o.s))+'<b>'+esc(put(o.w,now(o)))+'</b>'+esc(x.slice(e,z))+(z<x.length?'…':'')};
+const chips=(o,g)=>'<div class="v">'+vow(o.w).map(i=>`<button data-g="${g}" data-v="${i}" class="${seen(o)&&now(o)===i?'on':''} ${o.ds===i?'ds':''}" aria-pressed="${seen(o)&&now(o)===i}">${esc(put(o.w,i))}${o.ds===i?`<small>${name[o.k]}</small>`:''}</button>`).join('')+'</div>';
+const trail=o=>{const e=ent(o),t=[];
+  if(o.k&&o.raw>=0&&o.raw!==o.ds)t.push(`На това място DeepSeek е дал „${put(o.w,o.raw)}“; изравнено е с другите срещания на думата.`);
+  if(o.ds<0)t.push('DeepSeek не е дал ударение.');
+  if(fixed(o))t.push(`Поправено: „${put(o.w,o.ds)}“ (${name[o.k]}) → „${put(o.w,e.to)}“.`);
+  else if(e)t.push('Потвърдено.');
+  return t.length?`<p class="t">${esc(t.join(' '))}</p>`:''};
+let G=[];
+const groups=()=>{const u=new Set(),g=[];
+  for(const o of W){if(o.k===2)g.push([o]);else if(o.k===1||(!o.k&&fixed(o))){const w=o.w.toLowerCase()+(o.k?'':'0');if(!u.has(w)){u.add(w);g.push(by[o.w.toLowerCase()].filter(x=>x.k===o.k))}}}
+  return g};
+const row=(g,i)=>{const o=g[0],mix=g.some(x=>now(x)!==now(o));
+  return `<p class="c">${ctx(o)}</p>${chips(o,i)}${trail(o)}${g.length>1?`<p class="t">Среща се ${g.length} пъти; изборът важи за всички.${mix?' В момента местата са с различни ударения.':''}</p>`:''}`};
+const pass=g=>flt==='all'||(flt==='todo'?!g.every(seen):flt==='fix'?g.some(fixed):g[0].k===2);
+const nav=()=>{const b=(k,v,t,on)=>`<button data-${k}="${v}" aria-pressed="${on}">${t}</button>`;
+  $('#nav').innerHTML=b('view','text','Текст',view==='text')+b('view','list','Списък',view==='list')+'<span style="width:12px"></span>'+
+  (view==='text'?[...new Map(R.map(r=>[r.p,r.t]))].map(([p])=>b('part',p,({1136:'Сказание',1137:'Слово',1138:'Влъхвите'})[p]||p,p===part)).join('')
+  :[['todo','Непрегледани'],['two','Двузначни'],['fix','Поправени'],['all','Всички']].map(([f,t])=>b('flt',f,t,f===flt)).join(''))};
+const para=b=>{let h='',l=0;for(const o of b.o){h+=esc(b.x.slice(l,o.s))+`<u id="w${o.i}" class="${cls(o)}" data-i="${o.i}">${word(o)}</u>`;l=o.s+o.w.length}return h+esc(b.x.slice(l))};
+const draw=()=>{nav();shut();
+  if(view==='text'){
+    $('#key').innerHTML='<span class="s1">предложено от DeepSeek</span> · <span class="s2">двузначна дума</span> · <span class="ok">потвърдено</span> · <span class="fx">поправено</span><s>старото</s>. Неоцветените са от речниците и също могат да се поправят.';
+    $('#out').innerHTML=R.map((b,i)=>b.p!==part?'':`<section class="${b.k==='head'?'h':''}"><p class="p">${para(b)}</p>${b.o.some(o=>o.k)?`<button data-ok="${i}">Останалите в абзаца са верни</button>`:''}</section>`).join('');
+  }else{G=groups();
+    $('#key').textContent='Докосни вярното изписване. Синята рамка е предложението; докоснеш ли него, го потвърждаваш. Двузначните думи са поотделно, защото зависят от смисъла.';
+    const L=G.map((g,i)=>pass(g)?`<div class="row ${g.every(seen)?'done':''}" id="g${i}">${row(g,i)}</div>`:'').join('');
+    $('#out').innerHTML=L||'<p>Тук няма думи.</p>'}
+  refresh()};
+const refresh=()=>{stat();
+  if(view==='text'){for(const b of R)if(b.p===part)for(const o of b.o){const e=$('#w'+o.i),h=word(o),c=cls(o)+(cur===o?' cur':'');if(e&&(e._h!==h+c)){e.innerHTML=h;e.className=c;e._h=h+c}}
+    document.querySelectorAll('[data-ok]').forEach(b=>{b.disabled=!R[b.dataset.ok].o.some(o=>o.k&&o.ds>=0&&!seen(o))})}
+  else document.querySelectorAll('.row').forEach(r=>{const i=+r.id.slice(1),g=G[i],h=row(g,i);if(r._h!==h){const f=document.activeElement,v=r.contains(f)?f.dataset.v:null;r.innerHTML=h;r._h=h;r.classList.toggle('done',g.every(seen));if(v!=null)r.querySelector(`[data-v="${v}"]`)?.focus()}})};
+const shut=()=>{cur=null;$('#sh').hidden=true};
+const open=o=>{cur=o;const n=by[o.w.toLowerCase()].length;
+  $('#sh>div').innerHTML=`<p class="c">${ctx(o)}</p>${chips(o,'s')}${trail(o)}`+(n>1?`<label><input type="checkbox" id="all" ${o.k===2?'':'checked'}> За всички ${n} срещания на думата в трите текста</label>`:'')+`<div class="f"><button data-nx>Следваща непрегледана</button><button data-x>Затвори</button></div>`;
+  $('#sh').hidden=false;refresh()};
+document.addEventListener('click',ev=>{const t=ev.target.closest('button,u');if(!t)return;const d=t.dataset;
+  if(d.view){view=d.view;try{localStorage.pv=view}catch{}draw()}
+  else if(d.part){part=d.part;try{localStorage.pp=part}catch{}draw();scrollTo(0,0)}
+  else if(d.flt){flt=d.flt;draw();scrollTo(0,0)}
+  else if(d.ok)choose(R[d.ok].o.filter(o=>o.k&&o.ds>=0&&!seen(o)));
+  else if(d.i)open(W[d.i]);
+  else if('x' in d){shut();refresh()}
+  else if('nx' in d){const l=W.filter(o=>o.p===part&&o.k&&!seen(o)),n=l.find(o=>o.i>cur.i)||l[0];if(n){open(n);$('#w'+n.i).scrollIntoView({block:'center'})}else{shut();refresh()}}
+  else if(d.g==='s'){const o=cur,os=$('#all')?.checked?by[o.w.toLowerCase()]:[o];choose(os,+d.v);if(cur===o&&ready)open(o)}
+  else if(d.g)choose(G[d.g],+d.v)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cur){shut();refresh()}});
+addEventListener('claude:export',e=>e.detail.setRows('#out',W.filter(o=>o.k||fixed(o)).map(o=>({'Част':o.p,'Дума':o.w,'Предложено':put(o.w,o.ds),'Сега':put(o.w,now(o)),'Преглед':fixed(o)?'поправено':seen(o)?'потвърдено':''}))));
+load().catch(e=>msg('Текстът не се зареди: '+e.message));
+}</script></body></html>

@@ -18,9 +18,11 @@ import json
 import re
 import sys
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import accent as A
+from numbers_bg import cardinal, ordinal
 
 # ⚠ Не се внася от phone_to_accents.py — той се изпълнява още при внасянето.
 PHONE = A.ROOT / 'assets/speech/phone_accents.txt'
@@ -57,24 +59,43 @@ def phone_words(dic, words):
     return {w: i for w, i in out.items() if w not in bad}
 
 
+# Препратка към Писанието в скоби — „(Мат. 2:1)“, „(Пс. 23:4; Пс. 31:2)“.
+# НЕ се чете (автора, 20.12.2026: накъсва словото); на екрана остава.
+_REF1 = r'(?:(?:срв|вж)\. ?)?(?:[1-4] ?)?[А-Я][а-я]+\.?(?: [а-я]+)* ?\d+(?:[:–,; -]+\d+)*'
+REF = re.compile(r'\s*\(\s*' + _REF1 + r'(?:\s*;\s*' + _REF1 + r')*\s*\.?\)')
+# Препратка в самото изречение, само с глава — чете се с думи.
+BARE = {'Бит.': 'Битие'}
+_BARE = re.compile(r'(' + '|'.join(map(re.escape, BARE)) + r') (\d+)(?![\d:])')
+
+
+def speak(shown):
+    t = REF.sub('', shown)
+    t = _BARE.sub(lambda m: f'книга {BARE[m[1]]}, {ordinal(int(m[2]), "f")} глава', t)
+    t = re.sub(r'(?<![\d:–-])(\d+)(?= дни\b)', lambda m: cardinal(int(m[1])), t)
+    t = re.sub(r'\s+([.,;:])', r'\1', re.sub(r'\s+', ' ', t))
+    return A.speak(t)
+
+
 def blocks(z, name):
     t = z.read(name).decode()
     t = t[t.find('<body'):]
     t = re.sub(r'<a [^>]*note(\d+)\.xhtml[^>]*>.*?</a>',
                lambda m: '\ue000' + m.group(1) + '\ue001', t, flags=re.S)
-    out, csl = [], 0
+    out, hymns = [], []
     for m in re.finditer(r'<(h\d|p|div)([^>]*)>(.*?)</\1>', t, re.S):
         tag, attrs, inner = m.groups()
         plain = A._plain(inner)
         if not A.WORD.search(A.NOTE.sub('', plain)):
             continue
-        if 'data-prayer="csl"' in attrs:
-            csl += 1
+        # Тропарите и кондаците не се четат (автора, 20.12.2026) — с края на
+        # текста започва музикалният преход.
+        if 'data-prayer=' in attrs:
+            hymns.append(plain[:40])
             continue
         parts, sents, pos = [], [], 0
         for piece in A.split_sentences(plain):
             shown = A.NOTE.sub(r'\1', piece).strip()
-            spoken = A.speak(A.NOTE.sub('', piece).strip())
+            spoken = speak(A.NOTE.sub('', piece).strip())
             if not spoken:
                 continue
             if parts:
@@ -82,11 +103,11 @@ def blocks(z, name):
             parts.append(spoken)
             sents.append([pos, pos + len(spoken), shown, [int(n) for n in A.NOTE.findall(piece)]])
             pos += len(spoken)
-        head = tag.startswith('h') or 'data-prayer="head"' in attrs or len(out) < 2
+        head = tag.startswith('h') or len(out) < 2
         out.append({'kind': 'head' if head else 'text', 'speaker': 'narrator',
                     'text': ' '.join(parts), 'sents': sents})
-    if csl:
-        print(f'  ⚠ {name}: пропуснати църковнославянски блокове: {csl}')
+    if hymns:
+        print(f'  {Path(name).stem}: не се четат (песнопения): {hymns}')
     return out
 
 
@@ -133,12 +154,15 @@ def main():
                 batches.append(batch); batch, size = [], 0
             batch.append(it); size += len(it[1])
         batches.append(batch)
-        for k, b in enumerate(batches, 1):
-            for bid, v in A.ask(key, b).items():
-                llm.setdefault(bid, {}).update(v)
-                cache[bid] = {str(s): i for s, i in llm[bid].items()}
-            cache_p.write_text(json.dumps(cache, ensure_ascii=False))
-            print(f'  {k}/{len(batches)}', flush=True)
+        with ThreadPoolExecutor(8) as ex:
+            for k, res in enumerate(ex.map(lambda b: A.ask(key, b), batches), 1):
+                if not res:
+                    print('  ⚠ партида без отговор — пусни пак')
+                for bid, v in res.items():
+                    llm.setdefault(bid, {}).update(v)
+                    cache[bid] = {str(s): i for s, i in llm[bid].items()}
+                cache_p.write_text(json.dumps(cache, ensure_ascii=False))
+                print(f'  {k}/{len(batches)}', flush=True)
         A.consensus(chapters, dic, llm)
         todo, pend, n = pass_()
 
