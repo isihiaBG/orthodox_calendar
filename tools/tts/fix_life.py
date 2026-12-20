@@ -93,6 +93,20 @@ def main():
     cache = json.loads(cp.read_text())
     cache[nb] = {str(move(int(s))): i for s, i in cache.get(ob, {}).items() if move(int(s)) is not None}
     cp.write_text(json.dumps(cache, ensure_ascii=False))
+    # Свалените избори на автора (apply_izbori.py) — на новия bid, иначе
+    # accent_life.py спира (изборът е за текст, който вече го няма).
+    ip = A.WORK / f'{a.book}_izbori.json'
+    if ip.exists():
+        izb, out = json.loads(ip.read_text()), {}
+        for k, v in izb.items():
+            b, s = re.fullmatch(r'(.+)_(\d+)', k).groups()
+            if b != ob:
+                out[k] = v
+            elif move(int(s)) is None:
+                print('⚠ отпада свален избор за сменена дума:', k, v['w'])
+            else:
+                out[f'{nb}_{move(int(s))}'] = v
+        ip.write_text(json.dumps(out, ensure_ascii=False, indent=0))
     parts = [c['file'].split('_')[-1] for c in json.loads(mp.read_text())]
     print(run('accent_life.py', a.book, *parts, cwd=A.ROOT / 'tools/tts'))
     print(run('review_life.py', a.book, 'review/udareniya', cwd=A.ROOT / 'tools/tts'))
