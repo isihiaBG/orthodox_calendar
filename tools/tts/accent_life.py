@@ -76,6 +76,10 @@ def speak(shown):
     return A.speak(t)
 
 
+# Записани преди забавянето (narrator_slovo, 0.92 — автора, 21.12.2026).
+RECORDED = {('zhitia12', '1136'): 'narrator'}
+
+
 def blocks(z, name):
     t = z.read(name).decode()
     t = t[t.find('<body'):]
@@ -104,7 +108,7 @@ def blocks(z, name):
             sents.append([pos, pos + len(spoken), shown, [int(n) for n in A.NOTE.findall(piece)]])
             pos += len(spoken)
         head = tag.startswith('h') or len(out) < 2
-        out.append({'kind': 'head' if head else 'text', 'speaker': 'narrator',
+        out.append({'kind': 'head' if head else 'text', 'speaker': 'narrator_slovo',
                     'text': ' '.join(parts), 'sents': sents})
     if hymns:
         print(f'  {Path(name).stem}: не се четат (песнопения): {hymns}')
@@ -154,7 +158,12 @@ def main():
         hit = [n for n in z.namelist() if n.endswith(f'/index_split_{p}.xhtml')]
         if len(hit) != 1:
             sys.exit(f'{p}: намерени {len(hit)} файла')
-        chapters.append((Path(hit[0]).stem, blocks(z, hit[0])))
+        bl = blocks(z, hit[0])
+        # Вече записаните остават с гласа, с който са записани — иначе поправка
+        # на едно парче би излязла с друго темпо.
+        for x in bl:
+            x['speaker'] = RECORDED.get((a.book, p), x['speaker'])
+        chapters.append((Path(hit[0]).stem, bl))
 
     cache_p = A.WORK / f'{a.book}_llm.json'
     cache = json.loads(cache_p.read_text()) if cache_p.exists() else {}

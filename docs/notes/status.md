@@ -51,6 +51,9 @@
   изпратени 28 654 знака, кредити 159 683 → 147 073. Слушане:
   https://claude.ai/artifact/Knnhs2MEhvQgi9rpjjbewe (`review/make_player.py index_split_1136 zhitia12 64`).
   Чака слушане от автора; после музикален преход, `publish_audio.py` (ASSETS: zhitia12).
+- **Темпо (автора, 21.12, след 1136):** 1.0 „излъчва леко напрежение“ — следващите слова с
+  `narrator_slovo` (същият Adrien, speed 0.92). 1136 е закован на `narrator` (`RECORDED` в
+  accent_life.py), за да не се смени темпото при поправка на парче.
 - **21.12: авторът завърши прегледа на 1136 („Сказание…“).** 592 избора са свалени
   (`apply_izbori.py zhitia12 <db_list .jsonl>` → `work/zhitia12_izbori.json`), а
   `accent_life.py` вече ги слага сам при всяко пускане (спира, ако избор е за стар
