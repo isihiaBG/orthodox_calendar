@@ -163,6 +163,9 @@ def main():
                     cache[bid] = {str(s): i for s, i in llm[bid].items()}
                 cache_p.write_text(json.dumps(cache, ensure_ascii=False))
                 print(f'  {k}/{len(batches)}', flush=True)
+    # И без --llm: отговорите са в кеша сурови, а без уеднаквяването повторното
+    # пускане връща отхвърлените („Йеро́ним“) — мълчаливо.
+    if llm:
         A.consensus(chapters, dic, llm)
         todo, pend, n = pass_()
 
