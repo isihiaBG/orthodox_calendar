@@ -41,19 +41,18 @@ def align(t, t2):
     return pos
 
 
-def main():
-    book, src, dest = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3])
+def remap(book, lines):
+    """→ (операции за db_write, {част: m върху текущия текст}, пренесени, отпаднали)."""
     cur = {}                                     # част → {bid: текст}
     for c in json.loads((A.WORK / f'{book}_marked.json').read_text()):
         cur[c['file'].split('_')[-1]] = {A.bid_of(b['text']): b['text'] for b in c['blocks']}
     remember(book, [t for v in cur.values() for t in v.values()])
     hist = json.loads(HIST(book).read_text())
-    ops, moved, lost = [], 0, 0
-    for line in src.read_text().splitlines():
+    ops, docs, moved, lost = [], {}, 0, 0
+    for line in lines:
         doc = json.loads(line)
         part, m = doc['id'], doc['data'].get('m', {})
-        now, upd = cur[part], {}
-        new = {}
+        now, upd, new = cur[part], {}, {}
         for k, v in m.items():
             bid, s = re.fullmatch(r'(.+)_(\d+)', k).groups()
             if bid in now:
@@ -75,11 +74,17 @@ def main():
             new[nk] = v
             moved += 1
         upd.update(new)
+        docs[part] = {**{k: v for k, v in m.items() if k not in upd}, **new}
         if upd:
             ops.append({'op': 'update', 'path': f'parts/{part}', 'ifVersion': doc['version'], 'data': {'m': upd}})
+    return ops, docs, moved, lost
+
+
+def main():
+    book, src, dest = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3])
+    ops, _, moved, lost = remap(book, src.read_text().splitlines())
     dest.write_text(json.dumps(ops, ensure_ascii=False))
     print(f'пренесени {moved}, отпаднали {lost}, операции {len(ops)} → {dest}')
-
 
 if __name__ == '__main__':
     main()

@@ -113,7 +113,7 @@ def blocks(z, name):
 
 def apply_izbori(text, marked, izb):
     """Слага ударенията, които авторът е избрал („<bid>_<място>“ → to), върху
-    маркирания текст. Връща (нов маркиран, колко избора са приложени)."""
+    маркирания текст. Връща (нов маркиран, ключовете на приложените избори)."""
     bid = A.bid_of(text)
     at, i = set(), 0
     for ch in marked:
@@ -123,7 +123,7 @@ def apply_izbori(text, marked, izb):
             at.add(i - 1)
         else:
             sys.exit(f'{bid}: текстът и ударенията се разминават при {i}')
-    n = 0
+    n = set()
     for m in A.WORD.finditer(text):
         e = izb.get(f'{bid}_{m.start()}')
         if not e:
@@ -134,7 +134,7 @@ def apply_izbori(text, marked, izb):
             sys.exit(f'{bid}_{m.start()}: ударение върху съгласна в „{e["w"]}“')
         at -= set(range(m.start(), m.end()))
         at.add(m.start() + e['to'])
-        n += 1
+        n.add(f'{bid}_{m.start()}')
     return ''.join(c + (A.ACUTE if k in at else '') for k, c in enumerate(text)), n
 
 
@@ -199,13 +199,15 @@ def main():
     # Изборите на автора от страницата за преглед (apply_izbori.py ги сваля).
     izb_p = A.WORK / f'{a.book}_izbori.json'
     if izb_p.exists():
-        izb, used = json.loads(izb_p.read_text()), 0
+        # Броят се различните ключове: еднакъв абзац („Памет на двадесет и пети
+        # декември“ в трите слова) има един и същ bid и изборът важи и за трите.
+        izb, used = json.loads(izb_p.read_text()), set()
         for f, bl in chapters:
             for b in bl:
-                b['marked'], n_ = apply_izbori(b['text'], b['marked'], izb)
-                used += n_
-        print(f'изборите на автора: {used} от {len(izb)}')
-        if used != len(izb):
+                b['marked'], ks = apply_izbori(b['text'], b['marked'], izb)
+                used |= ks
+        print(f'изборите на автора: {len(used)} от {len(izb)}')
+        if len(used) != len(izb):
             sys.exit('⚠ има избори за текст, който вече го няма — пусни remap_izbori.py')
 
     out_p = A.WORK / f'{a.book}_marked.json'
