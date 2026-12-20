@@ -11,6 +11,7 @@ DeepSeek се пренасят на новия bid. Изборите на авт
 Спира, без да пише, ако старото не се среща точно веднъж.
 """
 import argparse
+import difflib
 import json
 import re
 import shutil
@@ -56,20 +57,20 @@ def main():
     t = hit[0]
     at = t.index(a.old)
     t2 = t.replace(a.old, a.new)
-    end, d = at + len(a.old), len(a.new) - len(a.old)
     ob, nb = A.bid_of(t), A.bid_of(t2)
 
+    # Думите се съпоставят по реда им (difflib): и вътре в сменения откъс
+    # непроменената дума пази отговора си („прие́х“ се губеше).
+    ow, nw = list(A.WORD.finditer(t)), list(A.WORD.finditer(t2))
+    pos = {}
+    for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(
+            None, [m.group(0) for m in ow], [m.group(0) for m in nw], autojunk=False).get_opcodes():
+        if tag == 'equal':
+            pos.update((ow[i1 + k].start(), nw[j1 + k].start()) for k in range(i2 - i1))
+
     def move(s):
-        """Новото място; None — думата е в самата поправка и се е сменила."""
-        if s < at:
-            return s
-        if s >= end:
-            return s + d
-        for k in (s, s + d):                     # началото или краят са същите
-            w, v = A.WORD.match(t, s), A.WORD.match(t2, k)
-            if w and v and w.group(0) == v.group(0):
-                return k
-        return None
+        """Новото място; None — думата я няма в новия текст."""
+        return pos.get(s)
 
     bak = Path.home() / 'claude-tmp' / time.strftime('bak_fix_%Y%m%d_%H%M%S')
     bak.mkdir(parents=True)
@@ -93,7 +94,7 @@ def main():
     parts = [c['file'].split('_')[-1] for c in json.loads(mp.read_text())]
     print(run('accent_life.py', a.book, *parts, cwd=A.ROOT / 'tools/tts'))
     print(run('review_life.py', a.book, 'review/udareniya', cwd=A.ROOT / 'tools/tts'))
-    print(f'bid {ob} → {nb}; от място {end} нататък {d:+d}; бекъп {bak}')
+    print(f'bid {ob} → {nb}; бекъп {bak}')
     if a.izbori:
         m = json.loads(Path(a.izbori).read_text())
         out = {}
