@@ -111,6 +111,33 @@ def blocks(z, name):
     return out
 
 
+def apply_izbori(text, marked, izb):
+    """Слага ударенията, които авторът е избрал („<bid>_<място>“ → to), върху
+    маркирания текст. Връща (нов маркиран, колко избора са приложени)."""
+    bid = A.bid_of(text)
+    at, i = set(), 0
+    for ch in marked:
+        if i < len(text) and ch == text[i]:
+            i += 1
+        elif ch == A.ACUTE:
+            at.add(i - 1)
+        else:
+            sys.exit(f'{bid}: текстът и ударенията се разминават при {i}')
+    n = 0
+    for m in A.WORD.finditer(text):
+        e = izb.get(f'{bid}_{m.start()}')
+        if not e:
+            continue
+        if e['w'] != m.group(0):
+            sys.exit(f'{bid}_{m.start()}: изборът е за „{e["w"]}“, а там е „{m.group(0)}“')
+        if text[m.start() + e['to']].lower() not in A.VOWELS:
+            sys.exit(f'{bid}_{m.start()}: ударение върху съгласна в „{e["w"]}“')
+        at -= set(range(m.start(), m.end()))
+        at.add(m.start() + e['to'])
+        n += 1
+    return ''.join(c + (A.ACUTE if k in at else '') for k, c in enumerate(text)), n
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('book', choices=list(BOOKS))
@@ -168,6 +195,18 @@ def main():
     if llm:
         A.consensus(chapters, dic, llm)
         todo, pend, n = pass_()
+
+    # Изборите на автора от страницата за преглед (apply_izbori.py ги сваля).
+    izb_p = A.WORK / f'{a.book}_izbori.json'
+    if izb_p.exists():
+        izb, used = json.loads(izb_p.read_text()), 0
+        for f, bl in chapters:
+            for b in bl:
+                b['marked'], n_ = apply_izbori(b['text'], b['marked'], izb)
+                used += n_
+        print(f'изборите на автора: {used} от {len(izb)}')
+        if used != len(izb):
+            sys.exit('⚠ има избори за текст, който вече го няма — пусни remap_izbori.py')
 
     out_p = A.WORK / f'{a.book}_marked.json'
     old = json.loads(out_p.read_text()) if out_p.exists() else []
