@@ -6,7 +6,8 @@
     python3 glas_proverka.py zhitia12                # всички части
 
 Чете work/<книга>_marked.json (текстът с ударенията). Нищо не променя и
-нищо не плаща. Думите с „навсякъде: true“ вече се прилагат сами — за тях
+нищо не плаща. „✗“ — грешно ударение в текста, познато от поправките
+на автора (вид „текст“). Думите с „навсякъде: true“ вече се прилагат сами — за тях
 пише само колко са; останалите се изброяват с изречението около тях.
 """
 import json
@@ -32,7 +33,25 @@ def main():
         if not chapters:
             sys.exit(f'⚠ Няма такива части: {" ".join(sorted(parts))}')
     found = 0
+    # „текст“ — търси се ГРЕШНАТА форма: значи ударението в новия текст пак е
+    # сгрешено и трябва да се поправи ПРЕДИ записа.
     for w in rechnik:
+        if w.get('вид') != 'текст':
+            continue
+        for bad in w.get('не_става', []):
+            bad = bad.split(' (')[0].strip().replace('\u0300', A)
+            rx = re.compile(r'(?<!\w)' + re.escape(bad) + r'(?!\w)', re.IGNORECASE)
+            for c in chapters:
+                for b in c['blocks']:
+                    t = b['marked'].replace('\u0300', A)
+                    for m in rx.finditer(t):
+                        found += 1
+                        a_ = max(0, t.rfind(' ', 0, max(0, m.start() - 50)) + 1)
+                        z = t.find(' ', m.end() + 40)
+                        print(f'✗ {c["file"][-4:]}: „{m.group()}“ → „{w["дума"]}“: …{t[a_:z if z > 0 else None]}…')
+    for w in rechnik:
+        if w.get('вид') == 'текст':
+            continue
         # Сравнява се без главна буква в началото и с тежкото = острото.
         word = w['дума'].replace('\u0300', A)
         rx = re.compile(r'(?<!\w)' + re.escape(word[0]) + re.escape(word[1:]) + r'(?!\w)',
