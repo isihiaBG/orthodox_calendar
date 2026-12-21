@@ -424,7 +424,7 @@ class _CalendarPageViewState extends State<CalendarPageView> {
   /// трите точки, които имат смисъл тук.
   Future<void> _showMainMenu() async {
     final appDot = AppUpdate.available.value != null ? kUpdateRed : null;
-    final audioDot = AppUpdate.audioOutdated.value > 0 ? kUpdateOrange : null;
+    final audioDot = AppUpdate.audioUnseen.value > 0 ? kUpdateOrange : null;
     final choice = await showReaderMoreMenu(context, items: [
       ReaderMenuItem(
         icon: withUpdateDot(kReaderSettingsMenuItem.icon, appDot),
@@ -602,7 +602,7 @@ class _CalendarPageViewState extends State<CalendarPageView> {
             constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
             // Червена (приложението) над оранжева (звукът).
             icon: ListenableBuilder(
-              listenable: Listenable.merge([AppUpdate.available, AppUpdate.audioOutdated]),
+              listenable: Listenable.merge([AppUpdate.available, AppUpdate.audioUnseen]),
               builder: (_, _) => withUpdateDot(
                   const Icon(Icons.more_vert, color: AppColors.textPrimary, size: 24),
                   AppUpdate.menuDotColor),

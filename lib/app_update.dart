@@ -116,6 +116,27 @@ class AppUpdate {
   /// Колко свалени глави имат по-нова версия на звука.
   static final ValueNotifier<int> audioOutdated = ValueNotifier(0);
 
+  /// ⚠ Колко от тях човекът ОЩЕ НЕ Е ВИДЯЛ — само те палят оранжевата точка
+  /// на ГЛАВНИЯ екран (☰ / ⋮ и реда в менюто). Видяно = отворил е екрана
+  /// „Звук“ (автора, 21.12.2026: иначе точката стои вечно и дразни). В самия
+  /// екран „Звук“ точката на „Обнови всички“ остава, докато има остаряло.
+  static final ValueNotifier<int> audioUnseen = ValueNotifier(0);
+  static const _kAudioSeen = 'app_update_audio_seen';
+  static List<String> _outdatedKeys = const [];
+
+  /// Екранът „Звук“ е отворен — всичко остаряло досега е видяно.
+  static Future<void> markAudioSeen() async {
+    audioUnseen.value = 0;
+    // ⚠ Първо се преброява наново — иначе при ранно отваряне (преди първото
+    // броене) „видяно“ ще е празно и точката ще светне пак.
+    await _recountAudio();
+    audioUnseen.value = 0;
+    try {
+      final p = await SharedPreferences.getInstance();
+      await p.setStringList(_kAudioSeen, _outdatedKeys);
+    } catch (_) {}
+  }
+
   /// Свалено ли е вече APK-то на наличната версия — тогава „Свали" става
   /// „Инсталирай" (автора, 26.10.2026: повторно „Свали" изглеждаше като
   /// развалено копче).
@@ -135,7 +156,7 @@ class AppUpdate {
   /// Цветът на точката до ⋮ в календара: червена над оранжева.
   static Color? get menuDotColor => available.value != null
       ? kUpdateRed
-      : (audioOutdated.value > 0 ? kUpdateOrange : null);
+      : (audioUnseen.value > 0 ? kUpdateOrange : null);
 
   /// Новостите от ТЕКУЩИЯ билд до най-новия, най-новото отгоре.
   static List<UpdateNews> newsSinceCurrent() {
@@ -296,10 +317,17 @@ class AppUpdate {
     try {
       await AudioRegistry.load();
       var n = 0;
+      final keys = <String>[];
       for (final asset in AudioRegistry.books.toList()) {
         final b = AudioBook.forAsset(asset);
-        if (b != null) n += await b.outdatedCount();
+        if (b == null) continue;
+        n += await b.outdatedCount();
+        keys.addAll(b.outdatedKeys());
       }
+      _outdatedKeys = keys;
+      final seen = ((await SharedPreferences.getInstance()).getStringList(_kAudioSeen) ?? const [])
+          .toSet();
+      audioUnseen.value = keys.where((k) => !seen.contains(k)).length;
       audioOutdated.value = n;
     } catch (_) {}
   }

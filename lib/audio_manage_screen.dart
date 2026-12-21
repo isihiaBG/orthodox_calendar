@@ -15,7 +15,7 @@ import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 
 import 'app_theme.dart';
-import 'app_update.dart' show withUpdateDot, kUpdateOrange;
+import 'app_update.dart' show AppUpdate, withUpdateDot, kUpdateOrange;
 import 'audio_ui.dart';
 import 'audiobook.dart';
 import 'book_reader.dart';
@@ -102,6 +102,8 @@ class _AudioManageScreenState extends State<AudioManageScreen> {
   @override
   void initState() {
     super.initState();
+    // Видяно — оранжевата точка на главния екран угасва (автора, 21.12.2026).
+    unawaited(AppUpdate.markAudioSeen());
     AudioRegistry.revision.addListener(_reload);
     _reload();
   }

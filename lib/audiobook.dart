@@ -449,6 +449,12 @@ class AudioBook {
   /// Свалена, но в регистъра има по-нова версия.
   bool isOutdated(String? part) => part != null && _outdated.contains(part);
 
+  /// Отпечатъците на остарелите глави („книга|глава|версия“) — за да се знае
+  /// кои нови версии човекът вече е видял (виж AppUpdate.audioUnseen).
+  List<String> outdatedKeys() => [
+        for (final p in outdatedParts()) '$assetPath|$p|${_parts[p]?.version ?? ''}'
+      ];
+
   /// Главите с по-нова версия (без бележките), в реда на книгата.
   List<String> outdatedParts() => [
         for (final k in _parts.keys)
