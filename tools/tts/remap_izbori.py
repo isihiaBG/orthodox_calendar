@@ -52,6 +52,8 @@ def remap(book, lines):
     for line in lines:
         doc = json.loads(line)
         part, m = doc['id'], doc['data'].get('m', {})
+        if part not in cur:                      # част от друг том (страницата е обща)
+            continue
         now, upd, new = cur[part], {}, {}
         for k, v in m.items():
             bid, s = re.fullmatch(r'(.+)_(\d+)', k).groups()

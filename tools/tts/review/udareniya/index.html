@@ -133,7 +133,7 @@ const row=(g,i)=>{const o=g[0],mix=g.some(x=>now(x)!==now(o));
 const pass=g=>flt==='all'||(flt==='todo'?!g.every(seen):flt==='fix'?g.some(fixed):g[0].k===2);
 const nav=()=>{const b=(k,v,t,on)=>`<button data-${k}="${v}" aria-pressed="${on}">${t}</button>`;
   $('#nav').innerHTML=b('view','text','Текст',view==='text')+b('view','list','Списък',view==='list')+'<span style="width:12px"></span>'+
-  (view==='text'?[...new Map(R.map(r=>[r.p,r.t]))].map(([p])=>b('part',p,({1136:'Сказание',1137:'Слово',1138:'Влъхвите'})[p]||p,p===part)).join('')+'<span style="width:12px"></span><button data-first>Първата непрегледана</button>'
+  (view==='text'?[...new Map(R.map(r=>[r.p,r.t]))].map(([p])=>b('part',p,({'004':'Обрезание',1136:'Сказание',1137:'Слово',1138:'Влъхвите'})[p]||p,p===part)).join('')+'<span style="width:12px"></span><button data-first>Първата непрегледана</button>'
   :[['todo','Непрегледани'],['two','Двузначни'],['fix','Поправени'],['all','Всички']].map(([f,t])=>b('flt',f,t,f===flt)).join(''))};
 const para=b=>{let h='',l=0;for(const o of b.o){h+=esc(b.x.slice(l,o.s))+`<u id="w${o.i}" class="${cls(o)}" data-i="${o.i}">${word(o)}</u>`;l=o.s+o.w.length}return h+esc(b.x.slice(l))};
 const draw=()=>{nav();shut();
