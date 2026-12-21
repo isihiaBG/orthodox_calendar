@@ -85,7 +85,9 @@ def settings(speaker, kind=None, text=''):
     # Изрично темпо по текст важи за всеки вид (подписът „От автора" е
     # dedicationright — автора, 12.10.2026).
     titled = kind in ('head', 'centernote') or text in HEAD_SPEED
-    speed = HEAD_SPEED.get(text, HEAD_SPEED['']) if titled else v.get('speed', 1.0)
+    # head_speed на гласа — заглавията на словата от томовете по-бавно
+    # (автора, 21.12.2026); иначе общото HEAD_SPEED.
+    speed = HEAD_SPEED.get(text, v.get('head_speed', HEAD_SPEED[''])) if titled else v.get('speed', 1.0)
     if not titled and kind in KIND_SPEED:
         speed = KIND_SPEED[kind]
     return {'stability': KIND_STABILITY.get(kind, v.get('stability', 0.85)), 'similarity_boost': 0.75,
@@ -895,7 +897,10 @@ def render(k, book, name, blocks, budget):
     # ЕДИН ДЪХ: изпраща се слято и звукът се реже между редовете (автора,
     # 11.10.2026). Първият ред е без точка — признакът, че продължава.
     for x, y in zip(blocks, blocks[1:]):
-        if x['kind'] == y['kind'] == 'head' and x['text'].rstrip()[-1:] not in '.!?…:':
+        # В томовете вторият ред „Памет на…“ е отделен ред, не продължение:
+        # слят, той се лепеше за заглавието (0.09 с; автора, 21.12.2026).
+        if x['kind'] == y['kind'] == 'head' and x['text'].rstrip()[-1:] not in '.!?…:' \
+                and not y['text'].startswith('Памет'):
             x['cont'] = True
         # Подписът „…От, а́втора." — продължение на посвещението, на един
         # дъх с него (автора, 12.10.2026).

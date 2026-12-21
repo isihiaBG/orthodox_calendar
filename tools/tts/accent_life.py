@@ -77,7 +77,7 @@ def speak(shown):
 
 
 # Записани преди забавянето (narrator_slovo, 0.92 — автора, 21.12.2026).
-RECORDED = {('zhitia12', '1136'): 'narrator'}
+RECORDED = {('zhitia12', '1136'): 'narrator_1136'}  # = narrator + по-бавни заглавия
 
 
 def blocks(z, name):
