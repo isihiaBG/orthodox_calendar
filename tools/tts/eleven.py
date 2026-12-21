@@ -548,6 +548,9 @@ INSERT_FIX = [
 SLOVO_FIX = [
     (re.escape('като' + A + ' Госпо' + A + 'д кре' + A + 'пък и си' + A + 'лен, Госпо' + A + 'д – си' + A + 'лен в бран'),
      'като' + A + ' госпо' + A + 'т кре' + A + 'пък и си' + A + 'лен, госпо' + A + 'т – си' + A + 'лен в бран'),
+    # 1136: „в отговор“ — и с „оо́тговор“ казва „у́тгувур“; тежкото ударение —
+    # най-добре от петте проби (автора, 21.12.2026). Само тук.
+    ('Ио' + A + 'сифа в о' + A + 'тговор', 'Ио' + A + 'сифа в о\u0300тговор'),
     *[(r'(?<!\w)' + g + 'оспо' + A + r'д(?!\w)', g + 'оспо' + A + 'од') for g in 'Гг']]
 SLOVO_SPEAKERS = {'narrator_slovo', 'narrator_1136'}
 
@@ -556,7 +559,7 @@ def insert_fix(text, extra=()):
     """→ (нов текст, карта стара позиция → нова, с една повече за края)."""
     remap, out, last = [], [], 0
     hits, taken = [], set()
-    for pat, new in [*INSERT_FIX, *extra]:
+    for pat, new in [*extra, *INSERT_FIX]:   # местните на словата печелят
         for m in re.finditer(pat, text):
             if not taken & set(range(m.start(), m.end())):
                 hits.append((m.start(), m.end(), new))
