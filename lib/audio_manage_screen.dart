@@ -15,6 +15,7 @@ import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 
 import 'app_theme.dart';
+import 'app_update.dart' show withUpdateDot, kUpdateOrange;
 import 'audio_ui.dart';
 import 'audiobook.dart';
 import 'book_reader.dart';
@@ -288,7 +289,10 @@ class _AudioManageScreenState extends State<AudioManageScreen> {
                           ? const SizedBox(
                               width: 20, height: 20,
                               child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                          : const Icon(Icons.update),
+                          // Оранжевата точка — същата като при ⋮ и в менюто:
+                          // води погледа точно към копчето, което се е появило
+                          // заради обновлението (автора, 21.12.2026).
+                          : withUpdateDot(const Icon(Icons.update), kUpdateOrange),
                     ),
                   IconButton(
                     tooltip: 'Провери за звук',

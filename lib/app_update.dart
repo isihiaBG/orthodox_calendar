@@ -171,6 +171,7 @@ class AppUpdate {
       // „веднъж на ден" криеше новата версия, ако приложението вече е било
       // отваряно днес.
       await check();
+      unawaited(_afterAppUpdate(p));
       final a = available.value;
       if (a != null && a.build > _dismissed) onFound(a);
     } catch (e) {
@@ -246,6 +247,43 @@ class AppUpdate {
       }
     } catch (_) {}
     downloaded.value = ok;
+  }
+
+  static const _kLastBuild = 'app_update_last_build';
+
+  /// ⚠ СЛЕД ОБНОВЯВАНЕ НА ПРИЛОЖЕНИЕТО — обновява се и звукът, но САМО на
+  /// вече свалените глави, които имат по-нова версия (автора, 21.12.2026).
+  /// Нищо ново не се тегли: човекът сам решава кое да държи в паметта (почти
+  /// пълна памет не бива да спре обновяването заради звук, който не е искал).
+  /// Първото пускане изобщо (няма запомнен билд) — само се запомня.
+  static Future<void> _afterAppUpdate(SharedPreferences p) async {
+    try {
+      final last = p.getInt(_kLastBuild);
+      if (currentBuild > 0 && last != currentBuild) {
+        await p.setInt(_kLastBuild, currentBuild);
+      }
+      if (last == null || currentBuild <= last) return;
+      await _recountAudio();
+      final n = audioOutdated.value;
+      if (n == 0) return;
+      _messenger?.showSnackBar(SnackBar(
+          content: Text(n == 1
+              ? 'Обновявам и свалената глава със звук, за която има нова версия…'
+              : 'Обновявам и $n свалени глави със звук, за които има нова версия…')));
+      String? err;
+      for (final asset in AudioRegistry.books.toList()) {
+        final b = AudioBook.forAsset(asset);
+        if (b == null || await b.outdatedCount() == 0) continue;
+        err = await b.updateAll();
+        if (err != null) break;
+      }
+      await _recountAudio();
+      // ⚠ Не мълчаливо: при неуспех казва; оранжевата точка остава.
+      _messenger?.showSnackBar(SnackBar(
+          content: Text(err == null ? 'Звукът е обновен.' : 'Звукът не се обнови: $err')));
+    } catch (e) {
+      debugPrint('AppUpdate._afterAppUpdate: $e');
+    }
   }
 
   static Timer? _audioDebounce;
