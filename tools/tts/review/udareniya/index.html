@@ -51,7 +51,7 @@ const $=q=>document.querySelector(q),esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'
 const V='аеиоуъюяѝ',AC='\u0301';
 const put=(w,i)=>i<0?w:w.slice(0,i+1)+AC+w.slice(i+1);
 const vow=w=>[...w].flatMap((c,i)=>V.includes(c.toLowerCase())?[i]:[]);
-let R=[],W=[],by={},view='text',part='',flt='todo',cur=null,ready=false,db=null;
+let R=[],W=[],by={},view='text',part='',flt='todo',cur=null,draft=null,ready=false,db=null;
 const saved={},pend={},busy={};              // част → {ключ: запис}
 try{view=localStorage.pv||'text';part=localStorage.pp||''}catch{}
 try{const q=JSON.parse(localStorage.pos||'{}');if(q.view){view=q.view;part=q.part||part}}catch{}
@@ -113,7 +113,11 @@ const word=o=>esc(put(o.w,now(o)))+(fixed(o)?`<s>${esc(put(o.w,o.ds))}</s>`:'');
 const ctx=o=>{const x=R[o.bi].x,e=o.s+o.w.length;let a=Math.max(0,o.s-70),z=Math.min(x.length,e+70);
   while(a>0&&x[a-1]!==' ')a--;while(z<x.length&&x[z]!==' ')z++;
   return (a?'…':'')+esc(x.slice(a,o.s))+'<b>'+esc(put(o.w,now(o)))+'</b>'+esc(x.slice(e,z))+(z<x.length?'…':'')};
-const chips=(o,g)=>'<div class="v">'+vow(o.w).map(i=>`<button data-g="${g}" data-v="${i}" class="${seen(o)&&now(o)===i?'on':''} ${o.ds===i?'ds':''}" aria-pressed="${seen(o)&&now(o)===i}">${esc(put(o.w,i))}${o.ds===i?`<small>${name[o.k]}</small>`:''}</button>`).join('')+'</div>';
+// В прозореца на думата (g='s') докосването само отбелязва — записва бутонът
+// „Запиши“ и чак тогава се чете отметката „за всички“ (автора, 21.12.2026:
+// изборът минаваше още при докосването, с отметката, каквато беше в момента).
+const on=(o,g,i)=>g==='s'&&cur===o&&draft!=null?draft===i:seen(o)&&now(o)===i;
+const chips=(o,g)=>'<div class="v">'+vow(o.w).map(i=>`<button data-g="${g}" data-v="${i}" class="${on(o,g,i)?'on':''} ${o.ds===i?'ds':''}" aria-pressed="${on(o,g,i)}">${esc(put(o.w,i))}${o.ds===i?`<small>${name[o.k]}</small>`:''}</button>`).join('')+'</div>';
 const trail=o=>{const e=ent(o),t=[];
   if(o.k&&o.raw>=0&&o.raw!==o.ds)t.push(`На това място DeepSeek е дал „${put(o.w,o.raw)}“; изравнено е с другите срещания на думата.`);
   if(o.ds<0)t.push('DeepSeek не е дал ударение.');
@@ -174,9 +178,10 @@ const restore=()=>{
 const firstTodo=()=>{const o=W.find(x=>x.p===part&&x.k&&x.ds>=0&&!seen(x));
   if(!o){$('#where').textContent='В тази част няма непрегледани предложения.';return}
   goTo($('#w'+o.i));$('#where').textContent=''};
-const shut=()=>{cur=null;$('#sh').hidden=true};
-const open=o=>{cur=o;const n=by[o.w.toLowerCase()].length;
-  $('#sh>div').innerHTML=`<p class="c">${ctx(o)}</p>${chips(o,'s')}${trail(o)}`+(n>1?`<label><input type="checkbox" id="all" ${o.k===2?'':'checked'}> За всички ${n} срещания на думата в трите текста</label>`:'')+`<div class="f"><button data-nx>Следваща непрегледана</button><button data-x>Затвори</button></div>`;
+const shut=()=>{cur=null;draft=null;$('#sh').hidden=true};
+const open=(o,keep)=>{const all=keep?$('#all')?.checked:undefined;if(!keep)draft=null;cur=o;const n=by[o.w.toLowerCase()].length;
+  const chk=all??o.k!==2;
+  $('#sh>div').innerHTML=`<p class="c">${ctx(o)}</p>${chips(o,'s')}${trail(o)}`+(n>1?`<label><input type="checkbox" id="all" ${chk?'checked':''}> За всички ${n} срещания на думата в трите текста</label>`:'')+`<div class="f"><button data-save ${draft==null?'disabled':''}>Запиши</button><button data-nx>Следваща непрегледана</button><button data-x>${draft!=null?'Откажи':'Затвори'}</button></div>`;
   $('#sh').hidden=false;refresh()};
 document.addEventListener('click',ev=>{const t=ev.target.closest('button,u');if(!t)return;const d=t.dataset;
   if(d.view){view=d.view;try{localStorage.pv=view}catch{}scrollTo(0,0);draw()}
@@ -187,7 +192,8 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('button,u');if(
   else if(d.i)open(W[d.i]);
   else if('x' in d){shut();refresh()}
   else if('nx' in d){const l=W.filter(o=>o.p===part&&o.k&&!seen(o)),n=l.find(o=>o.i>cur.i)||l[0];if(n){open(n);$('#w'+n.i).scrollIntoView({block:'center'})}else{shut();refresh()}}
-  else if(d.g==='s'){const o=cur,os=$('#all')?.checked?by[o.w.toLowerCase()]:[o];choose(os,+d.v);if(cur===o&&ready)open(o)}
+  else if(d.g==='s'){draft=+d.v;open(cur,true)}
+  else if('save' in d){const o=cur;if(draft==null)return;const os=$('#all')?.checked?by[o.w.toLowerCase()]:[o];choose(os,draft);if(ready&&cur===o){draft=null;open(o,true)}}
   else if(d.g)choose(G[d.g],+d.v)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cur){shut();refresh()}});
 addEventListener('claude:export',e=>e.detail.setRows('#out',W.filter(o=>o.k||fixed(o)).map(o=>({'Част':o.p,'Дума':o.w,'Предложено':put(o.w,o.ds),'Сега':put(o.w,now(o)),'Преглед':fixed(o)?'поправено':seen(o)?'потвърдено':''}))));
