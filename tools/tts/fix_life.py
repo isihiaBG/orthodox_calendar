@@ -42,7 +42,13 @@ def main():
     ap.add_argument('old')
     ap.add_argument('new')
     ap.add_argument('--izbori', help='json с досегашното m на частта')
+    ap.add_argument('--glas-staro', help='същото място, както е в текста за гласа (когато'
+                    ' гласът го разписва иначе, напр. „Св.“ → „Свети“)')
+    ap.add_argument('--glas-novo', help='новото място в текста за гласа (с --glas-staro)')
     a = ap.parse_args()
+    if bool(a.glas_staro) != bool(a.glas_novo):
+        sys.exit('--glas-staro и --glas-novo вървят заедно')
+    vo, vn = a.glas_staro or a.old, a.glas_novo or a.new
     vol, epub = a.book[-2:], L.BOOKS[a.book]
 
     src = [p for p in (TL / 'work').glob(f'{vol}(*/translated/*_{a.part}_p*.json')
@@ -52,12 +58,12 @@ def main():
         sys.exit(f'в извора „{a.old}“ се среща {n} пъти (трябва 1)')
     mp, cp = A.WORK / f'{a.book}_marked.json', A.WORK / f'{a.book}_llm.json'
     hit = [b['text'] for c in json.loads(mp.read_text()) if c['file'].endswith('_' + a.part)
-           for b in c['blocks'] if a.old in b['text']]
-    if len(hit) != 1 or hit[0].count(a.old) != 1:
-        sys.exit(f'в текста за гласа „{a.old}“ е в {len(hit)} абзаца (трябва 1, веднъж)')
+           for b in c['blocks'] if vo in b['text']]
+    if len(hit) != 1 or hit[0].count(vo) != 1:
+        sys.exit(f'в текста за гласа „{vo}“ е в {len(hit)} абзаца (трябва 1, веднъж)')
     t = hit[0]
-    at = t.index(a.old)
-    t2 = t.replace(a.old, a.new)
+    at = t.index(vo)
+    t2 = t.replace(vo, vn)
     ob, nb = A.bid_of(t), A.bid_of(t2)
 
     # Думите се съпоставят по реда им (difflib): и вътре в сменения откъс
@@ -109,6 +115,9 @@ def main():
         ip.write_text(json.dumps(out, ensure_ascii=False, indent=0))
     parts = [c['file'].split('_')[-1] for c in json.loads(mp.read_text())]
     print(run('accent_life.py', a.book, *parts, cwd=A.ROOT / 'tools/tts'))
+    if nb not in {A.bid_of(b['text']) for c in json.loads(mp.read_text()) for b in c['blocks']}:
+        sys.exit(f'⚠ новият текст за гласа не е „{vn}“, както очаквах (bid {nb} го няма):'
+                 f' провери --glas-staro/--glas-novo; бекъп {bak}')
     print(run('review_life.py', a.book, 'review/udareniya', cwd=A.ROOT / 'tools/tts'))
     print(f'bid {ob} → {nb}; бекъп {bak}')
     if a.izbori:
