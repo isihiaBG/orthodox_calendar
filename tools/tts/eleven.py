@@ -153,7 +153,7 @@ def spoken_full(block):
     out.extend(marked[j:])
     pos.append(len(out))
     sp, remap = yat(voice_fix(''.join(out), block.get('speaker')))
-    sp, remap2 = insert_fix(sp)
+    sp, remap2 = insert_fix(sp, SLOVO_FIX if block.get('speaker') in SLOVO_SPEAKERS else ())
     res = [remap2[remap[p]] for p in pos]
     # Заглавие и подзаглавие — с точка накрая, за спокойно окончание
     # (автора, 11.10.2026). Краят сочи след нея.
@@ -536,11 +536,21 @@ INSERT_FIX = [
 ]
 
 
-def insert_fix(text):
+# Само за гласа на словата от томовете: „Госпо́д“ гласът упорито чете
+# „Го́спод“ — не слуша нито острото, нито тежкото ударение; удвоената гласна
+# „Госпо́од“ — „най-чисто и гладко“ (автора, 21.12.2026, проби А–Д в
+# review/gospod/). САМО тази форма: „Го́спода“, „Госпо́дня“, „Госпо́ден“ и др.
+# не се пипат. „Разговори…“ — не (записите там са одобрени).
+# ⚠ insert_fix вмъква заместителя буквално (без \1) — затова по правило за буква.
+SLOVO_FIX = [(r'(?<!\w)' + g + 'оспо' + A + r'д(?!\w)', g + 'оспо' + A + 'од') for g in 'Гг']
+SLOVO_SPEAKERS = {'narrator_slovo', 'narrator_1136'}
+
+
+def insert_fix(text, extra=()):
     """→ (нов текст, карта стара позиция → нова, с една повече за края)."""
     remap, out, last = [], [], 0
     hits, taken = [], set()
-    for pat, new in INSERT_FIX:
+    for pat, new in [*INSERT_FIX, *extra]:
         for m in re.finditer(pat, text):
             if not taken & set(range(m.start(), m.end())):
                 hits.append((m.start(), m.end(), new))
