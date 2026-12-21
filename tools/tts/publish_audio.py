@@ -45,7 +45,10 @@ INDEX_TAG = 'audio-index'
 # Книга → пътят ѝ в приложението (ключът в регистъра).
 ASSETS = {'razgovori': 'assets/chitalnya/razgovori.epub',
           # Житията от томовете — гласът Калина (azure_life.py), 13.10.2026.
-          'zhitia10': 'assets/books/Жития на светиите - 10(окт) - Димитрий Ростовски.epub'}
+          'zhitia10': 'assets/books/Жития на светиите - 10(окт) - Димитрий Ростовски.epub',
+          # Словата за Рождество (1136–1138) — разказвачът от „Разговори…“
+          # (ElevenLabs), 21.12.2026.
+          'zhitia12': 'assets/books/Жития на светиите - 12(дек) - Димитрий Ростовски.epub'}
 
 
 def secret():

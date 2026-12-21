@@ -1,12 +1,20 @@
 {
- "build": 2244,
- "apk": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2244.apk",
- "size": 132725456,
- "sha256": "d9515a6276e40ad7727fc65513b8b6173ed74e967c5881bb885f8a61f27151c8",
- "apk_gz": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2244.apk.gz",
- "gz_size": 117188131,
- "date": "2026-12-20",
+ "build": 2245,
+ "apk": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2245.apk",
+ "size": 132725640,
+ "sha256": "b1a9825261804d10db821a537bbf736fb818c041d8de70b58ec7aabdaa46f869",
+ "apk_gz": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2245.apk.gz",
+ "gz_size": 117188294,
+ "date": "2026-12-21",
  "news": [
+  {
+   "build": 2245,
+   "date": "21 декември 2026",
+   "items": [
+    "Рождество Христово: трите слова от 25 декември в „Житията на светиите“ (декември) вече могат да се слушат, прочетени от разказвача на „Разговори…“, с камбани и пеене в края.",
+    "Поправки в превода на трите слова за Рождество."
+   ]
+  },
   {
    "build": 2244,
    "date": "20 декември 2026",
