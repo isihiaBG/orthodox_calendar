@@ -22,7 +22,9 @@ import 'audiobook.dart' show audioLogAdd;
 
 /// Времената (секунди) и силите (0–1).
 class PrehodTiming {
-  static const double lead = 4; // звънът влиза толкова преди края на гласа
+  // 4 → 10 (автора, 22.12.2026): при 4 почваше „буквално при последните
+  // думи“ — по-добре да е фон на последното (понякога и предпоследното) изречение.
+  static const double lead = 10; // звънът влиза толкова преди края на гласа
   static const double fadeIn = 6; // звънът — от нищо до пълна сила
   static const double enter = 8; // пеенето влиза (от началото на звъна)
   static const double enterKlepalo = 9; // …след клепалото — малко по-късно

@@ -77,7 +77,9 @@ def speak(shown):
 
 
 # Записани преди забавянето (narrator_slovo, 0.92 — автора, 21.12.2026).
-RECORDED = {('zhitia12', '1136'): 'narrator_1136'}  # = narrator + по-бавни заглавия
+RECORDED = {('zhitia12', '1136'): 'narrator_1136'}
+# Записани преди правилото за заключението (22.12.2026).
+NO_FINALE = {('zhitia12', '1136'), ('zhitia12', '1137'), ('zhitia12', '1138')}  # = narrator + по-бавни заглавия
 
 
 def blocks(z, name):
@@ -163,6 +165,14 @@ def main():
         # на едно парче би излязла с друго темпо.
         for x in bl:
             x['speaker'] = RECORDED.get((a.book, p), x['speaker'])
+        # Заключителното изречение (+ „Амин.“ след него) — вид 'finale' в
+        # eleven.py: по-бавно и по-изразително (автора, 22.12.2026). Вече
+        # записаните — не, докато авторът не реши (иначе тихо презаписване).
+        last = next((x for x in reversed(bl) if x['kind'] == 'text'), None)
+        if last and (a.book, p) not in NO_FINALE:
+            f = max((i for i, sn in enumerate(last['sents']) if len(sn[2]) >= 25), default=None)
+            if f is not None:
+                last['finale'] = f
         chapters.append((Path(hit[0]).stem, bl))
 
     cache_p = A.WORK / f'{a.book}_llm.json'

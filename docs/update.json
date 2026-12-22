@@ -1,12 +1,21 @@
 {
- "build": 2245,
- "apk": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2245.apk",
- "size": 132725640,
- "sha256": "b1a9825261804d10db821a537bbf736fb818c041d8de70b58ec7aabdaa46f869",
- "apk_gz": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2245.apk.gz",
- "gz_size": 117188294,
- "date": "2026-12-21",
+ "build": 2246,
+ "apk": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2246.apk",
+ "size": 132726408,
+ "sha256": "43af04cc59adb8dc9b4e8230accef6c3883824b4b2dd551fbfe0c9cc646ec5bd",
+ "apk_gz": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2246.apk.gz",
+ "gz_size": 117192433,
+ "date": "2026-12-22",
  "news": [
+  {
+   "build": 2246,
+   "date": "22 декември 2026",
+   "items": [
+    "Обрезание Господне: словото от 1 януари в „Житията на светиите“ (януари) вече може да се слуша, прочетено от разказвача на „Разговори…“; поправки в превода му.",
+    "Звук: камбаните в края на житията влизат няколко секунди по-рано; оранжева точка на бутона за обновяване в „Звук“, а точката на главния екран изчезва, щом екранът е видян; след обновяване на приложението вече свалените записи се обновяват сами.",
+    "Гласът на устройството: още около 40 поправки на ударенията; „предизобразява“ вместо „предобразява“ в 12-те тома."
+   ]
+  },
   {
    "build": 2245,
    "date": "21 декември 2026",

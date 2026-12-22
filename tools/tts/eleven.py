@@ -91,7 +91,7 @@ def settings(speaker, kind=None, text=''):
     if not titled and kind in KIND_SPEED:
         speed = KIND_SPEED[kind]
     return {'stability': KIND_STABILITY.get(kind, v.get('stability', 0.85)), 'similarity_boost': 0.75,
-            'style': v.get('style', 0.0), 'use_speaker_boost': True, 'speed': speed}
+            'style': KIND_STYLE.get(kind, v.get('style', 0.0)), 'use_speaker_boost': True, 'speed': speed}
 
 
 # 0.78 се оказа „инфантилно флегматично" за беседа 1 (автора) — общото е
@@ -120,6 +120,12 @@ KIND_SPEED = {'dedication': 0.85,
               'cs': 0.92}
 # Цс цитатите — най-малко вариране (автора: „твърде артистично“).
 KIND_STABILITY = {'cs': 1.0}
+# Заключителното изречение на словото (вид 'finale', block['finale'] от
+# accent_life.py) — „вдъхновено заключение“: с една идея по-бавно и по-широк
+# диапазон за малко повече чувство; под него влиза звънът (автора, 22.12.2026).
+KIND_SPEED['finale'] = 0.86
+KIND_STABILITY['finale'] = 0.45
+KIND_STYLE = {'finale': 0.2}
 
 HEAD_SPEED = {'': 0.9, 'Вме\u0301сто, предисло\u0301вие.': 0.78,
               # Подзаглавието с Ивайло — без скоби, по-бавно (автора, 13.10.2026).
@@ -867,15 +873,21 @@ def synth_cs(k, speaker, core, budget, prev='', nxt=''):
     return pcm, {'chars': list(core), 'start': st, 'end': en}
 
 
-def synth_part(k, bl, text, base, spans, budget, prev='', nxt=''):
+def synth_part(k, bl, text, base, spans, budget, prev='', nxt='', fin=None):
     """Парчето → (pcm, подравняване). Без цс цитат в него — едно извикване
     (кешът е същият като досега). С цитат — отрязъци: цитатът с вида 'cs'
     (по-бавно), останалото с вида на абзаца; звукът се слепва с CS_GAP
     тишина, подравняването — със знак срещу знак към text."""
     n = len(text)
-    cut = sorted({0, n, *[min(max(x - base, 0), n) for a, b in spans for x in (a, b)]})
+    # fin — (начало, край) на заключението в текста за гласа: отрязък с вида 'finale'.
+    edges = [*spans, *([fin] if fin else [])]
+    cut = sorted({0, n, *[min(max(x - base, 0), n) for a, b in edges for x in (a, b)]})
     slow = [(max(a - base, 0), min(b - base, n)) for a, b in spans if a - base < n and b - base > 0]
-    if not slow:
+    fins = [(max(a - base, 0), min(b - base, n)) for a, b in ([fin] if fin else [])
+            if a - base < n and b - base > 0]
+    if fins and fins[0] == (0, n) and not slow:
+        return synth(k, bl['speaker'], text, budget, prev, nxt, 'finale')
+    if not slow and not fins:
         return synth(k, bl['speaker'], text, budget, prev, nxt, bl['kind'])
     pcm, chars, st, en, t = b'', [], [], [], 0.0
     for a, b in zip(cut, cut[1:]):
@@ -892,8 +904,9 @@ def synth_part(k, bl, text, base, spans, budget, prev='', nxt=''):
         if is_cs:
             audio, al = synth_cs(k, bl['speaker'], core, budget, prev + text[:a], text[b:] + ' ' + nxt)
         else:
+            kind = 'finale' if any(x <= a and b <= y for x, y in fins) else bl['kind']
             audio, al = synth(k, bl['speaker'], core, budget, prev + text[:a], text[b:] + ' ' + nxt,
-                              bl['kind'])
+                              kind)
         if len(al['chars']) != len(core):
             print(f'  ⚠ отрязък: подравняването е {len(al["chars"])} знака, текстът {len(core)}')
         chars += list(seg[:lead]); st += [t] * lead; en += [t] * lead
@@ -989,10 +1002,14 @@ def render(k, book, name, blocks, budget):
             t += gap
         parts = chunks_of(bl)
         cs_spans = spoken_full(bl)[2]
+        fin = None
+        if bl.get('finale') is not None:
+            sp_, pos_ = spoken(bl)
+            fin = (pos_[bl['sents'][bl['finale']][0]], len(sp_))
         for ci, (text, base, items) in enumerate(parts):
             prev_t = ' '.join(p[0] for p in parts[:ci])
             next_t = ' '.join(p[0] for p in parts[ci + 1:])
-            audio, al = synth_part(k, bl, text, base, cs_spans, budget, prev_t, next_t)
+            audio, al = synth_part(k, bl, text, base, cs_spans, budget, prev_t, next_t, fin)
             if len(al['chars']) != len(text):
                 print(f'  ⚠ подравняването е {len(al["chars"])} знака, текстът {len(text)}')
             for a, b, shown, notes in items:
