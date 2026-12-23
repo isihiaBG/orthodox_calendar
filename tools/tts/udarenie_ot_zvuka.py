@@ -34,7 +34,7 @@ sys.path.insert(0, str(HERE))
 import eleven as E  # noqa: E402
 
 R = E.RATE
-VOW = set('аеиоуъюяАЕИОУЪЮЯ')
+VOW = set('аеиоуъюяАЕИОУЪЮЯѝЍ')   # ѝ — готовият знак „и“ с тежко ударение
 MARKS = '\u0301\u0300'
 HOP = 0.005
 _SOS = butter(4, [150, 1200], btype='band', fs=R, output='sos')
@@ -114,9 +114,9 @@ def vowels_of(text, a, b):
         c = text[i]
         if c in VOW:
             j = i
-            while j + 1 < b and text[j + 1].lower() == c.lower():
+            while j + 1 < b and text[j + 1].lower().replace('ѝ', 'и') == c.lower().replace('ѝ', 'и'):
                 j += 1                                     # удвоена гласна
-            mark = j + 1 < b and text[j + 1] in MARKS
+            mark = (j + 1 < b and text[j + 1] in MARKS) or any(text[q] in 'ѝЍ' for q in range(i, j + 1))
             out.append((i, j, mark))
             i = j + 1
         else:
