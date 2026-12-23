@@ -1,0 +1,60 @@
+<style>.ot{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 2px}.ot label{display:flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid #cfc5b2;border-radius:6px;background:#fbf8f1;cursor:pointer;font-size:15px}.ot label.on{border-color:#8a3b1e;background:#f3e2d6}.ot input{accent-color:#8a3b1e;width:18px;height:18px;margin:0}.ko{display:none;margin-top:6px}.ko.on{display:block}.ko textarea{width:100%;box-sizing:border-box;min-height:56px;font:15px/1.4 inherit;padding:6px;border:1px solid #cfc5b2;border-radius:6px;background:#fffdf8;color:#2b2620}.st{font-size:13px;color:#8a8070;min-height:1.2em}#obobshtenie{position:sticky;top:0;background:#f3efe6;padding:6px 0;font-size:14px;color:#5a5146;border-bottom:1px solid #d9d1c2;z-index:1}</style>
+<script>
+(async () => {
+  const GL = document.body.dataset.glava;
+  const IZB = [['greshno','Грешно — да се поправи'],['vyarno','Вярно — без поправка'],['drugo','Друго']];
+  const secs = [...document.querySelectorAll('section')];
+  const sum = document.createElement('div'); sum.id = 'obobshtenie';
+  document.querySelector('h1').after(sum);
+  const stan = {};
+  const pishi = () => {
+    const c = {greshno:0, vyarno:0, drugo:0}; let n = 0;
+    for (const k in stan) if (stan[k].izbor) { c[stan[k].izbor]++; n++; }
+    sum.textContent = `Отговорени: ${n} от ${secs.length} · грешни ${c.greshno} · верни ${c.vyarno} · друго ${c.drugo}`;
+  };
+  const ui = secs.map((s, i) => {
+    const id = GL + '_' + String(i + 1).padStart(2, '0');
+    const w = s.querySelector('h2').childNodes[0].textContent.replace(/^\d+\.\s*/, '').trim();
+    const box = document.createElement('div'); box.className = 'ot';
+    const rs = IZB.map(([v, t]) => {
+      const l = document.createElement('label'); const r = document.createElement('input');
+      r.type = 'radio'; r.name = id; r.value = v; r.disabled = true;
+      l.append(r, document.createTextNode(t)); box.append(l); return r;
+    });
+    const ko = document.createElement('div'); ko.className = 'ko';
+    const ta = document.createElement('textarea'); ta.placeholder = 'Коментар…'; ta.disabled = true; ko.append(ta);
+    const st = document.createElement('div'); st.className = 'st';
+    s.append(box, ko, st);
+    return {id, w, rs, ko, ta, st};
+  });
+  const pokazhi = (u) => {
+    const d = stan[u.id] || {};
+    u.rs.forEach(r => { r.checked = r.value === d.izbor; r.parentNode.classList.toggle('on', r.checked); });
+    u.ko.classList.toggle('on', d.izbor === 'drugo');
+    if (document.activeElement !== u.ta) u.ta.value = d.komentar || '';
+  };
+  ui.forEach(u => u.st.textContent = 'Зарежда се…');
+  const db = await claude.use('db');
+  if (!db) { ui.forEach(u => u.st.textContent = 'Отговорите не могат да се запазват в този изглед.'); return; }
+  const zapishi = async (u) => {
+    u.st.textContent = 'Запазва се…';
+    try { await db.doc('otgovori/' + u.id).set({glava: GL, n: ui.indexOf(u) + 1, duma: u.w, ...stan[u.id], koga: new Date().toISOString()}); u.st.textContent = 'Запазено'; }
+    catch (e) { u.st.textContent = 'Не се запази: ' + (e && e.code || 'грешка') + ' — опитай пак.'; }
+    pishi();
+  };
+  const t = setTimeout(() => ui.forEach(u => { if (u.st.textContent === 'Зарежда се…') u.st.textContent = 'Отговорите още не са заредени — презареди страницата.'; }), 10000);
+  try {
+    const snap = await db.collection('otgovori').where('glava', '==', GL).get();
+    clearTimeout(t);
+    snap.docs.forEach(d => { const x = d.data(); stan[d.id] = {izbor: x.izbor || '', komentar: x.komentar || ''}; });
+  } catch (e) { clearTimeout(t); ui.forEach(u => u.st.textContent = 'Отговорите не се заредиха: ' + (e && e.code || 'грешка')); return; }
+  ui.forEach(u => {
+    u.st.textContent = '';
+    u.rs.forEach(r => { r.disabled = false; r.onchange = () => { stan[u.id] = {...(stan[u.id] || {}), izbor: r.value}; pokazhi(u); zapishi(u); if (r.value === 'drugo') u.ta.focus(); }; });
+    u.ta.disabled = false;
+    let tm; u.ta.oninput = () => { clearTimeout(tm); u.st.textContent = '…'; tm = setTimeout(() => { stan[u.id] = {...(stan[u.id] || {izbor: 'drugo'}), komentar: u.ta.value}; zapishi(u); }, 800); };
+    pokazhi(u);
+  });
+  pishi();
+})();
+</script>
