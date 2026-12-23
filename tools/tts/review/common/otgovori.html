@@ -8,15 +8,16 @@
   document.querySelector('h1').after(sum);
   const stan = {};
   const pishi = () => {
-    const c = {greshno:0, vyarno:0, drugo:0}; let n = 0;
-    for (const k in stan) if (stan[k].izbor) { c[stan[k].izbor]++; n++; }
-    sum.textContent = `Отговорени: ${n} от ${secs.length} · грешни ${c.greshno} · верни ${c.vyarno} · друго ${c.drugo}`;
+    const c = {}; let n = 0;
+    for (const k in stan) if (stan[k].izbor) { c[stan[k].izbor] = (c[stan[k].izbor] || 0) + 1; n++; }
+    sum.textContent = document.body.dataset.probi ? `Отговорени: ${n} от ${secs.length}` : `Отговорени: ${n} от ${secs.length} · грешни ${c.greshno || 0} · верни ${c.vyarno || 0} · друго ${c.drugo || 0}`;
   };
   const ui = secs.map((s, i) => {
     const id = GL + '_' + String(i + 1).padStart(2, '0');
     const w = s.querySelector('h2').childNodes[0].textContent.replace(/^\d+\.\s*/, '').trim();
     const box = document.createElement('div'); box.className = 'ot';
-    const rs = IZB.map(([v, t]) => {
+    const izb = s.dataset.izbori ? JSON.parse(s.dataset.izbori) : IZB;
+    const rs = izb.map(([v, t]) => {
       const l = document.createElement('label'); const r = document.createElement('input');
       r.type = 'radio'; r.name = id; r.value = v; r.disabled = true;
       l.append(r, document.createTextNode(t)); box.append(l); return r;
