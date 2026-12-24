@@ -1,12 +1,20 @@
 {
- "build": 2247,
- "apk": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2247.apk",
- "size": 132726496,
- "sha256": "4b91e4008ffbef818694663f1c70b338771c8fd60e9257e764b0639730ffd74a",
- "apk_gz": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2247.apk.gz",
- "gz_size": 117193167,
+ "build": 2248,
+ "apk": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2248.apk",
+ "size": 132726600,
+ "sha256": "76156afd133405e1afcf58875e8afb454e420efec65529378e1bf7677ece3fa4",
+ "apk_gz": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2248.apk.gz",
+ "gz_size": 117193379,
  "date": "2026-12-24",
  "news": [
+  {
+   "build": 2248,
+   "date": "24 декември 2026",
+   "items": [
+    "Звук: поправено произношението на „пророчество“, „пророчески“ и сродните им в „Разговори…“ и в словата за Рождество.",
+    "Звук: оранжевата точка вече не застъпва бутона за обновяване, а в менюто стои до реда „Звук“, докато има записи за обновяване."
+   ]
+  },
   {
    "build": 2247,
    "date": "24 декември 2026",
