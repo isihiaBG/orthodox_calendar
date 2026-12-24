@@ -8,7 +8,7 @@
   2. правилото за SLOVO_FIX — най-малкият откъс около поправката, единствен в главата;
   3. новите парчета: изреченията от пробите, вмъкнати в паузите (паузите се пазят);
   4. work/eleven_cache/krapka_<ключ>_<парче>.pcm/json.
-Изписва правилата за SLOVO_FIX и PINS — те се добавят в eleven.py на ръка (с
+Изписва правилата и PINS — правилата се добавят в eleven.py на ръка в SLOVO_FIX_GLAVA[(книга, глава)] (най-отпред), PINS — най-отпред (с
 коментар: кой, кога). Нищо не се плаща.
 """
 import difflib
@@ -118,7 +118,8 @@ def main(book, name, izbor_f, kluch):
         pat, new = pravilo(old_s, p['seg'], vsichki, vh)
         novi_fix.append((re.escape(pat), new))
         p['pat'], p['new'] = pat, new
-    E.SLOVO_FIX[:0] = novi_fix
+    # местните правила на главата са пред общите (SLOVO_FIX_GLAVA, 24.12.2026)
+    E.SLOVO_FIX_GLAVA.setdefault((book, name), [])[:0] = novi_fix
     _, novi_t = vhodove(book, name)
     assert len(novi_t) == len(stari)
     C = E.CACHE
