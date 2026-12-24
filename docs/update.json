@@ -1,12 +1,20 @@
 {
- "build": 2246,
- "apk": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2246.apk",
- "size": 132726408,
- "sha256": "43af04cc59adb8dc9b4e8230accef6c3883824b4b2dd551fbfe0c9cc646ec5bd",
- "apk_gz": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2246.apk.gz",
- "gz_size": 117192433,
- "date": "2026-12-22",
+ "build": 2247,
+ "apk": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2247.apk",
+ "size": 132726496,
+ "sha256": "4b91e4008ffbef818694663f1c70b338771c8fd60e9257e764b0639730ffd74a",
+ "apk_gz": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2247.apk.gz",
+ "gz_size": 117193167,
+ "date": "2026-12-24",
  "news": [
+  {
+   "build": 2247,
+   "date": "24 декември 2026",
+   "items": [
+    "Звук: поправени ударения и изговор в словата за Рождество Христово и за Обрезание Господне.",
+    "Звук: екранът „Звук“ вече показва вярно кои записи са свалени; прекъснато сваляне или обновяване вече не разваля записа."
+   ]
+  },
   {
    "build": 2246,
    "date": "22 декември 2026",
