@@ -622,37 +622,63 @@ class AudioBook {
     revision.value++;
     try {
       final total = _parts[part]!.bytes;
-      var done = 0;
       // ⚠ Видът се фиксира В НАЧАЛОТО — смени ли човек качеството насред
       // свалянето, звукът и версията пак трябва да са от един вариант.
       final audio = _parts[part]!.ext;
-      for (final ext in ['json', audio]) {
-        final err = await _fetchTo(part, ext, (n) {
-          progress[part] = (done + n) / total;
-          revision.value++;
-        });
-        if (err != null) return err;
-        done += ext == 'json' ? _parts[part]!.jsonBytes : _parts[part]!.audioBytes;
-      }
+      final jsonBytes = _parts[part]!.jsonBytes;
+      final err = await _fetchPair(part, audio, (ext, n) {
+        progress[part] = ((ext == 'json' ? 0 : jsonBytes) + n) / total;
+        revision.value++;
+      });
+      if (err != null) return err;
+      // Главата е цяла — отбелязва се веднага; бележките са отделни.
+      await _markDone(part, audio);
       // Бележките, които беседата чете — малки, свалят се заедно с нея.
       final ch = await _readChapter(part);
       for (final n in {for (final s in ch.sentences) ...s.notes}) {
         final np = 'note$n';
         if (!_parts.containsKey(np) || (isDownloaded(np) && !isOutdated(np))) continue;
         final na = _parts[np]!.ext;
-        for (final ext in ['json', na]) {
-          final err = await _fetchTo(np, ext, null);
-          if (err != null) return err;
-        }
+        final err = await _fetchPair(np, na, null);
+        if (err != null) return err;
         await _markDone(np, na);
       }
-      await _markDone(part, audio);
       return null;
     } catch (e) {
       return _friendly(e);
     } finally {
       progress.remove(part);
       revision.value++;
+    }
+  }
+
+  /// JSON-ът (изреченията с времената) и звукът на главата — заедно.
+  /// ⚠⚠ Досега JSON-ът подменяше стария веднага; провали ли се после звукът,
+  /// оставаха нов JSON и стар звук — изреченията се разминаваха с гласа, а
+  /// главата изглеждаше свалена (автора, 24.12.2026: грешки при обновяване).
+  /// Сега и двата се теглят като `.new` и се подменят чак накрая.
+  Future<String?> _fetchPair(String part, String audio, void Function(String ext, int n)? onBytes) async {
+    final d = await _folder();
+    final news = [for (final e in ['json', audio]) File(join(d.path, '$part.$e.new'))];
+    try {
+      for (final ext in ['json', audio]) {
+        final err = await _fetchTo(part, ext, onBytes == null ? null : (n) => onBytes(ext, n), commit: false);
+        if (err != null) return err;
+      }
+      for (final f in news) {
+        final t = File(f.path.substring(0, f.path.length - 4));
+        if (await t.exists()) await t.delete();
+        await f.rename(t.path);
+      }
+      return null;
+    } finally {
+      for (final f in news) {
+        if (await f.exists()) {
+          try {
+            await f.delete();
+          } catch (_) {}
+        }
+      }
     }
   }
 
@@ -696,9 +722,13 @@ class AudioBook {
     }
   }
 
-  Future<String?> _fetchTo(String part, String ext, void Function(int)? onBytes) async {
+  Future<String?> _fetchTo(String part, String ext, void Function(int)? onBytes,
+      {bool commit = true}) async {
     final d = await _folder();
-    final target = File(join(d.path, '$part.$ext'));
+    final target0 = File(join(d.path, '$part.$ext'));
+    // commit: false — готовото остава като `.new`; подменя го [_fetchPair]
+    // чак когато и двата файла на главата са цели.
+    final target = commit ? target0 : File('${target0.path}.new');
     final tmp = File('${target.path}.part');
     final client = HttpClient();
     try {
