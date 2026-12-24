@@ -126,6 +126,9 @@ class _AudioManageScreenState extends State<AudioManageScreen> {
 
   Future<void> _reload() async {
     final b = await _loadBooks();
+    // Свалените — наново от диска при всяко отваряне (24.12.2026), не от
+    // списъка, останал от прегледа при последния нов регистър.
+    await Future.wait(b.map((x) => x.book.rescan()));
     if (!mounted) return;
     // Лентата („Обнови всички", моливчето) следи свалянето по всички книги.
     for (final w in _watched) {

@@ -410,24 +410,55 @@ class AudioBook {
     return _dir = d;
   }
 
+  /// Наново от диска — екранът „Звук" я вика при всяко отваряне.
+  Future<void> rescan() async {
+    await load();
+    await _scanDownloaded();
+    revision.value++;
+  }
+
+  int _scanGen = 0;
+
+  // ⚠⚠ Прегледите текат успоредно (нов регистър → всички книги, load(),
+  // сваляне…). Досега всеки ЧИСТЕШЕ общия списък в началото и пълнеше след
+  // всяко await — прекъснат или изостанал преглед оставяше непълен списък
+  // (автора, 24.12.2026: „свалени 12 от 18“, а всичко е свалено; ↻ го
+  // оправяше до следващото отваряне). Сега: снимка на регистъра, свой
+  // списък и подмяна НАКРАЯ — само от най-новия преглед; грешка при една
+  // глава не спира останалите (пише се в дневника на звука).
   Future<void> _scanDownloaded() async {
+    final gen = ++_scanGen;
     final d = await _folder();
-    _downloaded.clear();
-    _outdated.clear();
-    _high.clear();
-    for (final p in _parts.keys) {
-      final v = File(join(d.path, '$p.v'));
-      final ext = await _audioExt(d, p);
-      if (await v.exists() && ext != null) {
-        // ⚠ Остаряла версия СЕ СЛУША (свалена е), но се отбелязва за
-        // обновяване (автора, 13.10.2026) — дотогава изглеждаше несвалена.
-        // Версията се сравнява със СВАЛЕНИЯ вариант (MP3 или Opus).
-        _downloaded.add(p);
-        if (ext == 'mp3') _high.add(p);
-        final want = ext == 'opus' ? _parts[p]!.lowVersion : _parts[p]!.version;
-        if ((await v.readAsString()).trim() != want) _outdated.add(p);
+    final parts = _parts;
+    final got = <String>{}, old = <String>{}, high = <String>{};
+    for (final e in parts.entries) {
+      final p = e.key;
+      try {
+        final v = File(join(d.path, '$p.v'));
+        final ext = await _audioExt(d, p);
+        if (await v.exists() && ext != null) {
+          // ⚠ Остаряла версия СЕ СЛУША (свалена е), но се отбелязва за
+          // обновяване (автора, 13.10.2026) — дотогава изглеждаше несвалена.
+          // Версията се сравнява със СВАЛЕНИЯ вариант (MP3 или Opus).
+          got.add(p);
+          if (ext == 'mp3') high.add(p);
+          final want = ext == 'opus' ? e.value.lowVersion : e.value.version;
+          if ((await v.readAsString()).trim() != want) old.add(p);
+        }
+      } catch (err) {
+        audioLogAdd('преглед ${assetPath.split('/').last} $p: $err');
       }
     }
+    if (gen != _scanGen) return; // по-нов преглед тече — той решава
+    _downloaded
+      ..clear()
+      ..addAll(got);
+    _outdated
+      ..clear()
+      ..addAll(old);
+    _high
+      ..clear()
+      ..addAll(high);
   }
 
   final Set<String> _outdated = {};
