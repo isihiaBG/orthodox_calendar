@@ -8,6 +8,7 @@
   2. правилото за SLOVO_FIX — най-малкият откъс около поправката, единствен в главата;
   3. новите парчета: изреченията от пробите, вмъкнати в паузите (паузите се пазят);
   4. work/eleven_cache/krapka_<ключ>_<парче>.pcm/json.
+Разговори: правилата отиват най-отпред в INSERT_FIX и са единствени във всички глави (24.12.2026).
 Изписва правилата и PINS — правилата се добавят в eleven.py на ръка в SLOVO_FIX_GLAVA[(книга, глава)] (най-отпред), PINS — най-отпред (с
 коментар: кой, кога). Нищо не се плаща.
 """
@@ -23,6 +24,9 @@ import eleven as E                 # noqa: E402
 import udarenie_ot_zvuka as U      # noqa: E402
 
 R = 24000
+RAZGOVORI = ['title'] + [f'c{i:02d}' for i in range(1, 18)] + ['notes']
+SLOVA = [('zhitia12', 'index_split_1136'), ('zhitia12', 'index_split_1137'),
+         ('zhitia12', 'index_split_1138'), ('zhitia01', 'index_split_004')]
 
 
 def bez_yer():
@@ -35,7 +39,7 @@ def vhodove(book, name):
     out, orig_if, orig_s = [], E.insert_fix, E.synth
     def spy(text, extra=()):
         r = orig_if(text, extra)
-        if extra:
+        if extra or book == 'razgovori':   # в Разговори местните правила са в INSERT_FIX (extra е празно)
             out.append((text, r[0]))
         return r
     def rec(k, sp, text, b, prev='', nxt='', kind=None):
@@ -104,6 +108,11 @@ def main(book, name, izbor_f, kluch):
     stari = U.collect(book, name)
     vh, _ = vhodove(book, name)
     vsichki = list(dict.fromkeys(a for a, b in vh))   # insert_fix се вика по 2 пъти за абзац
+    if book == 'razgovori':
+        # INSERT_FIX важи за ВСИЧКИ глави (и словата) — откъсът трябва да е единствен навсякъде (24.12.2026)
+        drugi = [('razgovori', c) for c in RAZGOVORI if c != name] + SLOVA
+        for b2, n2 in drugi:
+            vsichki += [a for a, b in dict.fromkeys(vhodove(b2, n2)[0]) if a not in vsichki]
     novi_fix = []
     for p in izb:
         text = stari[p['ci']][0]
@@ -120,7 +129,9 @@ def main(book, name, izbor_f, kluch):
         p['pat'], p['new'] = pat, new
     # местните правила на главата са пред общите (SLOVO_FIX_GLAVA, 24.12.2026)
     # KRAPKI_NAKRAYA=1 — след местните правила (когато по-стара кръпка обхваща същото изречение, 24.12.2026)
-    if __import__('os').environ.get('KRAPKI_NAKRAYA'):
+    if book == 'razgovori':
+        E.INSERT_FIX[:0] = novi_fix          # в Разговори — най-отпред в INSERT_FIX (пред DOUBLE и др.)
+    elif __import__('os').environ.get('KRAPKI_NAKRAYA'):
         E.SLOVO_FIX_GLAVA.setdefault((book, name), []).extend(novi_fix)
     else:
         E.SLOVO_FIX_GLAVA.setdefault((book, name), [])[:0] = novi_fix
@@ -175,7 +186,7 @@ def main(book, name, izbor_f, kluch):
         igla = nt[a:b]
         assert broi(igla) == 1, igla
         rez.append((fn, igla, len(po) / 2 / R, len(pcm[0]) / 2 / R))
-    print('SLOVO_FIX:')
+    print('INSERT_FIX (най-отпред):' if book == 'razgovori' else 'SLOVO_FIX:')
     for p in izb:
         print('   ', json.dumps([p['pat'], p['new']], ensure_ascii=False))
     print('PINS:')
