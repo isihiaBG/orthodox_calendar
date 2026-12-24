@@ -14,6 +14,8 @@ import os
 BOOK,CH,PAGE,OUTF=sys.argv[1:5]
 VAR={int(k):v for k,v in json.loads(sys.argv[5]).items()}
 calls=U.collect(BOOK,CH)
+# ⚠ пробата е нов запис: без това изречение със заковано парче връща СТАРИЯ запис (24.12.2026). След collect — той ги ползва.
+E.PINS[:]=[]
 items=json.load(open(f'/home/mypc/orthodox_calendar/tools/tts/review/{PAGE}/items.json'))
 R=json.load(open(f'/home/mypc/orthodox_calendar/tools/tts/work/udarenie_w2v_{BOOK}_{CH}.json'))
 out=[]; b={'reserve':2000,'spent':0}
