@@ -160,7 +160,14 @@ def main(book, name, izbor_f, kluch):
         (C / f'{fn}.json').write_text(json.dumps({'chars': chs, 'start': st, 'end': en}, ensure_ascii=False))
         # игла: новият откъс на първата поправка
         igla = ps[0]['new']
-        assert sum(x.count(igla) for x in dict.fromkeys(novi_t)) == 1, igla
+        # не е единствена (напр. „пока́зал“ и другаде) → добавяй следващите думи от парчето, докато стане
+        broi = lambda g: sum(x.count(g) for x in dict.fromkeys(novi_t))
+        a = nt.find(igla); assert a >= 0, igla
+        b = a + len(igla)
+        while broi(nt[a:b]) > 1 and b < len(nt):
+            m = re.match(r'\s*\S+', nt[b:]); b += m.end()
+        igla = nt[a:b]
+        assert broi(igla) == 1, igla
         rez.append((fn, igla, len(po) / 2 / R, len(pcm[0]) / 2 / R))
     print('SLOVO_FIX:')
     for p in izb:
