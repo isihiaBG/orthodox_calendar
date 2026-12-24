@@ -119,7 +119,11 @@ def main(book, name, izbor_f, kluch):
         novi_fix.append((re.escape(pat), new))
         p['pat'], p['new'] = pat, new
     # местните правила на главата са пред общите (SLOVO_FIX_GLAVA, 24.12.2026)
-    E.SLOVO_FIX_GLAVA.setdefault((book, name), [])[:0] = novi_fix
+    # KRAPKI_NAKRAYA=1 — след местните правила (когато по-стара кръпка обхваща същото изречение, 24.12.2026)
+    if __import__('os').environ.get('KRAPKI_NAKRAYA'):
+        E.SLOVO_FIX_GLAVA.setdefault((book, name), []).extend(novi_fix)
+    else:
+        E.SLOVO_FIX_GLAVA.setdefault((book, name), [])[:0] = novi_fix
     _, novi_t = vhodove(book, name)
     assert len(novi_t) == len(stari)
     C = E.CACHE
@@ -153,7 +157,9 @@ def main(book, name, izbor_f, kluch):
         if cc < len(text):
             add(o, po, tc, len(po) / 2 / R, cc, len(text))
         got = ''.join(chs)
-        assert got == nt, f'⚠ знаците не съвпадат (парче {ci}):\n{got[:120]}\n{nt[:120]}'
+        if got != nt:
+            k = next((i for i, (x, y) in enumerate(zip(got, nt)) if x != y), min(len(got), len(nt)))
+            sys.exit(f'⚠ знаците не съвпадат (парче {ci}, знак {k}):\n{got[max(0, k - 60):k + 60]}\n{nt[max(0, k - 60):k + 60]}')
         assert all(b >= a - 1e-6 for a, b in zip(st, st[1:]))
         fn = f'krapka_{kluch}_{ci}'
         (C / f'{fn}.pcm').write_bytes(pcm[0])
