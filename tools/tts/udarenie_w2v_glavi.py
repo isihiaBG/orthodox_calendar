@@ -2,6 +2,7 @@
 """Проверката udarenie_w2v.py по цели глави → work/udarenie_w2v_<книга>_<глава>.json.
 Пуска се с ~/.venvs/w2v/bin/python (23.12.2026). Звукът е от кеша, нищо не се плаща."""
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -19,7 +20,10 @@ for spec in sys.argv[1:]:
         if kind == 'cs':
             continue
         for r in W.check(text, pcm):
-            a = text.find(r['w'])
+            # думата може да се среща неколкократно: взимаме появата, най-близка по време
+            # (с text.find взимаше първата — 24.12.2026 „царе́“ в 3то слово излезе от друго изречение)
+            poz = [m.start() for m in re.finditer(re.escape(r['w']), text)]
+            a = min(poz, key=lambda i: abs(al['start'][i] - r['t'])) if poz else -1
             r.update(ch=name, ci=ci, ctx=text[max(0, a - 60):a + len(r['w']) + 60])
             rows.append(r)
         print(f'{name} парче {ci}: {len(rows)} думи', flush=True)

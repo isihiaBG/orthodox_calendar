@@ -51,8 +51,30 @@ def vhodove(book, name):
     return out, sent
 
 
-def pravilo(old_s, new_s, vhod_vsichki):
-    """Най-малкият откъс (цели думи) около разликата, единствен във входа."""
+def kam_vhoda(pat, vh):
+    """Откъс от изпратения текст → същото място във входа (преди SLOVO_FIX).
+    Думи като „гуспо́т“, „пророо́чество“ са дело на общите правила — във входа ги няма
+    в този вид. → входният откъс или None (ако краищата не са в непокътнат текст)."""
+    for vin, vout in dict.fromkeys(vh):
+        j = vout.find(pat)
+        if j < 0:
+            continue
+        sm = difflib.SequenceMatcher(None, vin, vout, autojunk=False)
+        def m(x, kraj):
+            for tag, a0, a1, b0, b1 in sm.get_opcodes():
+                if tag == 'equal' and (b0 <= x < b1 or (kraj and b0 < x <= b1)):
+                    return a0 + x - b0
+            return None
+        a, b = m(j, False), m(j + len(pat), True)
+        if a is not None and b is not None:
+            return vin[a:b]
+    return None
+
+
+def pravilo(old_s, new_s, vhod_vsichki, vh=()):
+    """Най-малкият откъс (цели думи) около разликата, единствен във входа.
+    Ако откъсът е променен от общо правило — търси се съответният входен откъс;
+    правилото тогава заменя входния откъс направо с крайния текст."""
     sm = difflib.SequenceMatcher(None, old_s, new_s, autojunk=False)
     ops = [o for o in sm.get_opcodes() if o[0] != 'equal']
     a0, a1, b0, b1 = ops[0][1], ops[-1][2], ops[0][3], ops[-1][4]
@@ -63,11 +85,16 @@ def pravilo(old_s, new_s, vhod_vsichki):
         i = words[max(0, wi - sh)][0]
         j = words[min(len(words) - 1, wj + sh)][1]
         pat = old_s[i:j]
+        nov = new_s[i:j - (a1 - a0) + (b1 - b0)]
         n = sum(v.count(pat) for v in vhod_vsichki)
         if n == 1:
-            return pat, new_s[i:j - (a1 - a0) + (b1 - b0)]
+            return pat, nov
         if n == 0:
-            sys.exit(f'⚠ откъсът го няма във входа (друго правило го пипа?): {pat}')
+            vp = kam_vhoda(pat, vh)
+            if vp is not None and sum(v.count(vp) for v in vhod_vsichki) == 1:
+                return vp, nov
+            if vp is None or sum(v.count(vp) for v in vhod_vsichki) == 0:
+                continue                       # по-широк откъс — краищата може да паднат в непокътнат текст
     sys.exit(f'⚠ няма единствен откъс за: {old_s[a0:a1]}')
 
 
@@ -88,7 +115,7 @@ def main(book, name, izbor_f, kluch):
         p['e0'] = e0
         old_s = text[p['st']:e0]
         # правилото е върху ВХОДА (преди SLOVO_FIX): откъсът трябва да е и там
-        pat, new = pravilo(old_s, p['seg'], vsichki)
+        pat, new = pravilo(old_s, p['seg'], vsichki, vh)
         novi_fix.append((re.escape(pat), new))
         p['pat'], p['new'] = pat, new
     E.SLOVO_FIX[:0] = novi_fix
