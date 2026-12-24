@@ -117,7 +117,7 @@ class AppUpdate {
   static final ValueNotifier<int> audioOutdated = ValueNotifier(0);
 
   /// ⚠ Колко от тях човекът ОЩЕ НЕ Е ВИДЯЛ — само те палят оранжевата точка
-  /// на ГЛАВНИЯ екран (☰ / ⋮ и реда в менюто). Видяно = отворил е екрана
+  /// на ГЛАВНИЯ екран (☰ / ⋮; редът в менюто — докато има остаряло, 24.12.2026). Видяно = отворил е екрана
   /// „Звук“ (автора, 21.12.2026: иначе точката стои вечно и дразни). В самия
   /// екран „Звук“ точката на „Обнови всички“ остава, докато има остаряло.
   static final ValueNotifier<int> audioUnseen = ValueNotifier(0);
@@ -686,13 +686,15 @@ class _BackObserver extends WidgetsBindingObserver {
 }
 
 /// Точка в горния десен ъгъл на [child]; без цвят — само [child].
-Widget withUpdateDot(Widget child, Color? color, {double size = 9}) {
+/// [offset] — колко навън (вдясно и нагоре) от ъгъла; при кръгла иконка
+/// (⟳ „Обнови“) точката иначе застъпва чертата (автора, 24.12.2026).
+Widget withUpdateDot(Widget child, Color? color, {double size = 9, double offset = 1}) {
   if (color == null) return child;
   return Stack(clipBehavior: Clip.none, children: [
     child,
     Positioned(
-      right: -1,
-      top: -1,
+      right: -offset,
+      top: -offset,
       child: Container(
         width: size,
         height: size,

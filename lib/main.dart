@@ -424,7 +424,10 @@ class _CalendarPageViewState extends State<CalendarPageView> {
   /// трите точки, които имат смисъл тук.
   Future<void> _showMainMenu() async {
     final appDot = AppUpdate.available.value != null ? kUpdateRed : null;
-    final audioDot = AppUpdate.audioUnseen.value > 0 ? kUpdateOrange : null;
+    // ⚠ В менюто точката стои, докато има остаряло (audioOutdated), не само
+    // невидяното: менюто не е пред очите постоянно, а напомня къде е
+    // обновлението. На ⋮ (главния екран) — само невидяното (автора, 24.12.2026).
+    final audioDot = AppUpdate.audioOutdated.value > 0 ? kUpdateOrange : null;
     final choice = await showReaderMoreMenu(context, items: [
       ReaderMenuItem(
         icon: withUpdateDot(kReaderSettingsMenuItem.icon, appDot),

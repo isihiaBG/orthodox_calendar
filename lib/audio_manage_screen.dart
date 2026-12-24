@@ -297,7 +297,7 @@ class _AudioManageScreenState extends State<AudioManageScreen> {
                           // Оранжевата точка — същата като при ⋮ и в менюто:
                           // води погледа точно към копчето, което се е появило
                           // заради обновлението (автора, 21.12.2026).
-                          : withUpdateDot(const Icon(Icons.update), kUpdateOrange),
+                          : withUpdateDot(const Icon(Icons.update), kUpdateOrange, offset: 5),
                     ),
                   IconButton(
                     tooltip: 'Провери за звук',
