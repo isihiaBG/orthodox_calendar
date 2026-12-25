@@ -51,8 +51,9 @@ def main():
     vo, vn = a.glas_staro or a.old, a.glas_novo or a.new
     vol, epub = a.book[-2:], L.BOOKS[a.book]
 
-    src = [p for p in (TL / 'work').glob(f'{vol}(*/translated/*_{a.part}_p*.json')
-           if a.old in p.read_text()]
+    # части от един файл са без „_pNN“ (01: 019_index_split_021.json, 25.12.2026)
+    src = [p for g in (f'*_{a.part}_p*.json', f'*_{a.part}.json')
+           for p in (TL / 'work').glob(f'{vol}(*/translated/{g}') if a.old in p.read_text()]
     n = sum(p.read_text().count(a.old) for p in src)
     if n != 1:
         sys.exit(f'в извора „{a.old}“ се среща {n} пъти (трябва 1)')
