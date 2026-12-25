@@ -225,8 +225,15 @@ def main():
             for b in bl:
                 b['marked'], ks = apply_izbori(b['text'], b['marked'], izb)
                 used |= ks
-        print(f'изборите на автора: {len(used)} от {len(izb)}')
-        if len(used) != len(izb):
+        # Изборите за ДРУГИ, вече готови части на тома (не пускани сега) не се броят —
+        # иначе нова част в том с прегледана (01: 004 → 021–023) спира всичко (25.12.2026).
+        out_p0 = A.WORK / f'{a.book}_marked.json'
+        sega = {f for f, _ in chapters}
+        drugi = {A.bid_of(b['text']) for c in (json.loads(out_p0.read_text()) if out_p0.exists() else [])
+                 if c['file'] not in sega for b in c['blocks']}
+        nashi = {k for k in izb if k.rsplit('_', 1)[0] not in drugi or k in used}
+        print(f'изборите на автора: {len(used)} от {len(nashi)} (за другите части на тома: {len(izb) - len(nashi)})')
+        if len(used) != len(nashi):
             sys.exit('⚠ има избори за текст, който вече го няма — пусни remap_izbori.py')
 
     out_p = A.WORK / f'{a.book}_marked.json'
