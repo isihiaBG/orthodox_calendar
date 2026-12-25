@@ -14,6 +14,7 @@ h1{font:600 32px/1.1 "Noto Serif",Georgia,serif;margin:0 0 6px}
 header p{margin:0;max-width:68ch}
 #bar{height:10px;border-radius:5px;background:#ffffff33;margin-top:14px;overflow:hidden}#bar i{display:block;height:100%;width:0;background:#f3b8dc}
 #st{font-size:14px;margin-top:6px}
+nav .pm{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px}
 nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding:8px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px}
 button{font:600 15px "Noto Sans",system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:6px 14px;cursor:pointer}
 button[aria-pressed=true]{background:var(--top);color:#f7eef4;border-color:var(--top)}
@@ -51,7 +52,7 @@ const $=q=>document.querySelector(q),esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'
 const V='аеиоуъюяѝ',AC='\u0301';
 const put=(w,i)=>i<0?w:w.slice(0,i+1)+AC+w.slice(i+1);
 const vow=w=>[...w].flatMap((c,i)=>V.includes(c.toLowerCase())?[i]:[]);
-let R=[],W=[],by={},view='text',part='',flt='todo',cur=null,draft=null,ready=false,db=null;
+let R=[],W=[],by={},view='text',part='',pm=false,flt='todo',cur=null,draft=null,ready=false,db=null;
 const saved={},pend={},busy={};              // част → {ключ: запис}
 try{view=localStorage.pv||'text';part=localStorage.pp||''}catch{}
 try{const q=JSON.parse(localStorage.pos||'{}');if(q.view){view=q.view;part=q.part||part}}catch{}
@@ -77,7 +78,7 @@ const load=async()=>{
 const has={};
 // Мястото от базата (от друго устройство) печели, ако е по-ново от това тук.
 const fromDb=()=>db.doc('pos/me').get().then(s=>{const q=s.data();if(!q||(q.at||0)<=(P.at||0))return;
-  P={...P,...q,text:{...P.text,...q.text}};view=q.view||view;part=q.part||part;
+  P={...P,...q,text:{...P.text,...q.text}};view=q.view||view;part=q.part||part;if(R.length&&!R.some(b=>b.p===part))part=R[0].p;
   try{localStorage.pos=JSON.stringify(P);localStorage.pv=view;localStorage.pp=part}catch{}
   draw()}).catch(()=>{});
 const msg=t=>$('#msg').textContent=t;
@@ -131,9 +132,10 @@ const groups=()=>{const u=new Set(),g=[];
 const row=(g,i)=>{const o=g[0],mix=g.some(x=>now(x)!==now(o));
   return `<p class="c">${ctx(o)}</p>${chips(o,i)}${trail(o)}${g.length>1?`<p class="t">Среща се ${g.length} пъти; изборът важи за всички.${mix?' В момента местата са с различни ударения.':''}</p>`:''}`};
 const pass=g=>flt==='all'||(flt==='todo'?!g.every(seen):flt==='fix'?g.some(fixed):g[0].k===2);
+const NM=({'004':'Обрезание',1136:'Сказание',1137:'Слово',1138:'Влъхвите','634':'Мч. Калиник','021':'Кръщение (сказание)','022':'Златоуст за Богоявление','023':'Слово за Богоявление'});
 const nav=()=>{const b=(k,v,t,on)=>`<button data-${k}="${v}" aria-pressed="${on}">${t}</button>`;
   $('#nav').innerHTML=b('view','text','Текст',view==='text')+b('view','list','Списък',view==='list')+'<span style="width:12px"></span>'+
-  (view==='text'?[...new Map(R.map(r=>[r.p,r.t]))].map(([p])=>b('part',p,({'004':'Обрезание',1136:'Сказание',1137:'Слово',1138:'Влъхвите','634':'Мч. Калиник','021':'Кръщение (сказание)','022':'Златоуст за Богоявление','023':'Слово за Богоявление'})[p]||p,p===part)).join('')+'<span style="width:12px"></span><button data-first>Първата непрегледана</button>'
+  (view==='text'?`<button data-pm aria-expanded="${pm}">${esc(NM[part]||part)} ${pm?'▴':'▾'}</button>`+'<button data-first>Първата непрегледана</button>'+(pm?'<div class="pm">'+[...new Map(R.map(r=>[r.p,r.t]))].map(([p])=>b('part',p,NM[p]||p,p===part)).join('')+'</div>':'')
   :[['todo','Непрегледани'],['two','Двузначни'],['fix','Поправени'],['all','Всички']].map(([f,t])=>b('flt',f,t,f===flt)).join(''))};
 const para=b=>{let h='',l=0;for(const o of b.o){h+=esc(b.x.slice(l,o.s))+`<u id="w${o.i}" class="${cls(o)}" data-i="${o.i}">${word(o)}</u>`;l=o.s+o.w.length}return h+esc(b.x.slice(l))};
 const draw=()=>{nav();shut();
@@ -181,11 +183,12 @@ const firstTodo=()=>{const o=W.find(x=>x.p===part&&x.k&&x.ds>=0&&!seen(x));
 const shut=()=>{cur=null;draft=null;$('#sh').hidden=true};
 const open=(o,keep)=>{const all=keep?$('#all')?.checked:undefined;if(!keep)draft=null;cur=o;const n=by[o.w.toLowerCase()].length;
   const chk=all??o.k!==2;
-  $('#sh>div').innerHTML=`<p class="c">${ctx(o)}</p>${chips(o,'s')}${trail(o)}`+(n>1?`<label><input type="checkbox" id="all" ${chk?'checked':''}> За всички ${n} срещания на думата в трите текста</label>`:'')+`<div class="f"><button data-save ${draft==null?'disabled':''}>Запиши</button><button data-nx>Следваща непрегледана</button><button data-x>${draft!=null?'Откажи':'Затвори'}</button></div>`;
+  $('#sh>div').innerHTML=`<p class="c">${ctx(o)}</p>${chips(o,'s')}${trail(o)}`+(n>1?`<label><input type="checkbox" id="all" ${chk?'checked':''}> За всички ${n} срещания на думата в текстовете</label>`:'')+`<div class="f"><button data-save ${draft==null?'disabled':''}>Запиши</button><button data-nx>Следваща непрегледана</button><button data-x>${draft!=null?'Откажи':'Затвори'}</button></div>`;
   $('#sh').hidden=false;refresh()};
 document.addEventListener('click',ev=>{const t=ev.target.closest('button,u');if(!t)return;const d=t.dataset;
   if(d.view){view=d.view;try{localStorage.pv=view}catch{}scrollTo(0,0);draw()}
-  else if(d.part){part=d.part;try{localStorage.pp=part}catch{}scrollTo(0,0);draw()}
+  else if('pm' in d){pm=!pm;nav()}
+  else if(d.part){part=d.part;pm=false;try{localStorage.pp=part}catch{}scrollTo(0,0);draw()}
   else if('first' in d)firstTodo()
   else if(d.flt){flt=d.flt;draw();scrollTo(0,0)}
   else if(d.ok)choose(R[d.ok].o.filter(o=>o.k&&o.ds>=0&&!seen(o)));
