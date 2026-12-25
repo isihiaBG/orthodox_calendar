@@ -24,8 +24,12 @@ SKIP = {'като́', 'докато́', 'Като́', 'Докато́'}
 
 
 def main(book, name, papka, zaglavie, kluch):
-    yer = set(b for a, b in E.YER_LOCAL) | set(g for a, b in E.YER_WORDS for g in (b, b[0].upper() + b[1:]))
-    E.SLOVO_FIX[:] = [(p, n) for p, n in E.SLOVO_FIX if n not in yer]
+    # Без „ъ“ — само за словата, озвучени преди правилата за „ъ“ (Рождество, Обрезание);
+    # новите глави (634, 021…) са записани С тях (25.12.2026).
+    if (book, name) in {('zhitia12', 'index_split_1136'), ('zhitia12', 'index_split_1137'),
+                        ('zhitia12', 'index_split_1138'), ('zhitia01', 'index_split_004')}:
+        yer = set(b for a, b in E.YER_LOCAL) | set(g for a, b in E.YER_WORDS for g in (b, b[0].upper() + b[1:]))
+        E.SLOVO_FIX[:] = [(p, n) for p, n in E.SLOVO_FIX if n not in yer]
     R = json.loads((HERE / 'work' / f'udarenie_w2v_{book}_{name}.json').read_text())
     calls = U.collect(book, name)
     D = HERE / 'review' / papka
