@@ -23,7 +23,9 @@ PRAG = 1.0                          # по прослушаното в 4то с�
 SKIP = {'като́', 'докато́', 'Като́', 'Докато́'}
 
 
-def main(book, name, papka, zaglavie, kluch):
+def main(book, name, papka, zaglavie, kluch, bez=None):
+    # bez: json [[дума, парче], …] — местата, които авторът вече е чул и посочил (26.12.2026)
+    bez = {tuple(x) for x in json.loads(Path(bez).read_text())} if bez else set()
     # Без „ъ“ — само за словата, озвучени преди правилата за „ъ“ (Рождество, Обрезание);
     # новите глави (634, 021…) са записани С тях (25.12.2026).
     if (book, name) in {('zhitia12', 'index_split_1136'), ('zhitia12', 'index_split_1137'),
@@ -34,7 +36,7 @@ def main(book, name, papka, zaglavie, kluch):
     calls = U.collect(book, name)
     D = HERE / 'review' / papka
     D.mkdir(parents=True, exist_ok=True)
-    top = [r for r in sorted(R, key=lambda r: -r['alarm']) if r['alarm'] > PRAG and r['w'] not in SKIP]
+    top = [r for r in sorted(R, key=lambda r: -r['alarm']) if r['alarm'] > PRAG and r['w'] not in SKIP and (r['w'], r['ci']) not in bez]
     nk = sum(1 for r in R if r['w'] in SKIP and r['alarm'] > PRAG)
     secs, items = [], []
     for n, r in enumerate(top):
@@ -67,4 +69,4 @@ def main(book, name, papka, zaglavie, kluch):
 
 
 if __name__ == '__main__':
-    main(*sys.argv[1:6])
+    main(*sys.argv[1:7])
