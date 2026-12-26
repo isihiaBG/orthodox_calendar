@@ -68,6 +68,9 @@ def kam_vhoda(pat, vh):
             for tag, a0, a1, b0, b1 in sm.get_opcodes():
                 if tag == 'equal' and (b0 <= x < b1 or (kraj and b0 < x <= b1)):
                     return a0 + x - b0
+                # краят на откъса — точно на границата на сменен къс („гуспо́т“ ← „Госпо́д“ в началото на изречението, 26.12.2026)
+                if tag != 'equal' and ((not kraj and x == b0) or (kraj and x == b1)):
+                    return a0 if not kraj else a1
             return None
         a, b = m(j, False), m(j + len(pat), True)
         if a is not None and b is not None:
