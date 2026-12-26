@@ -8,10 +8,12 @@ sys.path.insert(0,str(__import__('pathlib').Path(__file__).resolve().parent))
 import eleven as E, udarenie_ot_zvuka as U
 A='\u0301'; G='\u0300'
 # пререндирането — със старите текстове (без YER), за да съвпадне с качения звук
-yer=set(b for a,b in E.YER_LOCAL)|set(g for a,b in E.YER_WORDS for g in (b,b[0].upper()+b[1:]))
-E.SLOVO_FIX[:]=[(p,n) for p,n in E.SLOVO_FIX if n not in yer]
 import os
 BOOK,CH,PAGE,OUTF=sys.argv[1:5]
+# без „ъ“ — само за записаното преди правилата за „ъ“; новите глави (634, 021…) са С тях (26.12.2026)
+if BOOK=='razgovori' or (BOOK,CH) in {('zhitia12','index_split_1136'),('zhitia12','index_split_1137'),('zhitia12','index_split_1138'),('zhitia01','index_split_004')}:
+    yer=set(b for a,b in E.YER_LOCAL)|set(g for a,b in E.YER_WORDS for g in (b,b[0].upper()+b[1:]))
+    E.SLOVO_FIX[:]=[(p,n) for p,n in E.SLOVO_FIX if n not in yer]
 VAR={int(k):v for k,v in json.loads(sys.argv[5]).items()}
 calls=U.collect(BOOK,CH)
 # ⚠ пробата е нов запис: без това изречение със заковано парче връща СТАРИЯ запис (24.12.2026). След collect — той ги ползва.

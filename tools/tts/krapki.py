@@ -104,7 +104,9 @@ def pravilo(old_s, new_s, vhod_vsichki, vh=()):
 
 def main(book, name, izbor_f, kluch):
     izb = json.loads(Path(izbor_f).read_text())
-    bez_yer()
+    # без „ъ“ — само за записаното преди правилата за „ъ“; новите глави (634, 021…) са С тях (26.12.2026)
+    if book == 'razgovori' or (book, name) in SLOVA:
+        bez_yer()
     stari = U.collect(book, name)
     vh, _ = vhodove(book, name)
     vsichki = list(dict.fromkeys(a for a, b in vh))   # insert_fix се вика по 2 пъти за абзац
