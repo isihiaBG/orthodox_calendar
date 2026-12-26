@@ -1,12 +1,20 @@
 {
- "build": 2248,
- "apk": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2248.apk",
- "size": 132726600,
- "sha256": "76156afd133405e1afcf58875e8afb454e420efec65529378e1bf7677ece3fa4",
- "apk_gz": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2248.apk.gz",
- "gz_size": 117193379,
- "date": "2026-12-24",
+ "build": 2249,
+ "apk": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2249.apk",
+ "size": 132726956,
+ "sha256": "dd88a4894049cc18cd6fd8ce1883e56eadbe244647907b3cd19607ce016f4d0d",
+ "apk_gz": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2249.apk.gz",
+ "gz_size": 117193891,
+ "date": "2026-12-27",
  "news": [
+  {
+   "build": 2249,
+   "date": "27 декември 2026",
+   "items": [
+    "Звук: нови записи — житието на мъченик Калиник, сказанието за Кръщение Господне и двете слова за Богоявление.",
+    "Поправки в превода на словата за Богоявление (януари)."
+   ]
+  },
   {
    "build": 2248,
    "date": "24 декември 2026",
