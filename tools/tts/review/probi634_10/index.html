@@ -1,0 +1,67 @@
+<!doctype html><html lang="bg"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Калиник — проба: „поста́ви“ — проби за поправка</title>
+<style>body{margin:0;background:#f3efe6;color:#2b2620;font:17px/1.55 "Noto Serif",Georgia,serif}main{max-width:720px;margin:0 auto;padding:28px 18px}h1{font-size:22px;margin:0 0 8px}h2{font-size:17px;margin:0 0 2px}section{padding:12px 0;border-bottom:1px solid #d9d1c2}.t{color:#5a5146;margin:8px 0 2px;font-size:15px}audio{width:100%}</style></head><body data-glava="probi634_10" data-probi="1"><main>
+<h1>Калиник — проба: „поста́ви“: проби за поправка</h1>
+<p class="t">Номерата са като на страницата с проверката. Под всяка дума: как звучи сега и пробите. Всяка проба е цялото изречение, записано наново, тук се чуват около 3–4 секунди около думата. Одобрената проба ще бъде вмъкната в записа.</p>
+<section data-izbori='[[&quot;А&quot;, &quot;Проба А става&quot;], [&quot;Б&quot;, &quot;Проба Б става&quot;], [&quot;nito&quot;, &quot;Нито една&quot;], [&quot;drugo&quot;, &quot;Друго&quot;]]'><h2>1. поста́ви</h2><p class="t"><b>Сега</b> — поста́ви</p><audio controls preload="none" src="01_sega.mp3"></audio><p class="t"><b>Проба А</b> — поста̀ви</p><audio controls preload="none" src="01_A.mp3"></audio><p class="t"><b>Проба Б</b> — по-ста́ви</p><audio controls preload="none" src="01_B.mp3"></audio></section>
+</main><style>.ot{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 2px}.ot label{display:flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid #cfc5b2;border-radius:6px;background:#fbf8f1;cursor:pointer;font-size:15px}.ot label.on{border-color:#8a3b1e;background:#f3e2d6}.ot input{accent-color:#8a3b1e;width:18px;height:18px;margin:0}.ko{display:none;margin-top:6px}.ko.on{display:block}.ko textarea{width:100%;box-sizing:border-box;min-height:56px;font:15px/1.4 inherit;padding:6px;border:1px solid #cfc5b2;border-radius:6px;background:#fffdf8;color:#2b2620}.st{font-size:13px;color:#8a8070;min-height:1.2em}#obobshtenie{position:sticky;top:0;background:#f3efe6;padding:6px 0;font-size:14px;color:#5a5146;border-bottom:1px solid #d9d1c2;z-index:1}</style>
+<script>
+(async () => {
+  const GL = document.body.dataset.glava;
+  const IZB = [['greshno','Грешно — да се поправи'],['vyarno','Вярно — без поправка'],['drugo','Друго']];
+  const secs = [...document.querySelectorAll('section')];
+  const sum = document.createElement('div'); sum.id = 'obobshtenie';
+  document.querySelector('h1').after(sum);
+  const stan = {};
+  const pishi = () => {
+    const c = {}; let n = 0;
+    for (const k in stan) if (stan[k].izbor) { c[stan[k].izbor] = (c[stan[k].izbor] || 0) + 1; n++; }
+    sum.textContent = document.body.dataset.probi ? `Отговорени: ${n} от ${secs.length}` : `Отговорени: ${n} от ${secs.length} · грешни ${c.greshno || 0} · верни ${c.vyarno || 0} · друго ${c.drugo || 0}`;
+  };
+  const ui = secs.map((s, i) => {
+    const id = GL + '_' + String(i + 1).padStart(2, '0');
+    const w = s.querySelector('h2').childNodes[0].textContent.replace(/^\d+\.\s*/, '').trim();
+    const box = document.createElement('div'); box.className = 'ot';
+    const izb = s.dataset.izbori ? JSON.parse(s.dataset.izbori) : IZB;
+    const rs = izb.map(([v, t]) => {
+      const l = document.createElement('label'); const r = document.createElement('input');
+      r.type = 'radio'; r.name = id; r.value = v; r.disabled = true;
+      l.append(r, document.createTextNode(t)); box.append(l); return r;
+    });
+    const ko = document.createElement('div'); ko.className = 'ko';
+    const ta = document.createElement('textarea'); ta.placeholder = 'Коментар…'; ta.disabled = true; ko.append(ta);
+    const st = document.createElement('div'); st.className = 'st';
+    s.append(box, ko, st);
+    return {id, w, rs, ko, ta, st};
+  });
+  const pokazhi = (u) => {
+    const d = stan[u.id] || {};
+    u.rs.forEach(r => { r.checked = r.value === d.izbor; r.parentNode.classList.toggle('on', r.checked); });
+    u.ko.classList.toggle('on', d.izbor === 'drugo');
+    if (document.activeElement !== u.ta) u.ta.value = d.komentar || '';
+  };
+  ui.forEach(u => u.st.textContent = 'Зарежда се…');
+  const db = await claude.use('db');
+  if (!db) { ui.forEach(u => u.st.textContent = 'Отговорите не могат да се запазват в този изглед.'); return; }
+  const zapishi = async (u) => {
+    u.st.textContent = 'Запазва се…';
+    try { await db.doc('otgovori/' + u.id).set({glava: GL, n: ui.indexOf(u) + 1, duma: u.w, ...stan[u.id], koga: new Date().toISOString()}); u.st.textContent = 'Запазено'; }
+    catch (e) { u.st.textContent = 'Не се запази: ' + (e && e.code || 'грешка') + ' — опитай пак.'; }
+    pishi();
+  };
+  const t = setTimeout(() => ui.forEach(u => { if (u.st.textContent === 'Зарежда се…') u.st.textContent = 'Отговорите още не са заредени — презареди страницата.'; }), 10000);
+  try {
+    const snap = await db.collection('otgovori').where('glava', '==', GL).get();
+    clearTimeout(t);
+    snap.docs.forEach(d => { const x = d.data(); stan[d.id] = {izbor: x.izbor || '', komentar: x.komentar || ''}; });
+  } catch (e) { clearTimeout(t); ui.forEach(u => u.st.textContent = 'Отговорите не се заредиха: ' + (e && e.code || 'грешка')); return; }
+  ui.forEach(u => {
+    u.st.textContent = '';
+    u.rs.forEach(r => { r.disabled = false; r.onchange = () => { stan[u.id] = {...(stan[u.id] || {}), izbor: r.value}; pokazhi(u); zapishi(u); if (r.value === 'drugo') u.ta.focus(); }; });
+    u.ta.disabled = false;
+    let tm; u.ta.oninput = () => { clearTimeout(tm); u.st.textContent = '…'; tm = setTimeout(() => { stan[u.id] = {...(stan[u.id] || {izbor: 'drugo'}), komentar: u.ta.value}; zapishi(u); }, 800); };
+    pokazhi(u);
+  });
+  pishi();
+})();
+</script>
+</body></html>
