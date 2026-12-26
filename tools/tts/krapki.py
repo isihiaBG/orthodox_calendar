@@ -126,6 +126,10 @@ def main(book, name, izbor_f, kluch):
         sm = difflib.SequenceMatcher(None, text[p['st']:], p['seg'], autojunk=False)
         mb = sm.get_matching_blocks()
         e0 = p['st'] + mb[-2][0] + mb[-2][2]
+        # краят на изречението от пробата (probi.py пише 'en'): по съвпаденията краят може да
+        # „прелети“ в следващото изречение, когато поправката сменя края (Мат. 23:37, 26.12.2026)
+        if 'en' in p:
+            e0 = len(text[:p['en']].rstrip())
         p['e0'] = e0
         old_s = text[p['st']:e0]
         # правилото е върху ВХОДА (преди SLOVO_FIX): откъсът трябва да е и там
