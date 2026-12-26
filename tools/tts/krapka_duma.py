@@ -34,9 +34,8 @@ g=rms(tp[smp(ta):smp(tb)])/max(1,rms(seg))
 x=array.array('h',seg); x=array.array('h',[max(-32768,min(32767,int(v*g))) for v in x]); seg=x.tobytes()
 pcm=fade(tp[:smp(ta)],False)+fade(fade(seg,True),False)+fade(tp[smp(tb):],True)
 d=(sb-sa)-(tb-ta); j=ti+len(wt)
-# знаците: думата на целта получава времената на източника (дължината е същата при еднакъв текст)
-assert ws==wt
-al={'chars':tal['chars'],
+# знаците: думата на целта се сменя с тази на източника, с нейните времена (може и различен запис — „гво́з-деите“ вместо „гво́здеите“)
+al={'chars':tal['chars'][:ti]+sal['chars'][si:si+len(ws)]+tal['chars'][j:],
     'start':tal['start'][:ti]+[t-sa+ta for t in sal['start'][si:si+len(ws)]]+[t+d for t in tal['start'][j:]],
     'end':tal['end'][:ti]+[t-sa+ta for t in sal['end'][si:si+len(ws)]]+[t+d for t in tal['end'][j:]]}
 (E.CACHE/f'{out}.pcm').write_bytes(pcm); (E.CACHE/f'{out}.json').write_text(json.dumps(al,ensure_ascii=False))
