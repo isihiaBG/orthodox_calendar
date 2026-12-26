@@ -32,7 +32,11 @@ for n,vs in VAR.items():
     sent=text[st:en].rstrip()
     for lab,nw in vs:
         if '=>' in nw:
-            o_,n_=nw.split('=>'); core=n_; sent0=text[st:en].rstrip(); assert o_ in sent0, o_; seg=sent0.replace(o_,n_,1)
+            o_,n_=nw.split('=>'); core=n_
+            # замяната е в следващото изречение („ре́чи? Кълна́ се…“) — пробата е от двете (26.12.2026)
+            while o_ not in text[st:en] and en<len(text):
+                m2=re.search(r'[.!?;]["“”«»]?(\s+|$)', text[en:]); en=en+m2.end() if m2 else len(text)
+            sent0=text[st:en].rstrip(); assert o_ in sent0, o_; seg=sent0.replace(o_,n_,1)
         else:
             core=nw[2:] if nw.startswith(', ') else nw
             seg=(text[st:pos].rstrip()+', ' if nw.startswith(', ') else text[st:pos])+core+text[pos+len(w):en].rstrip()
