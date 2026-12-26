@@ -19,11 +19,14 @@ calls=U.collect(BOOK,CH)
 # ⚠ пробата е нов запис: без това изречение със заковано парче връща СТАРИЯ запис (24.12.2026). След collect — той ги ползва.
 E.PINS[:]=[]
 items=json.load(open(f'/home/mypc/orthodox_calendar/tools/tts/review/{PAGE}/items.json'))
-R=json.load(open(f'/home/mypc/orthodox_calendar/tools/tts/work/udarenie_w2v_{BOOK}_{CH}.json'))
+_rp=__import__('pathlib').Path(f'/home/mypc/orthodox_calendar/tools/tts/work/udarenie_w2v_{BOOK}_{CH}.json')
+try: R=json.loads(_rp.read_text()) if _rp.exists() else []
+except ValueError: R=[]  # проверката още пише файла
 out=[]; b={'reserve':2000,'spent':0}
 for n,vs in VAR.items():
     it=items[n-1]
-    r=next(r for r in R if r['w']==it['w'] and r['ctx']==it['ctx'] and abs(r['alarm']-it['alarm'])<1e-6)
+    # думата не е в проверката по звука (авторът я чу сам, 26.12.2026) — самият запис стига: w, ctx, ci
+    r=next((r for r in R if r['w']==it['w'] and r['ctx']==it['ctx'] and abs(r['alarm']-it['alarm'])<1e-6), it)
     text,pcm,al,kind,sp=calls[r['ci']]
     a=text.find(r['ctx']); assert a>=0
     pos=a+r['ctx'].find(r['w']); w=r['w']; assert text[pos:pos+len(w)]==w
