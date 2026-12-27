@@ -31,6 +31,7 @@ import argparse
 import re
 import hashlib
 import json
+import shutil
 import subprocess
 import sys
 import time
@@ -247,6 +248,15 @@ def main():
             f'{API}/releases/{rel["id"]}/assets?per_page=100', headers=hd, timeout=60).json()}
         update_index(hd, a.book, tag, cur)
         print(f'✓ {p} — вписана', flush=True)
+        # Каченото става „запис“: при следващо сглобяване главата взима СЪЩИТЕ
+        # парчета (eleven.py, zapis/; „записаното не се пипа“, 27.12.2026).
+        sg = HERE / 'work' / 'sglobka' / f'{a.book}__{p}.json'
+        if p in todo and sg.exists():
+            (HERE / 'zapis').mkdir(exist_ok=True)
+            shutil.copy2(sg, HERE / 'zapis' / sg.name)
+            print(f'  запис: zapis/{sg.name} — не забравяй commit', flush=True)
+        elif p in todo:
+            print(f'  ⚠ {p}: няма сглобка (work/sglobka/{sg.name}) — записът не е обновен', flush=True)
     cur.update(parts)
     upload(f'{a.book}.json', json.dumps({'parts': cur}, ensure_ascii=False).encode(),
            'application/json')

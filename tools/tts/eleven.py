@@ -820,6 +820,20 @@ RECHNIK_BEZ = {('zhitia10', 'index_split_920'), ('zhitia12', 'index_split_1136')
                ('zhitia12', 'index_split_1138'), ('zhitia01', 'index_split_004')}
 
 
+def zapisani(book):
+    """Главите на книгата, които вече имат звук (assets/audio_index.json): имената
+    на частите (index_split_023, c01, note1…)."""
+    p = Path(__file__).resolve().parents[2] / 'assets/audio_index.json'
+    if not p.exists():
+        return set()
+    if book == 'razgovori':
+        rel = 'assets/chitalnya/razgovori.epub'
+    else:
+        m = re.fullmatch(r'zhitia(\d\d)', book)
+        rel = next((k for k in json.loads(p.read_text())['books'] if m and f' - {m.group(1)}(' in k), None)
+    return set(json.loads(p.read_text())['books'].get(rel, {}).get('parts', {})) if rel else set()
+
+
 def _rechnik():
     d = json.loads((Path(__file__).resolve().parent / 'glas_rechnik.json').read_text())
     return [(pat, new, frozenset(e.get('гласове', ()))) for e in d['думи'] for pat, new in e.get('авто', ())]
@@ -828,11 +842,29 @@ def _rechnik():
 RECHNIK_FIX = _rechnik()
 
 
+# Записаната глава пази правилата на речника, с които е записана (27.12.2026):
+# ново правило в glas_rechnik.json важи само за НОВИ глави. При първо сглобяване
+# на вече записана глава наборът се замразява тук (zapisani_rechnik.json).
+ZAMRAZEN_P = Path(__file__).resolve().parent / 'zapisani_rechnik.json'
+
+
 def rechnik_fix(speaker):
-    """Правилата от речника за този глас в текущата глава ([] за озвучените вече глави и за „Разговори…“)."""
-    if GLAVA['tek'] in RECHNIK_BEZ or (GLAVA['tek'] or ('',))[0] == 'razgovori':
+    """Правилата от речника за този глас в текущата глава ([] за озвучените преди
+    речника глави и за „Разговори…“; замразеният набор — за вече записаните)."""
+    tek = GLAVA['tek']
+    if tek in RECHNIK_BEZ or (tek or ('',))[0] == 'razgovori':
         return []
-    return [(p, n) for p, n, g in RECHNIK_FIX if speaker in g]
+    vse = [(p, n, sorted(g)) for p, n, g in RECHNIK_FIX]
+    # И при поправка (ELEVEN_POPRAVKA) — замразеният набор: ново правило би сменило
+    # и съседните парчета, а те щяха да се платят наново.
+    if tek and tek[1] in zapisani(tek[0]):
+        z = json.loads(ZAMRAZEN_P.read_text()) if ZAMRAZEN_P.exists() else {}
+        k = f'{tek[0]}/{tek[1]}'
+        if k not in z:
+            z[k] = vse
+            ZAMRAZEN_P.write_text(json.dumps(z, ensure_ascii=False, indent=1) + '\n')
+        vse = z[k]
+    return [(p, n) for p, n, g in vse if speaker in g]
 
 # Местните правила — само за своята глава (книга, глава) (24.12.2026): кръпките от
 # пробите (krapki.py) са с кратки откъси („Света́я“, „се́дем“), единствени в главата, но
@@ -1191,7 +1223,42 @@ def voice_fix(text, speaker=None):
     return text
 
 
+ZAPIS_D = Path(__file__).resolve().parent / 'zapis'     # замразените сглобки на каченото (в git)
+SGLOBKA_D = WORK / 'sglobka'                             # последното сглобяване на всяка глава
+
+
+def popravka_za(text):
+    """Изрично ли се поправя точно това парче (ELEVEN_POPRAVKA=<книга>/<глава>:<откъс>|…)."""
+    tek = GLAVA.get('tek')
+    pk, _, po = os.environ.get('ELEVEN_POPRAVKA', '').partition(':')
+    return bool(tek and pk == f'{tek[0]}/{tek[1]}' and po and any(x and x in text for x in po.split('|')))
+
+
 def synth(k, speaker, text, budget, prev='', nxt='', kind=None):
+    """Парчето на поредното място в главата. ⚠⚠ Записаната глава (има zapis/…json)
+    се сглобява от СЪЩИТЕ звукови парчета, с които е качена — каквото и да са
+    станали правилата, речникът и ударенията оттогава (автора, 27.12.2026:
+    „не трябва да пипаме онова, което вече е обработено и записано“). Ново парче —
+    само на изрично поправяното място (ELEVEN_POPRAVKA)."""
+    n = GLAVA.get('n', 0)
+    GLAVA['n'] = n + 1
+    z = GLAVA.get('zapis')
+    if z is not None and not popravka_za(text):
+        if n >= len(z):
+            sys.exit(f'⚠ {GLAVA["tek"]}: записът има {len(z)} парчета, а сглобяването иска повече — '
+                     f'строежът на главата е сменен; нищо не е записано.')
+        f = z[n]['f']
+        if z[n]['t'] != text:
+            GLAVA['razliki'] = GLAVA.get('razliki', 0) + 1
+        GLAVA.setdefault('sglobka', []).append({'t': z[n]['t'], 'f': f})
+        return (CACHE / f'{f}.pcm').read_bytes(), json.loads((CACHE / f'{f}.json').read_text())
+    GLAVA['fajl'] = None
+    pcm, al = _synth(k, speaker, text, budget, prev, nxt, kind)
+    GLAVA.setdefault('sglobka', []).append({'t': text, 'f': GLAVA['fajl']})
+    return pcm, al
+
+
+def _synth(k, speaker, text, budget, prev='', nxt='', kind=None):
     """Един абзац → (pcm байтове, начала и краища на знаците в секунди).
     Пази се на диска; от кеша не се плаща."""
     s = settings(speaker, kind, text)
@@ -1205,6 +1272,7 @@ def synth(k, speaker, text, budget, prev='', nxt='', kind=None):
             if ''.join(al['chars']) != text:
                 print(f'  ⚠ PINS: иглата „{needle}“ ({hfile}) пасва на друго парче — не се ползва')
                 continue
+            GLAVA['fajl'] = hfile
             return (CACHE / f'{hfile}.pcm').read_bytes(), al
     # Ключът е САМО абзацът, без съседите (11.10.2026). Със съседите в ключа
     # поправка в един абзац генерираше наново и двата му съседа, а гласът
@@ -1213,6 +1281,7 @@ def synth(k, speaker, text, budget, prev='', nxt='', kind=None):
     h = hashlib.sha1(json.dumps([VOICES[speaker]['voice_id'], MODEL, s, SEED, text],
                                 ensure_ascii=False).encode()).hexdigest()[:20]
     pcm_p, al_p = CACHE / f'{h}.pcm', CACHE / f'{h}.json'
+    GLAVA['fajl'] = h
     if pcm_p.exists() and al_p.exists():
         al = json.loads(al_p.read_text())
         return pcm_p.read_bytes(), al
@@ -1220,6 +1289,19 @@ def synth(k, speaker, text, budget, prev='', nxt='', kind=None):
     # пререндиране за кръпка записа наново 8 абзаца, сменени от правилото за „ъ“).
     if os.environ.get('ELEVEN_SAMO_KESH'):
         sys.exit(f'⚠ ELEVEN_SAMO_KESH: парчето не е в кеша, нищо не се генерира: {text[:80]}…')
+    # ⚠⚠ ЗАПИСАНОТО НЕ СЕ ПИПА (автора, 27.12.2026): глава, която вече има звук
+    # (assets/audio_index.json), не се генерира наново — нито цяла, нито парче, —
+    # освен при изрична поправка на точно нея: ELEVEN_POPRAVKA=<книга>/<глава>
+    # (напр. zhitia01/index_split_023). Липсващо парче в записана глава значи, че
+    # обща промяна (правило, речник, ударения) е стигнала до нея — спира се и се казва.
+    # Поправката посочва и КОИ места: ELEVEN_POPRAVKA=<книга>/<глава>:<откъс>[|<откъс>…] —
+    # платено е само парче, което съдържа някой от откъсите. Всяко друго липсващо
+    # парче значи теч (обща промяна) и спира, и при поправка (27.12.2026).
+    tek = GLAVA.get('tek')
+    if tek and tek[1] in zapisani(tek[0]) and not popravka_za(text):
+        sys.exit(f'⚠ {tek[0]}/{tek[1]} вече е записана: парчето го няма в кеша и НЕ се генерира.\n'
+                 f'  Някоя обща промяна е стигнала до записан текст — открий я и я спри за тази глава.\n'
+                 f'  Само при изрична поправка от автора: ELEVEN_POPRAVKA={tek[0]}/{tek[1]}:<откъс от поправяното>\n  „{text[:100]}…“')
     need = len(text) * CREDITS_PER_CHAR
     left = remaining(k)
     if left - need < budget['reserve']:
@@ -1253,6 +1335,7 @@ def synth(k, speaker, text, budget, prev='', nxt='', kind=None):
           'end': a['character_end_times_seconds']}
     CACHE.mkdir(parents=True, exist_ok=True)
     pcm_p.write_bytes(base64.b64decode(d['audio_base64']))
+    GLAVA['fajl'] = h
     al_p.write_text(json.dumps(al, ensure_ascii=False))
     budget['spent'] += len(text)
     return pcm_p.read_bytes(), al
@@ -1414,6 +1497,11 @@ def chunks_of(block):
 def render(k, book, name, blocks, budget):
     """Една беседа → mp3 + json."""
     GLAVA['tek'] = (book, name)
+    zp = ZAPIS_D / f'{book}__{name}.json'
+    GLAVA.update(n=0, sglobka=[], razliki=0,
+                 zapis=json.loads(zp.read_text()) if name in zapisani(book) and zp.exists() else None)
+    if GLAVA['zapis'] is not None:
+        print(f'  {name}: записана — сглобява се от записа ({len(GLAVA["zapis"])} парчета)')
     pcm, sents, t, prev = bytearray(), [], 0.0, None
     paras = []
     # Заглавие на два реда („Разговори за“ / „Божествения промисъл…“) — на
@@ -1498,6 +1586,12 @@ def render(k, book, name, blocks, budget):
     (dest / f'{name}.json').write_text(json.dumps(
         {'file': name, 'duration': round(t, 3), 'paras': paras, 'sents': sents}, ensure_ascii=False, indent=0))
     print(f'  {name}: {t / 60:.1f} мин, {len(sents)} изречения, {mp3.stat().st_size // 1024} KB')
+    if GLAVA['zapis'] is not None and GLAVA['n'] != len(GLAVA['zapis']):
+        print(f'  ⚠ {name}: записът има {len(GLAVA["zapis"])} парчета, сглобяването — {GLAVA["n"]}')
+    if GLAVA.get('razliki'):
+        print(f'  ℹ {name}: {GLAVA["razliki"]} парчета днес биха излезли с друг текст — взети са от записа')
+    SGLOBKA_D.mkdir(parents=True, exist_ok=True)
+    (SGLOBKA_D / f'{book}__{name}.json').write_text(json.dumps(GLAVA['sglobka'], ensure_ascii=False, indent=0))
 
 
 def main():
