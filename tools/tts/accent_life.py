@@ -40,6 +40,15 @@ for _f in sorted((A.ROOT / 'assets/books').glob('Жития на светиит�
     BOOKS['zhitia' + re.search(r' - (\d\d)\(', _f.name).group(1)] = _f
 
 
+def zapisani(book):
+    """Главите на тома, които вече имат звук (assets/audio_index.json)."""
+    p = A.ROOT / 'assets/audio_index.json'
+    if not p.exists() or book not in BOOKS:
+        return set()
+    rel = str(BOOKS[book].relative_to(A.ROOT))
+    return set(json.loads(p.read_text())['books'].get(rel, {}).get('parts', {}))
+
+
 def phone_words(dic, words):
     """Ударенията на автора от речника на телефона — само безусловните и
     непротиворечивите, за думи извън двата речника."""
@@ -149,6 +158,8 @@ def main():
     ap.add_argument('book', choices=list(BOOKS))
     ap.add_argument('parts', nargs='+', help='номера: 1136 → index_split_1136')
     ap.add_argument('--llm', action='store_true', help='праща изреченията на DeepSeek')
+    ap.add_argument('--obnovi-zapisani', action='store_true',
+                    help='и записаните глави излизат наново (само по решение на автора)')
     a = ap.parse_args()
     words, phrases = A.load_accents()
     dic = A.load_dict()
@@ -238,6 +249,25 @@ def main():
 
     out_p = A.WORK / f'{a.book}_marked.json'
     old = json.loads(out_p.read_text()) if out_p.exists() else []
+    # Вече записаните глави (assets/audio_index.json) пазят текста си за гласа:
+    # уеднаквяването на модела (A.consensus) гласува в целия том и нова глава
+    # обръща мнозинството — в 01/023 се върна „ви́дя“ при поправено от автора
+    # „видя́“ (27.12.2026). Абзац с непроменен текст остава, както е записан;
+    # сменен (fix_life) — излиза наново. --obnovi-zapisani — само по решение на автора.
+    zap = zapisani(a.book)
+    if zap and not a.obnovi_zapisani:
+        stari = {A.bid_of(b['text']): b['marked'] for c in old if c['file'] in zap for b in c['blocks']}
+        pazeni = 0
+        for f, bl in chapters:
+            if f not in zap:
+                continue
+            for b in bl:
+                m = stari.get(A.bid_of(b['text']))
+                if m is not None and m != b['marked']:
+                    b['marked'] = m
+                    pazeni += 1
+        if pazeni:
+            print(f'записаните глави: запазени {pazeni} абзаца (текстът им за гласа не се пипа)')
     new = {f: bl for f, bl in chapters}
     merged = [c for c in old if c['file'] not in new] + [{'file': f, 'blocks': bl} for f, bl in chapters]
     out_p.write_text(json.dumps(merged, ensure_ascii=False, indent=1))
