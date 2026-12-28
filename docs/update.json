@@ -1,12 +1,21 @@
 {
- "build": 2249,
- "apk": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2249.apk",
- "size": 132726956,
- "sha256": "dd88a4894049cc18cd6fd8ce1883e56eadbe244647907b3cd19607ce016f4d0d",
- "apk_gz": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2249.apk.gz",
- "gz_size": 117193891,
- "date": "2026-12-27",
+ "build": 2250,
+ "apk": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2250.apk",
+ "size": 132713908,
+ "sha256": "23c69b886cf32c298a2349a9adc69d703c3ebaa2b80ef334213b634716dd5cf3",
+ "apk_gz": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2250.apk.gz",
+ "gz_size": 117181572,
+ "date": "2026-12-28",
  "news": [
+  {
+   "build": 2250,
+   "date": "28 декември 2026",
+   "items": [
+    "Звук: нов запис — житието на преподобните Ксенофонт и Мария (26 януари).",
+    "Житието на мчч. Хрисант и Дария по свт. Димитрий Ростовски вече се отваря от паметта им в дневния изглед (също при блж. Клеопатра и при мчч. Тирс, Левкий и Калиник).",
+    "Поправки в текста на житието на Ксенофонт и Мария."
+   ]
+  },
   {
    "build": 2249,
    "date": "27 декември 2026",
