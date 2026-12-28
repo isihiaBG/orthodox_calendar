@@ -1700,11 +1700,23 @@ def render(k, book, name, blocks, budget):
             prev_t = ' '.join(p[0] for p in parts[:ci])
             next_t = ' '.join(p[0] for p in parts[ci + 1:])
             audio, al = synth_part(k, bl, text, base, cs_spans, budget, prev_t, next_t, fin)
-            if len(al['chars']) != len(text):
-                print(f'  ⚠ подравняването е {len(al["chars"])} знака, текстът {len(text)}')
+            mp = lambda i: i
+            if ''.join(al['chars']) != text:
+                # записаното парче (zapis) е с друг текст от днешния — слепени части от стария
+                # запис, дума само за гласа (092, 28.12.2026): изреченията се намират знак
+                # срещу знак, иначе маркирането се измества с дължината на разликата
+                import difflib
+                mb = difflib.SequenceMatcher(None, text, ''.join(al['chars']), autojunk=False).get_matching_blocks()
+                def mp(i, mb=mb):
+                    for x, y, n in mb:
+                        if i < x + n:
+                            return y + max(0, i - x)
+                    return len(al['chars']) - 1
+                if len(al['chars']) != len(text):
+                    print(f'  ℹ подравняването е {len(al["chars"])} знака, текстът {len(text)} — съпоставено знак срещу знак')
             for a, b, shown, notes in items:
-                sents.append({'t': round(t + char_time(al, a - base), 3),
-                              'e': round(t + char_time(al, b - base - 1, end=True), 3),
+                sents.append({'t': round(t + char_time(al, mp(a - base)), 3),
+                              'e': round(t + char_time(al, mp(b - base - 1), end=True), 3),
                               'p': pi, 's': shown, **({'n': notes} if notes else {})})
             pcm += audio
             t += len(audio) / 2 / RATE
