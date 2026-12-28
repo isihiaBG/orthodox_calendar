@@ -16,6 +16,10 @@
   https://claude.ai/artifact/7EFRN1UmHHDWbGWPvsR6GA (review/slushane092/probi, probi_rez.json). Чака избора на автора → кръпки (~95 парчета, ~13 500 кр.).
   Първи кръг: 26 одобрени (review/slushane092/izbori_krag1.json). Правила: ко̀раб, По̀сле, на̀ш-, мо-на́си/мо-на́шески, у-бъ̀рн-, о̀тче; старецът — kalinik 0.85.
   Втори кръг (687 кр., остават 24 012): https://claude.ai/artifact/W5LAFyp381jpgFeEVjiCLC (probi2; кръпки kr092_*).
+  Трети кръг: https://claude.ai/artifact/4f3rixGXSX6jbQcojj9qXS (moli3 А, svedenia3 Б, раби́ Б от 1-ви).
+  Кръпки: 106 парчета (kr092_<парче>, krapki_rez.json; 4 387 кр., остават 19 202); правилата — pravila.py → SLOVO_FIX_GLAVA[092].
+  Прослушване: https://claude.ai/artifact/Wb8s6tL3rRZhmbdx32wc2q (92 изречения). НЕ е качено; zapis/ още е старият (бекъп ~/claude-tmp/zapis_092_predi_krapki.json).
+  След одобрение: zapis[ci] = {t: нов текст, f: kr092_ci} → eleven.py 092 → publish_audio.
   ⚠ двойни гласни в текста за гласа (окоо́лностите, объъ́рнала, рее́къл) — откъде? да се провери.
 
 - `accent_life.py zhitia01 092 --llm`: 39 946 знака за гласа (~17 600 кредита), без ударение 1; от DeepSeek 696 думи
