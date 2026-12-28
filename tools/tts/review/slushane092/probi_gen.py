@@ -6,7 +6,7 @@ import eleven as E
 D=Path(__file__).resolve().parent; O=D/'probi'; O.mkdir(exist_ok=True)
 B,CH='zhitia01','index_split_092'
 E.GLAVA['tek']=(B,CH); E.PINS[:]=[]
-plan=json.load(open(D/'probi_plan.json'))
+plan=json.load(open(D/(sys.argv[1] if len(sys.argv)>1 else 'probi_plan.json')))
 z=json.loads((E.ZAPIS_D/f'{B}__{CH}.json').read_text())
 sent=json.load(open('/tmp/claude-1000/razlika092_sent.json'))
 k=E.key(); bud={'reserve':2000,'spent':0}
@@ -39,5 +39,5 @@ for x in plan:
     f=O/f"{x['id']}_{lab}.mp3"; mp3(pcm,f)
     res.append({**x,'mp3':f.name,'fajl':E.GLAVA['fajl']})
     print(x['id'],x['lab'],len(x['seg']),flush=True)
-json.dump(res,open(D/'probi_rez.json','w'),ensure_ascii=False,indent=1)
+json.dump(res,open(D/(sys.argv[2] if len(sys.argv)>2 else 'probi_rez.json'),'w'),ensure_ascii=False,indent=1)
 print('кредити сега:',E.remaining(k))
