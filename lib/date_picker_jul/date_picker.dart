@@ -29,6 +29,8 @@ const double _inputFormPortraitHeight = 98.0;
 const double _inputFormLandscapeHeight = 108.0;
 // ЮЛ: височината на превключвателя „нов / стар стил“ с отстъпа над него.
 const double _julInputExtra = 52.0;
+// ЮЛ: добавка към височината на календара в хоризонтално положение (виж _dialogSize).
+const double _julLandscapeExtra = 84.0;
 
 // 3.0 is the maximum scale factor on mobile phones. As of 07/30/24, iOS goes up
 // to a max of 3.0 text scale factor, and Android goes up to 2.0. This is the
@@ -451,8 +453,18 @@ class _DatePickerDialogState extends State<DatePickerDialog> with RestorationMix
     AutovalidateMode.disabled,
   );
 
+  // ЮЛ: размерът на прозореца зависи от сините цифри (хоризонтално — по-високи редове).
+  void _julChanged() => setState(() {});
+
+  @override
+  void initState() {
+    super.initState();
+    JulDigits.show.addListener(_julChanged);
+  }
+
   @override
   void dispose() {
+    JulDigits.show.removeListener(_julChanged);
     _selectedDate.dispose();
     _entryMode.dispose();
     _autovalidateMode.dispose();
@@ -538,6 +550,15 @@ class _DatePickerDialogState extends State<DatePickerDialog> with RestorationMix
     if (!isCalendar && _julSwitch) {
       final Size base = _dialogSizeBase(isCalendar, orientation, useMaterial3);
       return Size(base.width, base.height + _julInputExtra);
+    }
+    // ЮЛ: хоризонтално редовете на дните са само ~29 dp и сините цифри ги задушават
+    // (автора, 29.12.2026: „числата да се разредят по вертикалата“). Прозорецът става
+    // по-висок, колкото позволява екранът (до +$_julLandscapeExtra dp ≈ +12 dp на ред).
+    if (isCalendar && orientation == Orientation.landscape && _julSwitch) {
+      final Size base = _dialogSizeBase(isCalendar, orientation, useMaterial3);
+      final MediaQueryData mq = MediaQuery.of(context);
+      final double room = mq.size.height - mq.padding.vertical - widget.insetPadding.vertical - base.height;
+      return Size(base.width, base.height + room.clamp(0.0, _julLandscapeExtra));
     }
     return _dialogSizeBase(isCalendar, orientation, useMaterial3);
   }
