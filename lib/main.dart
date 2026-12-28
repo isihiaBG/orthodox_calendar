@@ -26,6 +26,7 @@ import 'search_screen.dart';
 import 'welcome_screen.dart';
 import 'day_screen.dart';
 import 'day_reference_sheet.dart' show pickCalendarDate;
+import 'date_picker_jul/julian.dart' show JulDigits;
 import 'month_screen.dart';
 
 void main() async {
@@ -44,6 +45,7 @@ void main() async {
   unawaited(AudioAutoNext.loadOnce());
   unawaited(VoiceBibleRefs.loadOnce());
   unawaited(VoiceTroparia.loadOnce());
+  unawaited(JulDigits.load());
   // ⚠ ПРЕДИ runApp: „назад" първо свива прозореца на свалянето, а не
   // затваря екрана под него (наблюдателите се питат по реда на записване).
   AppUpdate.installBackHandler();

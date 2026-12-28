@@ -14,13 +14,17 @@ import 'package:flutter/material.dart';
 import 'app_settings.dart';
 import 'app_theme.dart';
 import 'database_helper.dart';
+import 'date_picker_jul/date_picker.dart' as jul;
+import 'date_picker_jul/julian.dart';
 import 'day_screen.dart';
 import 'search_screen.dart';
 
 /// Изборът на дата — същият вид като в календара (main.dart).
 Future<DateTime?> pickCalendarDate(BuildContext context,
     {required DateTime initial, required DateTime first, required DateTime last}) async {
-  final picked = await showDatePicker(
+  // Копието на вградения избор + датите по стар стил (date_picker_jul/).
+  JulDigits.prepare();
+  final picked = await jul.showDatePicker(
     context: context,
     helpText: AppSettings.isOldStyle && AppSettings.oldStyleFirst
         ? 'Изберете дата по нов стил'
