@@ -30,7 +30,12 @@ assert st.count(ws)==1 and tt.count(wt)==1,(st.count(ws),tt.count(wt))
 si,ti=st.index(ws),tt.index(wt)
 sa,sb=span(sal,si,len(ws)); ta,tb=span(tal,ti,len(wt))
 seg=sp[smp(sa):smp(sb)]
-g=rms(tp[smp(ta):smp(tb)])/max(1,rms(seg))
+# силата — само по звучащото (от първия до последния знак), не с паузите около думата:
+# иначе пауза в целта (шев на стара кръпка) заглушава думата (092 77: ×0.55, 28.12.2026)
+def zv(al,i,n):   # от първата до последната буква (точката носи паузата след себе си)
+    q=[j for j in range(i,i+n) if al['chars'][j].isalpha()]
+    return smp(al['start'][q[0]]),smp(al['end'][q[-1]])
+g=rms(tp[slice(*zv(tal,ti,len(wt)))])/max(1,rms(sp[slice(*zv(sal,si,len(ws)))]))
 x=array.array('h',seg); x=array.array('h',[max(-32768,min(32767,int(v*g))) for v in x]); seg=x.tobytes()
 pcm=fade(tp[:smp(ta)],False)+fade(fade(seg,True),False)+fade(tp[smp(tb):],True)
 d=(sb-sa)-(tb-ta); j=ti+len(wt)
