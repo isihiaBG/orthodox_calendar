@@ -68,9 +68,22 @@ class JulDigits {
     _saved = p.getBool(_kShow);
   }
 
+  /// Води ли старият стил (автора, 29.12.2026): тогава мрежата е по юлиански
+  /// месеци ([JulianCalendarDelegate]) — основните числа са по стар стил, а
+  /// сините (справочните) — по нов. Иначе е обратното.
+  static bool leadOld = false;
+
+  /// Справочната дата за дата от мрежата: при водещ нов стил — юлианската,
+  /// при водещ стар — гражданската.
+  static DateTime ref(DateTime d) => leadOld ? gregorianFromJulian(d.year, d.month, d.day) : julianOf(d);
+
+  /// Обратното: справочна дата → дата от мрежата.
+  static DateTime unref(DateTime d) => leadOld ? julianOf(d) : gregorianFromJulian(d.year, d.month, d.day);
+
   /// Преди всяко отваряне на избора: стилът на календара може да е сменен.
   static void prepare() {
     enabled = true;
+    leadOld = AppSettings.isOldStyle && AppSettings.oldStyleFirst;
     show.value = _saved ?? AppSettings.isOldStyle;
     // По подразбиране — водещият стил на календара.
     inputJulian.value = AppSettings.isOldStyle && AppSettings.oldStyleFirst;
@@ -90,4 +103,93 @@ class JulDigits {
 
   static const _months = ['яну', 'фев', 'мар', 'апр', 'май', 'юни', 'юли', 'авг', 'сеп', 'окт', 'ное', 'дек'];
   static String monthShort(int m) => _months[m - 1];
+}
+
+
+/// Мрежата по юлиански месеци — при водещ стар стил (автора, 29.12.2026).
+/// Датите са `DateTime` с юлианските година/месец/ден („голи“ — DateTime не знае,
+/// че са юлиански). Затова всичко, което зависи от деня от седмицата или от
+/// поредицата на дните, минава през гражданската дата.
+class JulianCalendarDelegate extends CalendarDelegate<DateTime> {
+  const JulianCalendarDelegate();
+
+  DateTime _civil(DateTime j) => gregorianFromJulian(j.year, j.month, j.day);
+
+  @override
+  DateTime now() => julianOf(DateTime.now());
+
+  @override
+  DateTime dateOnly(DateTime date) => DateTime(date.year, date.month, date.day);
+
+  @override
+  int monthDelta(DateTime startDate, DateTime endDate) =>
+      (endDate.year - startDate.year) * 12 + endDate.month - startDate.month;
+
+  @override
+  DateTime addMonthsToMonthDate(DateTime monthDate, int monthsToAdd) =>
+      DateTime(monthDate.year, monthDate.month + monthsToAdd);
+
+  @override
+  DateTime addDaysToDate(DateTime date, int days) {
+    final c = _civil(date);
+    return julianOf(DateTime(c.year, c.month, c.day + days));
+  }
+
+  @override
+  int firstDayOffset(int year, int month, MaterialLocalizations localizations) {
+    // като DateUtils.firstDayOffset, но денят от седмицата — от гражданската дата
+    final int weekdayFromMonday = gregorianFromJulian(year, month, 1).weekday - 1;
+    final int firstDayOfWeekIndex = (localizations.firstDayOfWeekIndex - 1) % 7;
+    return (weekdayFromMonday - firstDayOfWeekIndex) % 7;
+  }
+
+  @override
+  int getDaysInMonth(int year, int month) {
+    if (month == 2) return year % 4 == 0 ? 29 : 28;   // юлианско: всяка четвърта
+    return const <int>[31, -1, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1];
+  }
+
+  @override
+  DateTime getMonth(int year, int month) => DateTime(year, month);
+
+  @override
+  DateTime getDay(int year, int month, int day) => DateTime(year, month, day);
+
+  // Във формата с ден от седмицата („чт, 31.12“) денят е от гражданската дата,
+  // а числата — от юлианската.
+  String _sDnem(String sDen, String sChisla) {
+    final int i = sDen.indexOf(', '), k = sChisla.indexOf(', ');
+    return i < 0 || k < 0 ? sChisla : sDen.substring(0, i) + sChisla.substring(k);
+  }
+
+  @override
+  String formatMonthYear(DateTime date, MaterialLocalizations localizations) =>
+      localizations.formatMonthYear(date);
+
+  @override
+  String formatMediumDate(DateTime date, MaterialLocalizations localizations) =>
+      _sDnem(localizations.formatMediumDate(_civil(date)), localizations.formatMediumDate(date));
+
+  @override
+  String formatShortMonthDay(DateTime date, MaterialLocalizations localizations) =>
+      localizations.formatShortMonthDay(date);
+
+  @override
+  String formatShortDate(DateTime date, MaterialLocalizations localizations) =>
+      localizations.formatShortDate(date);
+
+  @override
+  String formatFullDate(DateTime date, MaterialLocalizations localizations) =>
+      _sDnem(localizations.formatFullDate(_civil(date)), localizations.formatFullDate(date));
+
+  @override
+  String formatCompactDate(DateTime date, MaterialLocalizations localizations) =>
+      localizations.formatCompactDate(date);
+
+  @override
+  DateTime? parseCompactDate(String? inputString, MaterialLocalizations localizations) =>
+      localizations.parseCompactDate(inputString);
+
+  @override
+  String dateHelpText(MaterialLocalizations localizations) => localizations.dateHelpText;
 }

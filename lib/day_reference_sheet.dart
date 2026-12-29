@@ -24,14 +24,17 @@ Future<DateTime?> pickCalendarDate(BuildContext context,
     {required DateTime initial, required DateTime first, required DateTime last}) async {
   // Копието на вградения избор + датите по стар стил (date_picker_jul/).
   JulDigits.prepare();
-  final picked = await jul.showDatePicker(
+  // Водещ стар стил (автора, 29.12.2026): мрежата е по юлиански месеци, основните
+  // числа — по стар стил, сините — по нов. Вътре датите са юлиански; навън — гражданска.
+  final bool old = JulDigits.leadOld;
+  DateTime vav(DateTime d) => old ? julianOf(d) : d;
+  final DateTime init = initial.isBefore(first) ? first : (initial.isAfter(last) ? last : initial);
+  final picked0 = await jul.showDatePicker(
     context: context,
-    helpText: AppSettings.isOldStyle && AppSettings.oldStyleFirst
-        ? 'Изберете дата по нов стил'
-        : null,
-    initialDate: initial.isBefore(first) ? first : (initial.isAfter(last) ? last : initial),
-    firstDate: first,
-    lastDate: last,
+    calendarDelegate: old ? const JulianCalendarDelegate() : const GregorianCalendarDelegate(),
+    initialDate: vav(init),
+    firstDate: vav(first),
+    lastDate: vav(last),
     builder: (context, child) {
       return Theme(
         data: Theme.of(context).copyWith(
@@ -71,6 +74,7 @@ Future<DateTime?> pickCalendarDate(BuildContext context,
       );
     },
   );
+  final picked = picked0 == null || !old ? picked0 : gregorianFromJulian(picked0.year, picked0.month, picked0.day);
   return picked == null ? null : DateTime(picked.year, picked.month, picked.day);
 }
 

@@ -10,6 +10,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'calendar_date_picker.dart';
 import 'julian.dart';
+import '../app_theme.dart';
 import 'input_date_picker_form_field.dart';
 import 'package:flutter/material.dart' hide showDatePicker, DatePickerDialog, CalendarDatePicker, InputDatePickerFormField, YearPicker;
 import 'package:flutter/widgets.dart';
@@ -527,15 +528,61 @@ class _DatePickerDialogState extends State<DatePickerDialog> with RestorationMix
     setState(() => _selectedDate.value = date);
   }
 
-  // ЮЛ: написаната дата е юлианска, ако е избран „стар стил“.
-  bool get _julIn => _julSwitch && JulDigits.inputJulian.value;
+  // ЮЛ: написаната дата е по справочния стил (не по стила на мрежата): при водещ
+  // нов стил — избран „стар стил“, при водещ стар — избран „нов стил“.
+  bool get _julIn => _julSwitch && JulDigits.inputJulian.value != JulDigits.leadOld;
 
   // Превключвателят се вижда само докато са включени датите по стар стил
   // („ст.ст.“ в заглавието) — при нов стил е скрит по подразбиране.
   bool get _julSwitch => JulDigits.enabled && JulDigits.show.value;
 
   void _handleInputDate(DateTime date) {
-    _handleDateChanged(_julIn ? gregorianFromJulian(date.year, date.month, date.day) : date);
+    _handleDateChanged(_julIn ? JulDigits.unref(date) : date);
+  }
+
+  // ЮЛ: легендата на двата цвята (автора, 29.12.2026) — долу вляво, на реда на
+  // бутоните, подравнена с лявата колона числа. Горе водещият стил в цвета на
+  // основните числа, долу справочният в синьото на дребните.
+  Widget _julLegendWrap({required bool show, required bool portraitM3, required Widget child}) {
+    if (!show) return child;
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints c) {
+        // Мрежата е широка колкото лентата (+8 отстъп от двете страни); числата са в
+        // средата на клетката. Левият край на двуцифрено число ≈ среда − 9 dp.
+        final double pad = portraitM3 ? 12.0 : 8.0;
+        final double cell = (c.maxWidth + 16 - 2 * pad) / 7;
+        final double left = math.max(0.0, pad + cell / 2 - 9 - 8);
+        final bool old = JulDigits.leadOld;
+        Widget red(IconData icon, String text, Color color) => Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Icon(icon, size: 13, color: color),
+                const SizedBox(width: 5),
+                Text(text,
+                    textScaler: TextScaler.noScaling,
+                    style: TextStyle(fontSize: 12, height: 1.2, letterSpacing: 0.2, color: color)),
+              ],
+            );
+        return Row(
+          children: <Widget>[
+            Padding(
+              padding: EdgeInsetsDirectional.only(start: left),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  red(old ? Icons.church : Icons.tv, old ? 'стар стил' : 'нов стил',
+                      AppColors.datePickerOnSurface),
+                  const SizedBox(height: 3),
+                  red(old ? Icons.tv : Icons.church, old ? 'нов стил' : 'стар стил', JulDigits.color),
+                ],
+              ),
+            ),
+            Expanded(child: child),
+          ],
+        );
+      },
+    );
   }
 
   // ЮЛ: хоризонтално отстъпът на прозореца горе и долу е 24 dp — на нисък екран
@@ -628,7 +675,12 @@ class _DatePickerDialogState extends State<DatePickerDialog> with RestorationMix
         maxScaleFactor: isLandscapeOrientation ? 1.6 : _kMaxTextScaleFactor,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8),
-          child: Align(
+          child: _julLegendWrap(
+            show: _julSwitch &&
+                (_entryMode.value == DatePickerEntryMode.calendar ||
+                    _entryMode.value == DatePickerEntryMode.calendarOnly),
+            portraitM3: !isLandscapeOrientation && useMaterial3,
+            child: Align(
             alignment: AlignmentDirectional.centerEnd,
             child: OverflowBar(
               spacing: 8,
@@ -650,6 +702,7 @@ class _DatePickerDialogState extends State<DatePickerDialog> with RestorationMix
                 ),
               ],
             ),
+          ),
           ),
         ),
       ),
@@ -702,13 +755,13 @@ class _DatePickerDialogState extends State<DatePickerDialog> with RestorationMix
                       child: InputDatePickerFormField(
                         // ЮЛ: при „стар стил“ полето показва и приема юлианската
                         // дата; навън излиза гражданската.
-                        key: JulDigits.enabled ? ValueKey<bool>(_julIn) : null,
+                        key: JulDigits.enabled ? ValueKey<bool>(_julIn) : null,   // смяна на стила — ново поле
                         calendarDelegate: widget.calendarDelegate,
                         initialDate: _julIn && _selectedDate.value != null
-                            ? julianOf(_selectedDate.value!)
+                            ? JulDigits.ref(_selectedDate.value!)
                             : _selectedDate.value,
-                        firstDate: _julIn ? julianOf(widget.firstDate) : widget.firstDate,
-                        lastDate: _julIn ? julianOf(widget.lastDate) : widget.lastDate,
+                        firstDate: _julIn ? JulDigits.ref(widget.firstDate) : widget.firstDate,
+                        lastDate: _julIn ? JulDigits.ref(widget.lastDate) : widget.lastDate,
                         onDateSubmitted: _handleInputDate,
                         onDateSaved: _handleInputDate,
                         selectableDayPredicate: widget.selectableDayPredicate,
@@ -729,7 +782,7 @@ class _DatePickerDialogState extends State<DatePickerDialog> with RestorationMix
                         ButtonSegment<bool>(value: false, label: Text('нов стил')),
                         ButtonSegment<bool>(value: true, label: Text('стар стил')),
                       ],
-                      selected: <bool>{_julIn},
+                      selected: <bool>{JulDigits.inputJulian.value},
                       showSelectedIcon: false,
                       style: SegmentedButton.styleFrom(
                         // избраното — светъл текст върху синьото (автора: черното стои „изгасено“)
@@ -796,10 +849,11 @@ class _DatePickerDialogState extends State<DatePickerDialog> with RestorationMix
             valueListenable: JulDigits.show,
             builder: (_, bool on, _) => IconButton(
               isSelected: on,
-              tooltip: on ? 'Скрий датите по стар стил' : 'Покажи датите по стар стил',
+              tooltip: (on ? 'Скрий датите по ' : 'Покажи датите по ') +
+                  (JulDigits.leadOld ? 'нов стил' : 'стар стил'),
               onPressed: JulDigits.toggle,
               icon: Text(
-                'ст.ст.',
+                JulDigits.leadOld ? 'н.ст.' : 'ст.ст.',   // справочният стил
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,

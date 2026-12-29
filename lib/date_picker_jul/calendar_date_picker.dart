@@ -1286,9 +1286,10 @@ class _DayState extends State<_Day> {
     if (Theme.of(context).useMaterial3 && orientation == Orientation.portrait) {
       dayWidget = Padding(padding: const EdgeInsets.all(4.0), child: dayWidget);
     }
-    // ЮЛ: датата по стар стил — дребно, горе вдясно, над кръгчето.
+    // ЮЛ: справочната дата — дребно, горе вдясно, над кръгчето. При водещ нов стил
+    // е по стар, при водещ стар — по нов (JulDigits.ref).
     if (JulDigits.enabled && JulDigits.show.value) {
-      final DateTime j = julianOf(widget.day);
+      final DateTime j = JulDigits.ref(widget.day);
       final bool sameMonth = j.month == widget.day.month;
       dayWidget = Stack(
         clipBehavior: Clip.none,
