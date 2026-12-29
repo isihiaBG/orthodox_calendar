@@ -593,22 +593,23 @@ class _DatePickerDialogState extends State<DatePickerDialog> with RestorationMix
             ),
           ),
         );
-        // Горният ред — над реда на бутоните; долният — на една линия с „Отказ / ОК“.
+        // Като в клетката: синьото (справочното) горе, водещото долу (автора, 29.12.2026).
+        // Долният ред е на една линия с „Отказ / ОК“.
         return Column(
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Padding(
-              padding: EdgeInsetsDirectional.only(start: left),
-              child: red(old ? Icons.church : Icons.tv, old ? 'стар стил' : 'нов стил',
-                  AppColors.datePickerOnSurface),
-            ),
+            Padding(padding: EdgeInsetsDirectional.only(start: math.max(0.0, left - 4)), child: sin),
             Row(
               crossAxisAlignment: CrossAxisAlignment.baseline,
               textBaseline: TextBaseline.alphabetic,
               children: <Widget>[
-                Padding(padding: EdgeInsetsDirectional.only(start: math.max(0.0, left - 4)), child: sin),
+                Padding(
+                  padding: EdgeInsetsDirectional.only(start: left),
+                  child: red(old ? Icons.church : Icons.tv, old ? 'стар стил' : 'нов стил',
+                      AppColors.datePickerOnSurface),
+                ),
                 Expanded(child: child),
               ],
             ),
