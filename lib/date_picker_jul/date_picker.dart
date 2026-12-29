@@ -600,7 +600,12 @@ class _DatePickerDialogState extends State<DatePickerDialog> with RestorationMix
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Padding(padding: EdgeInsetsDirectional.only(start: math.max(0.0, left - 4)), child: sin),
+            // горният ред — 5 dp по-близо до долния (автора: „твърде раздалечен“);
+            // местене само при рисуване, долният ред остава на линията на бутоните
+            Transform.translate(
+              offset: const Offset(0, 5),
+              child: Padding(padding: EdgeInsetsDirectional.only(start: math.max(0.0, left - 4)), child: sin),
+            ),
             Row(
               crossAxisAlignment: CrossAxisAlignment.baseline,
               textBaseline: TextBaseline.alphabetic,
