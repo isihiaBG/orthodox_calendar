@@ -15,8 +15,7 @@ import 'package:flutter/material.dart';
 
 import 'app_drawer.dart' show appSettingsChangedHook;
 import 'app_settings.dart';
-import 'calendar_style_picker.dart' show flushPendingCalendarStylePick;
-import 'settings_screen.dart';
+import 'calendar_style_picker.dart';
 
 import 'app_theme.dart';
 import 'info_sheet.dart';
@@ -70,26 +69,55 @@ InlineSpan _znak(IconData icon, TextStyle base) => WidgetSpan(
       ),
     );
 
-/// „настройките“ в текста → настройките на календара (там е водещата дата).
-/// Панелът се затваря, за да се види календарът след смяната.
-/// ⚠ Навигаторът е взет ПРЕДИ отварянето на панела — контекстът на панела
-/// умира при затварянето му.
-void _openSettings(NavigatorState nav) {
-  nav.pop(); // панела
-  nav
-      .push(MaterialPageRoute<void>(
-        builder: (_) => SettingsScreen(
-          onChanged: appSettingsChangedHook,
-          sections: const {SettingsSection.calendar},
+/// „настройките“ в текста → втори слой отдолу, върху пояснението: само изборът
+/// на календар (трите корици от настройките). Пояснението НЕ се затваря —
+/// човек сменя избора и се връща в текста (автора, 29.12.2026; като
+/// препратките към псалмите в богослужебните книги).
+Future<void> _openStylePicker(BuildContext context) async {
+  await showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    builder: (c) => ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: MediaQuery.of(c).size.height * 0.9),
+      child: Container(
+        decoration: const BoxDecoration(
+          color: AppColors.drawerBackground,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
         ),
-      ))
-      .then((_) {
-    flushPendingCalendarStylePick?.call();
-    AppSettings.saveNow();
-  });
+        child: SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(16, 0, 16, 16 + MediaQuery.of(c).padding.bottom),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Container(
+                  margin: const EdgeInsets.only(top: 8, bottom: 12),
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.textMuted,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              CalendarStylePicker(onChanged: appSettingsChangedHook),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+  // Чакащият избор (отлагането от 1 s) се прилага при затваряне на слоя —
+  // dispose() на избора го прави, тук само записваме.
+  flushPendingCalendarStylePick?.call();
+  AppSettings.saveNow();
 }
 
 void showStyleNoteSheet(BuildContext context) {
+  // ⚠ Навигаторът — СЕГА: иконката, от която идва context, може да изчезне,
+  // докато пояснението е отворено (смяна на стила в слоя отгоре).
   final NavigatorState nav = Navigator.of(context);
   showInfoSheet(
     context: context,
@@ -107,7 +135,7 @@ void showStyleNoteSheet(BuildContext context) {
               decoration: TextDecoration.underline,
               decorationColor: AppColors.sectionTitle,
             ),
-            recognizer: TapGestureRecognizer()..onTap = () => _openSettings(nav),
+            recognizer: TapGestureRecognizer()..onTap = () => _openStylePicker(nav.context),
           ),
           const TextSpan(text: _p3b),
           _znak(Icons.church, base),
