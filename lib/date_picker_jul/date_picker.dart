@@ -587,7 +587,7 @@ class _DatePickerDialogState extends State<DatePickerDialog> with RestorationMix
               onTap: JulDigits.toggle,
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                child: red(old ? Icons.tv : Icons.church, spravochen, on ? JulDigits.color : dim,
+                child: red(old ? Icons.live_tv : Icons.church, spravochen, on ? JulDigits.color : dim,
                     zachertan: !on),
               ),
             ),
@@ -612,7 +612,7 @@ class _DatePickerDialogState extends State<DatePickerDialog> with RestorationMix
               children: <Widget>[
                 Padding(
                   padding: EdgeInsetsDirectional.only(start: left),
-                  child: red(old ? Icons.church : Icons.tv, old ? 'стар стил' : 'нов стил',
+                  child: red(old ? Icons.church : Icons.live_tv, old ? 'стар стил' : 'нов стил',
                       AppColors.datePickerOnSurface),
                 ),
                 Expanded(child: child),

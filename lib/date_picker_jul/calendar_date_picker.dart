@@ -1171,7 +1171,9 @@ class _DayPickerState extends State<_DayPicker> {
             : _kDayPickerGridPortraitMaxScaleFactor,
         child: GridView.custom(
           physics: const ClampingScrollPhysics(),
-          gridDelegate: _DayPickerGridDelegate(context),
+          gridDelegate: isLandscapeOrientation && JulDigits.enabled
+              ? _JulLandscapeGridDelegate(((dayOffset + daysInMonth) / DateTime.daysPerWeek).ceil())
+              : _DayPickerGridDelegate(context),
           childrenDelegate: SliverChildListDelegate(dayItems, addRepaintBoundaries: false),
         ),
       ),
@@ -1390,6 +1392,68 @@ class _DayPickerGridDelegate extends SliverGridDelegate {
 
   @override
   bool shouldRelayout(_DayPickerGridDelegate oldDelegate) => false;
+}
+
+// ЮЛ: хоризонтално със сините цифри височината е на ръба (автора, 29.12.2026: „прекалено
+// сбит“). Мярката: на 395 dp екран стандартната решетка дава 7 еднакви реда по ~29 dp
+// (дните на седмицата + 6 реда за най-дългия месец) и стига точно до легендата.
+// Затова: редът с дните на седмицата е нисък, а редовете с числата делят цялото
+// място по броя на редовете В ТОЗИ месец (5 реда → по-раздалечени, 6 → колкото се
+// побират). Отдолу решетката не излиза — легендата остава недокосната.
+const double _julWeekdayRowLandscape = 20.0;
+const double _julGridAirLandscape = 8.0; // въздух между последния ред и легендата
+
+class _JulLandscapeGridDelegate extends SliverGridDelegate {
+  const _JulLandscapeGridDelegate(this.rows);
+
+  final int rows; // редове с числа в месеца (4–6)
+
+  @override
+  SliverGridLayout getLayout(SliverConstraints constraints) {
+    final double width = constraints.crossAxisExtent / DateTime.daysPerWeek;
+    final double head = math.min(_julWeekdayRowLandscape, constraints.viewportMainAxisExtent / (rows + 1));
+    final double row = math.min(_dayPickerRowHeightM2, (constraints.viewportMainAxisExtent - head - _julGridAirLandscape) / rows);
+    return _JulGridLayout(width, head, row,
+        axisDirectionIsReversed(constraints.crossAxisDirection));
+  }
+
+  @override
+  bool shouldRelayout(_JulLandscapeGridDelegate oldDelegate) => oldDelegate.rows != rows;
+}
+
+class _JulGridLayout extends SliverGridLayout {
+  const _JulGridLayout(this.width, this.head, this.row, this.reverse);
+
+  final double width, head, row;
+  final bool reverse;
+  static const int _cols = DateTime.daysPerWeek;
+
+  int _rowAt(double offset) => offset < head ? 0 : 1 + ((offset - head) / row).floor();
+  double _top(int r) => r == 0 ? 0 : head + (r - 1) * row;
+
+  @override
+  int getMinChildIndexForScrollOffset(double scrollOffset) => _rowAt(math.max(0, scrollOffset)) * _cols;
+
+  @override
+  int getMaxChildIndexForScrollOffset(double scrollOffset) => (_rowAt(math.max(0, scrollOffset)) + 1) * _cols - 1;
+
+  @override
+  SliverGridGeometry getGeometryForChildIndex(int index) {
+    final int r = index ~/ _cols, c = index % _cols;
+    return SliverGridGeometry(
+      scrollOffset: _top(r),
+      crossAxisOffset: (reverse ? _cols - 1 - c : c) * width,
+      mainAxisExtent: r == 0 ? head : row,
+      crossAxisExtent: width,
+    );
+  }
+
+  @override
+  double computeMaxScrollOffset(int childCount) {
+    if (childCount <= 0) return 0;
+    final int rowsTotal = (childCount + _cols - 1) ~/ _cols;
+    return _top(rowsTotal - 1) + (rowsTotal == 1 ? head : row);
+  }
 }
 
 /// A scrollable grid of years to allow picking a year.

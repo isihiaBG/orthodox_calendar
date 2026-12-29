@@ -613,7 +613,7 @@ class _SearchBottomSheetState extends State<SearchBottomSheet> {
     // Водещият ред носи църквица само когато води СТАРИЯТ стил.
     final IconData? leadIcon = oldFirst ? Icons.church : null;
     // Справочният ред: църквица за стар стил, телевизорче за нов.
-    final IconData subIcon = oldFirst ? Icons.tv : Icons.church;
+    final IconData subIcon = oldFirst ? Icons.live_tv : Icons.church;
 
     // Тринайсет дни в годината двата стила падат в РАЗЛИЧНИ години
     // (новостилни 1–13 януари = старостилни 19–31 декември от предходната).
