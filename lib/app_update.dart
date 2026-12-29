@@ -710,7 +710,16 @@ Widget withUpdateDot(Widget child, Color? color, {double size = 9, double offset
 
 /// „Какво ново" — новостите от версията на човека до най-новата.
 Future<void> showWhatsNew(BuildContext context) {
-  final news = AppUpdate.newsSinceCurrent();
+  // Групирано по дата: човека го интересува какво ново има, не от кой билд
+  // е (автора, 29.12.2026). Номерата са в подробната история.
+  final news = <UpdateNews>[];
+  for (final n in AppUpdate.newsSinceCurrent()) {
+    if (news.isNotEmpty && news.last.date == n.date && n.date.isNotEmpty) {
+      news.last = UpdateNews(news.last.build, n.date, [...news.last.items, ...n.items]);
+    } else {
+      news.add(n);
+    }
+  }
   return showDialog<void>(
     context: context,
     builder: (ctx) => AlertDialog(
