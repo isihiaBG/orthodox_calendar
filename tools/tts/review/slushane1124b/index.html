@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="bg"><head><meta charset="utf-8">
+<title>Слушане: Игнатий Богоносец (окончателно)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Noto+Serif:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f5f3f7,#1b1820);--card:light-dark(#fdfcfe,#26222d);--ink:light-dark(#2b2533,#e6e0ec);--dim:light-dark(#675f72,#aaa1b6);--line:light-dark(#d9d3e0,#423b4d);--top:light-dark(#5b2348,#3d1931);--ds:light-dark(#1a5aa6,#8dbcf5);--dsb:light-dark(#dfeafa,#22344d);--am:light-dark(#9a2c78,#f09ad2);--amb:light-dark(#f8e0f1,#4a2340);--ok:light-dark(#1c6b4a,#86d6ae);--okb:light-dark(#dcf1e6,#1e3d30);--no:light-dark(#b3261e,#ff9d94)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--top);color:#f7eef4;padding:22px max(4vw,16px) 18px}
+h1{font:600 30px/1.1 "Noto Serif",Georgia,serif;margin:0 0 6px}
+header p{margin:0;max-width:68ch}
+nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding:8px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:600 15px "Noto Sans",system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:6px 14px;cursor:pointer}
+button[aria-pressed=true]{background:var(--top);color:#f7eef4;border-color:var(--top)}
+:focus-visible{outline:3px solid var(--ds);outline-offset:2px}
+#tm{font-variant-numeric:tabular-nums;color:var(--dim);font-size:14px}
+main{max-width:860px;margin:auto;padding:18px 16px 220px}
+.p{font:19px/1.85 "Noto Serif",Georgia,serif;margin:0 0 18px}
+.p.h{font-weight:600;font-size:22px}
+.s{cursor:pointer;border-radius:4px}
+.s.cur{background:var(--dsb);color:var(--ds)}
+.s.has{text-decoration:underline wavy var(--no) 2px;text-decoration-skip-ink:none;text-underline-offset:5px;background:color-mix(in srgb,var(--no) 12%,transparent)}
+.s.has::after{content:"✎" attr(data-n);font:600 13px "Noto Sans",sans-serif;color:var(--no);vertical-align:super;margin-left:2px}
+.s.done{text-decoration:underline var(--ok);text-underline-offset:5px}
+.s.cur.has{background:var(--dsb)}
+#dock{position:fixed;inset:auto 0 0;z-index:3;background:var(--card);border-top:3px solid var(--top);padding:10px max(4vw,16px) max(12px,env(safe-area-inset-bottom))}
+#dock>div{max-width:828px;margin:auto}
+#dock .q{font:16px/1.5 "Noto Serif",Georgia,serif;margin:0 0 8px;max-height:3em;overflow:hidden;color:var(--dim)}
+.f{display:flex;gap:8px;flex-wrap:wrap}
+#addb{background:var(--amb);color:var(--am);border-color:var(--am)}
+#sh{position:fixed;inset:auto 0 0;z-index:4;background:var(--card);border-top:3px solid var(--am);padding:14px max(4vw,16px) max(16px,env(safe-area-inset-bottom));max-height:80vh;overflow:auto}
+#sh[hidden],#list[hidden]{display:none}#sh>div{max-width:828px;margin:auto}
+#sh h2{font:600 18px "Noto Sans",sans-serif;margin:0 0 6px}
+.ws{font:19px/2.1 "Noto Serif",Georgia,serif;margin:6px 0 10px}
+.ws button{font:inherit;min-height:40px;padding:0 6px;margin:2px 1px;border-color:transparent;background:none}
+.ws button[aria-pressed=true]{background:var(--amb);color:var(--am);border-color:var(--am)}
+.k button[aria-pressed=true]{background:var(--am);border-color:var(--am);color:#fff}
+label{display:block;font-size:14px;color:var(--dim);margin:10px 0 4px}
+input[type=text],textarea{width:100%;font:18px "Noto Serif",Georgia,serif;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+textarea{min-height:70px}
+.hint{font-size:14px;color:var(--dim);margin:4px 0 0}
+#list{max-width:860px;margin:auto;padding:18px 16px 220px}
+.n{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px}
+.n.done{border-color:var(--ok)}
+.n .c{font-family:"Noto Serif",Georgia,serif;color:var(--dim);margin:0 0 6px}.n .c mark{background:var(--amb);color:var(--am)}
+.n .b{font:600 17px "Noto Serif",Georgia,serif;margin:0 0 6px}
+.tag{display:inline-block;font-size:13px;font-weight:600;color:var(--am);background:var(--amb);border-radius:6px;padding:1px 8px;margin-right:6px}
+#msg{color:var(--no);font-weight:600;margin:0 0 12px}#msg:empty{display:none}
+</style></head><body>
+<header><h1>Страдание на свщмч. Игнатий Богоносец</h1>
+<p>Слушане преди качване. Докосни изречение, за да го пуснеш. Чуеш ли грешка — „Бележка“: посочи думите и напиши как трябва. Бележките се пазят веднага.</p></header>
+<nav><button id="vt" aria-pressed="true">Текст</button><button id="vl" aria-pressed="false">Бележки (0)</button><span id="tm"></span></nav>
+<main id="out"><p id="msg" role="status"></p></main>
+<section id="list" hidden></section>
+<div id="dock"><div>
+<p class="q" id="q"></p>
+<div class="f">
+<button id="pp" aria-label="Пусни">▶ Пусни</button>
+<button id="bk" aria-label="Назад 5 секунди">−5 с</button>
+<button id="pv" aria-label="Предишното изречение">⏮</button>
+<button id="nx" aria-label="Следващото изречение">⏭</button>
+<button id="fl" aria-pressed="true">Следвай</button>
+<button id="addb">✎ Бележка</button>
+</div></div></div>
+<div id="sh" hidden role="dialog" aria-label="Бележка"><div>
+<h2 id="shh">Бележка</h2>
+<div class="f"><button id="sp">◀ предишното</button><button id="sn">следващото ▶</button><button id="spl">▶ чуй го</button></div>
+<div class="ws" id="ws"></div>
+<p class="hint">Докосни думите, които гласът казва грешно (може и няколко).</p>
+<label>Какво</label>
+<div class="f k" id="kind"></div>
+<label for="kak">Как трябва да звучи (напр. „ко̀раб“, „пукоря́ваш“)</label>
+<input type="text" id="kak" autocomplete="off">
+<label for="kom">Коментар</label>
+<textarea id="kom"></textarea>
+<div class="f" style="margin-top:12px"><button id="sv" style="background:var(--top);color:#f7eef4;border-color:var(--top)">Запиши</button><button id="cx">Отказ</button><button id="dl" hidden style="color:var(--no)">Изтрий</button></div>
+</div></div>
+<audio id="a" src="zvuk.mp3" preload="auto"></audio>
+<script>
+const $=s=>document.querySelector(s),a=$('#a');
+const KINDS=['Ударение','Изговор','Пауза / темпо','Пропуснато / прибавено','Друго'];
+let S=[],cur=0,follow=true,db=null,ready=false,N={},ed=null,pick=new Set(),kind=KINDS[0];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=x=>{x=Math.max(0,x|0);return (x/60|0)+':'+String(x%60).padStart(2,'0')};
+const words=s=>s.split(/\s+/).filter(Boolean);
+const live=()=>Object.entries(N).filter(([,n])=>!n.del);
+function draw(){
+  const out=$('#out');let html='<p id="msg" role="status"></p>',p=-1,buf=[];
+  const flush=()=>{if(buf.length)html+=`<p class="p${p<=1?' h':''}">${buf.join(' ')}</p>`;buf=[]};
+  S.forEach(s=>{if(s.p!==p){flush();p=s.p}buf.push(`<span class="s" id="s${s.i}" data-i="${s.i}">${esc(s.s)}</span>`)});
+  flush();out.innerHTML=html;marks();hl()}
+function marks(){
+  const by={};live().forEach(([,n])=>{(by[n.i]??=[]).push(n)});
+  document.querySelectorAll('.s').forEach(e=>{const l=by[e.dataset.i]||[];e.classList.toggle('has',l.some(n=>!n.done));e.dataset.n=l.length>1?l.length:'';e.classList.toggle('done',l.length>0&&l.every(n=>n.done))});
+  $('#vl').textContent='Бележки ('+live().length+')';if(!$('#list').hidden)list()}
+function hl(scroll){if(Object.keys(N).length&&!document.querySelector('.s.has,.s.done'))marks();
+  document.querySelectorAll('.s.cur').forEach(e=>e.classList.remove('cur'));
+  const e=$('#s'+cur);if(e){e.classList.add('cur');if(scroll&&follow&&$('#list').hidden)e.scrollIntoView({block:'center',behavior:'smooth'})}
+  $('#q').textContent=(S[cur]?.s)||''}
+function at(t){let i=0;for(const s of S){if(s.t<=t+0.05)i=s.i;else break}return i}
+function go(i,play=true){i=Math.max(0,Math.min(S.length-1,i));cur=i;a.currentTime=S[i].t;hl(true);if(play)a.play()}
+a.addEventListener('timeupdate',()=>{$('#tm').textContent=fmt(a.currentTime)+' / '+fmt(a.duration||0);const i=at(a.currentTime);if(i!==cur){cur=i;hl(true)}
+  try{localStorage.p1124=a.currentTime}catch{}});
+a.addEventListener('play',()=>{$('#pp').textContent='⏸ Спри';$('#pp').ariaLabel='Спри'});
+a.addEventListener('pause',()=>{$('#pp').textContent='▶ Пусни';$('#pp').ariaLabel='Пусни'});
+$('#pp').onclick=()=>a.paused?a.play():a.pause();
+$('#bk').onclick=()=>{a.currentTime=Math.max(0,a.currentTime-5)};
+$('#pv').onclick=()=>go(cur-1);$('#nx').onclick=()=>go(cur+1);
+$('#fl').onclick=()=>{follow=!follow;$('#fl').ariaPressed=follow};
+$('#out').addEventListener('click',e=>{const s=e.target.closest('.s');if(s)go(+s.dataset.i)});
+$('#vt').onclick=()=>{$('#vt').ariaPressed=true;$('#vl').ariaPressed=false;$('#list').hidden=true;$('#out').hidden=false;hl(true)};
+$('#vl').onclick=()=>{$('#vl').ariaPressed=true;$('#vt').ariaPressed=false;$('#list').hidden=false;$('#out').hidden=true;list();scrollTo(0,0)};
+function list(){
+  const l=live().sort((x,y)=>x[1].i-y[1].i||x[1].at.localeCompare(y[1].at));
+  $('#list').innerHTML=l.length?l.map(([id,n])=>{const w=words(S[n.i].s);
+    const c=w.map((x,j)=>n.w.includes(j)?`<mark>${esc(x)}</mark>`:esc(x)).join(' ');
+    return `<div class="n${n.done?' done':''}"><p class="c">${c}</p><p class="b"><span class="tag">${esc(n.k)}</span>${esc(n.kak||'')}</p>${n.kom?`<p>${esc(n.kom)}</p>`:''}<div class="f"><button data-play="${n.i}">▶ чуй</button><button data-ed="${esc(id)}">Промени</button></div></div>`}).join('')
+    :'<p class="hint">Още няма бележки.</p>'}
+$('#list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.play)go(+b.dataset.play);if(b.dataset.ed)open(N[b.dataset.ed].i,b.dataset.ed)});
+function kinds(){$('#kind').innerHTML=KINDS.map(k=>`<button aria-pressed="${k===kind}" data-k="${esc(k)}">${esc(k)}</button>`).join('')}
+$('#kind').onclick=e=>{const b=e.target.closest('button');if(b){kind=b.dataset.k;kinds()}};
+function open(i,id=null){
+  if(!ready){msg('Бележките още не са заредени — изчакай малко.');return}
+  a.pause();ed={i,id};const n=id?N[id]:null;pick=new Set(n?n.w:[]);kind=n?n.k:KINDS[0];
+  $('#kak').value=n?.kak||'';$('#kom').value=n?.kom||'';$('#dl').hidden=!id;$('#shh').textContent=id?'Промяна на бележка':'Бележка — изречение '+(i+1);
+  ws();kinds();$('#sh').hidden=false}
+function ws(){$('#ws').innerHTML=words(S[ed.i].s).map((x,j)=>`<button aria-pressed="${pick.has(j)}" data-j="${j}">${esc(x)}</button>`).join(' ')}
+$('#ws').onclick=e=>{const b=e.target.closest('button');if(!b)return;const j=+b.dataset.j;pick.has(j)?pick.delete(j):pick.add(j);ws()};
+$('#sp').onclick=()=>{if(ed.i>0&&!ed.id){ed.i--;pick.clear();ws();$('#shh').textContent='Бележка — изречение '+(ed.i+1)}};
+$('#sn').onclick=()=>{if(ed.i<S.length-1&&!ed.id){ed.i++;pick.clear();ws();$('#shh').textContent='Бележка — изречение '+(ed.i+1)}};
+$('#spl').onclick=()=>{const s=S[ed.i];a.currentTime=s.t;a.play();const stop=()=>{if(a.currentTime>=s.e+0.3){a.pause();a.removeEventListener('timeupdate',stop)}};a.addEventListener('timeupdate',stop)};
+$('#addb').onclick=()=>open(cur);
+$('#cx').onclick=()=>{$('#sh').hidden=true};
+const msg=t=>{const m=$('#msg');if(m)m.textContent=t};
+async function put(id,n){
+  for(let t=0;;t++){try{await db.doc('notes/all').set({m:{...Object.fromEntries(Object.entries(N)),[id]:n}});N[id]=n;marks();msg('');return true}
+  catch(e){if(t<3){await new Promise(r=>setTimeout(r,1500*(t+1)));continue}msg('Бележката НЕ е записана ('+(e.code||e)+'). Опитай пак.');return false}}}
+$('#sv').onclick=async()=>{
+  const kak=$('#kak').value.trim(),kom=$('#kom').value.trim();
+  if(!pick.size&&!kak&&!kom){$('.hint').textContent='Посочи дума или напиши нещо.';return}
+  const id=ed.id||('n'+Date.now().toString(36)),old=ed.id?N[ed.id]:{};
+  const n={...old,i:ed.i,w:[...pick].sort((x,y)=>x-y),dumi:[...pick].sort((x,y)=>x-y).map(j=>words(S[ed.i].s)[j]),k:kind,kak,kom,at:new Date().toISOString()};
+  $('#sv').disabled=true;const ok=await put(id,n);$('#sv').disabled=false;if(ok)$('#sh').hidden=true};
+$('#dl').onclick=async()=>{if(!ed.id)return;const ok=await put(ed.id,{...N[ed.id],del:true,at:new Date().toISOString()});if(ok)$('#sh').hidden=true};
+(async()=>{
+  const r=await fetch('data.json');const d=await r.json();S=d.sents;draw();
+  let p=0;try{p=+localStorage.p1124||0}catch{}
+  a.addEventListener('loadedmetadata',()=>{if(p>0){a.currentTime=p;cur=at(p);hl(true)}},{once:true});
+  db=await claude.use('db');
+  if(!db){msg('Бележките не могат да се пазят в този изглед. Отвори страницата, влязъл в профила си в claude.ai.');return}
+  const tm=setTimeout(()=>msg('Бележките още не са заредени. Изчаквам връзка…'),10000);
+  db.doc('notes/all').onSnapshot(s=>{N=s.data()?.m||{};if(!s.metadata?.fromCache){ready=true;clearTimeout(tm);msg('')}marks()},
+    e=>{ready=false;clearTimeout(tm);msg('Връзката с бележките прекъсна ('+e.code+'). Презареди страницата.')});
+})();
+</script>
+</body></html>
