@@ -61,9 +61,12 @@ const String _p4 =
 /// Иконката като знак в реда — с големината на шрифта, на основната линия.
 InlineSpan _znak(IconData icon, TextStyle base) => WidgetSpan(
       alignment: PlaceholderAlignment.middle,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 2),
-        child: Icon(icon, size: (base.fontSize ?? 15) * 1.15, color: AppColors.textPrimary),
+      child: Transform.translate(
+        offset: const Offset(0, -1.5), // малко по-горе спрямо текста (автора)
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 2),
+          child: Icon(icon, size: (base.fontSize ?? 15) * 1.15, color: AppColors.textPrimary),
+        ),
       ),
     );
 
