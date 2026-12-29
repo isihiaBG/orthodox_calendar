@@ -74,7 +74,6 @@ class SettingsContent extends StatefulWidget {
 class _SettingsContentState extends State<SettingsContent> {
   bool _isOldStyle = AppSettings.isOldStyle;
   bool _oldStyleFirst = AppSettings.oldStyleFirst;
-  bool _showWelcome = AppSettings.showWelcome;
   DropCapScale _dropCapScale = ReaderDropCapScale.value;
   bool _zachala = BibleZachala.value;
   bool _bibleWelcome = BibleWelcome.value;
@@ -285,68 +284,7 @@ class _SettingsContentState extends State<SettingsContent> {
       // да се пита за стила при стартиране. Същото поле пипа и чекбоксът
       // „Не показвай повече" на самия екран.
       const SizedBox(height: 24),
-      Padding(
-        padding: const EdgeInsets.only(bottom: 12),
-        child: Text('ПРИ ОТВАРЯНЕ',
-            style: TextStyle(
-              color: AppColors.textMuted,
-              fontSize: 11,
-              letterSpacing: 1.5,
-            )),
-      ),
-      Center(
-        child: SegmentedButton<bool>(
-          style: SegmentedButton.styleFrom(
-            backgroundColor: AppColors.backgroundCard,
-            foregroundColor: AppColors.textMuted,
-            selectedForegroundColor: AppColors.textPrimary,
-            selectedBackgroundColor: AppColors.appBarWeekday,
-          ),
-          // ⚠ height: 1.0 на надписите — без него подразбиращото се
-          // междуредие на Text е по-високо от реда, който SegmentedButton
-          // отделя за него, и „Направо в календара" (по-дългият, чупи се
-          // на два реда) изтича извън копчето.
-          segments: const [
-            ButtonSegment(
-              value: true,
-              label: Text('Питай за стила', style: TextStyle(fontSize: 14, height: 1.0)),
-              icon: Icon(Icons.auto_stories, size: 16),
-            ),
-            ButtonSegment(
-              value: false,
-              label: Text('Направо в календара', style: TextStyle(fontSize: 14, height: 1.0)),
-              icon: Icon(Icons.calendar_month, size: 18),
-            ),
-          ],
-          selected: {_showWelcome},
-          onSelectionChanged: (value) {
-            setState(() {
-              _showWelcome = value.first;
-              AppSettings.showWelcome = value.first;
-            });
-            AppSettings.scheduleSave();
-          },
-        ),
-      ),
-      Container(
-        width: double.infinity,
-        margin: const EdgeInsets.only(top: 12),
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: AppColors.backgroundCard,
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Text(
-          _showWelcome
-              ? 'При всяко отваряне ще се показва изборът на календар.'
-              : 'Приложението се отваря направо на днешния ден.',
-          style: TextStyle(
-            color: AppColors.textSecondary,
-            fontSize: 13,
-            height: 1.5,
-          ),
-        ),
-      ),
+      const ShowWelcomeSetting(),
     ];
   }
 
@@ -811,6 +749,92 @@ class SettingsDrawer extends StatelessWidget {
           Expanded(child: SettingsContent(onChanged: onChanged, sections: sections)),
         ],
       ),
+    );
+  }
+}
+
+/// „ПРИ ОТВАРЯНЕ“: дали при стартиране да се показва изборът на календар.
+/// Върви в комплект с трите корици — в настройките и във втория слой на
+/// пояснението за календара (style_note_sheet.dart). Един код, за да не се
+/// разминат. Същото поле пипа и „Не показвай повече“ на въвеждащия екран.
+class ShowWelcomeSetting extends StatefulWidget {
+  const ShowWelcomeSetting({super.key});
+
+  @override
+  State<ShowWelcomeSetting> createState() => _ShowWelcomeSettingState();
+}
+
+class _ShowWelcomeSettingState extends State<ShowWelcomeSetting> {
+  bool _showWelcome = AppSettings.showWelcome;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+      Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Text('ПРИ ОТВАРЯНЕ',
+            style: TextStyle(
+              color: AppColors.textMuted,
+              fontSize: 11,
+              letterSpacing: 1.5,
+            )),
+      ),
+      Center(
+        child: SegmentedButton<bool>(
+          style: SegmentedButton.styleFrom(
+            backgroundColor: AppColors.backgroundCard,
+            foregroundColor: AppColors.textMuted,
+            selectedForegroundColor: AppColors.textPrimary,
+            selectedBackgroundColor: AppColors.appBarWeekday,
+          ),
+          // ⚠ height: 1.0 на надписите — без него подразбиращото се
+          // междуредие на Text е по-високо от реда, който SegmentedButton
+          // отделя за него, и „Направо в календара" (по-дългият, чупи се
+          // на два реда) изтича извън копчето.
+          segments: const [
+            ButtonSegment(
+              value: true,
+              label: Text('Питай за стила', style: TextStyle(fontSize: 14, height: 1.0)),
+              icon: Icon(Icons.auto_stories, size: 16),
+            ),
+            ButtonSegment(
+              value: false,
+              label: Text('Направо в календара', style: TextStyle(fontSize: 14, height: 1.0)),
+              icon: Icon(Icons.calendar_month, size: 18),
+            ),
+          ],
+          selected: {_showWelcome},
+          onSelectionChanged: (value) {
+            setState(() {
+              _showWelcome = value.first;
+              AppSettings.showWelcome = value.first;
+            });
+            AppSettings.scheduleSave();
+          },
+        ),
+      ),
+      Container(
+        width: double.infinity,
+        margin: const EdgeInsets.only(top: 12),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: AppColors.backgroundCard,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Text(
+          _showWelcome
+              ? 'При всяко отваряне ще се показва изборът на календар.'
+              : 'Приложението се отваря направо на днешния ден.',
+          style: TextStyle(
+            color: AppColors.textSecondary,
+            fontSize: 13,
+            height: 1.5,
+          ),
+        ),
+      ),
+      ],
     );
   }
 }

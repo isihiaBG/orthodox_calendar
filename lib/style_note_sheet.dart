@@ -19,6 +19,7 @@ import 'calendar_style_picker.dart';
 
 import 'app_theme.dart';
 import 'info_sheet.dart';
+import 'settings_screen.dart' show ShowWelcomeSetting;
 
 const String _title = 'За църковния и гражданския календар';
 
@@ -103,6 +104,8 @@ Future<void> _openStylePicker(BuildContext context) async {
                 ),
               ),
               CalendarStylePicker(onChanged: appSettingsChangedHook),
+              const SizedBox(height: 24),
+              const ShowWelcomeSetting(),
             ],
           ),
         ),
