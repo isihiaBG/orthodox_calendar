@@ -43,6 +43,22 @@ Future<DateTime?> pickCalendarDate(BuildContext context,
             secondary: AppColors.datePickerPrimary,
           ),
           dialogBackgroundColor: AppColors.datePickerBackground,
+          // Полето при писане на дата (моливът): рамката и надписът — в по-светлото
+          // синьо на днешния ден; индигото на акцента почти не се вижда (автора, 29.12.2026).
+          inputDecorationTheme: Theme.of(context).inputDecorationTheme.copyWith(
+            border: const OutlineInputBorder(
+                borderSide: BorderSide(color: AppColors.datePickerToday)),
+            enabledBorder: const OutlineInputBorder(
+                borderSide: BorderSide(color: AppColors.datePickerToday)),
+            focusedBorder: const OutlineInputBorder(
+                borderSide: BorderSide(color: AppColors.datePickerToday, width: 2)),
+            labelStyle: const TextStyle(color: AppColors.datePickerToday),
+            floatingLabelStyle: const TextStyle(color: AppColors.datePickerToday),
+          ),
+          textSelectionTheme: const TextSelectionThemeData(
+            cursorColor: AppColors.datePickerToday,
+            selectionHandleColor: AppColors.datePickerToday,
+          ),
           textButtonTheme: TextButtonThemeData(
             style: TextButton.styleFrom(
               foregroundColor: AppColors.datePickerButtons, // цвят на ОТКАЗ и ОК

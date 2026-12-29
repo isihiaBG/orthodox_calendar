@@ -115,6 +115,12 @@ class AppColors {
   static const datePickerBackground = background;      // фон на диалога
   static final datePickerButtons    = Color.lerp(      // цвят на ОК/ОТКАЗ бутоните
                 sectionTitle, Colors.grey, 0)!;     // Изсветляване на sectionTitle с 20%
+  // Днешният ден, когато НЕ е избран (автора, 29.12.2026): индигото на акцента
+  // почти не се вижда на тъмния фон. Числото и кръгчето (без фон) са в по-светло
+  // синьо; сиво кръгче беше другият вариант (избраният ден остава с бялата рамка). Със същото синьо
+  // са и рамката и надписът на полето при писане на дата с молива.
+  static const datePickerToday       = Color(0xFFA8C0DE);
+  static const datePickerTodayBorder = datePickerToday;
 }
 
 // ─── Размери на шрифтове ──────────────────────────────────────────────────

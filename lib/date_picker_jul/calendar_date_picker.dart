@@ -10,6 +10,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'julian.dart';
+import '../app_theme.dart';
 import 'package:flutter/material.dart' hide showDatePicker, DatePickerDialog, CalendarDatePicker, InputDatePickerFormField, YearPicker;
 import 'package:flutter/widgets.dart';
 
@@ -1225,11 +1226,14 @@ class _DayState extends State<_Day> {
 
     _statesController.value = states;
 
-    final Color? dayForegroundColor = resolve<Color?>(
-      (DatePickerThemeData? theme) =>
-          widget.isToday ? theme?.todayForegroundColor : theme?.dayForegroundColor,
-      states,
-    );
+    // Днешният, но неизбран ден — по-светло синьо (AppColors.datePickerToday).
+    final Color? dayForegroundColor = widget.isToday && !widget.isSelectedDay && !widget.isDisabled
+        ? AppColors.datePickerToday
+        : resolve<Color?>(
+            (DatePickerThemeData? theme) =>
+                widget.isToday ? theme?.todayForegroundColor : theme?.dayForegroundColor,
+            states,
+          );
     final Color? dayBackgroundColor = resolve<Color?>(
       (DatePickerThemeData? theme) =>
           widget.isToday ? theme?.todayBackgroundColor : theme?.dayBackgroundColor,
@@ -1248,7 +1252,8 @@ class _DayState extends State<_Day> {
     final BorderSide todayBorderSide = hasCustomBorderColor
         ? datePickerTheme.todayBorder!
         : (datePickerTheme.todayBorder ?? defaults.todayBorder!).copyWith(
-            color: dayForegroundColor,
+            // неизбраният днешен ден — кръгче без фон в цвета на числото
+            color: widget.isSelectedDay ? dayForegroundColor : AppColors.datePickerTodayBorder,
           );
     final decoration = widget.isToday
         ? ShapeDecoration(
