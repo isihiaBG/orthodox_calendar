@@ -10,7 +10,13 @@
 // тук се рисуват като самите иконки. Иконата на Христос е от „Разговори…“
 // (image20 в razgovori.epub → assets/icons/pantokrator.webp).
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+
+import 'app_drawer.dart' show appSettingsChangedHook;
+import 'app_settings.dart';
+import 'calendar_style_picker.dart' show flushPendingCalendarStylePick;
+import 'settings_screen.dart';
 
 import 'app_theme.dart';
 import 'info_sheet.dart';
@@ -34,9 +40,17 @@ const String _p3a =
     'различни от посочените в богослужебните книги дати. Например, че Рождество '
     'Христово е на 7 януари, тогава, когато по юлианския църковен календар е точно '
     '25 декември. Също, че честването на св. Василий Велики е на 14 януари, когато '
-    'именно е църковният 1 януари. Ето защо в настоящия календар на първо място по '
-    'достойнство е поставена църковната дата под знака ';
-const String _p3b = ', а гражданската дата ,,нов стил" - след нея, справочно под знака ';
+    'именно е църковният 1 януари. Ето защо в настоящия календар е предвидена '
+    'специална възможност (при избора на водеща дата от ';
+const String _p3link = 'настройките';
+const String _p3b =
+    '), на първо място по достойнство от ляво да може да се постави църковната дата '
+    'до знака ';
+const String _p3c = ', а гражданската дата „нов стил" - след нея, справочно в дясно до знака ';
+const String _p3d =
+    '. Все пак за удобство е оставена и обратната възможност, защото практиката '
+    'показва, че повечето хора се объркват ако на първо място не стои гражданската '
+    'дата. В този случай църковната дата остава справочно в дясно.';
 
 const String _p4 =
     'И така: когато по телевизията например кажат: "Днес е 27 септември", тогава в '
@@ -53,7 +67,27 @@ InlineSpan _znak(IconData icon, TextStyle base) => WidgetSpan(
       ),
     );
 
+/// „настройките“ в текста → настройките на календара (там е водещата дата).
+/// Панелът се затваря, за да се види календарът след смяната.
+/// ⚠ Навигаторът е взет ПРЕДИ отварянето на панела — контекстът на панела
+/// умира при затварянето му.
+void _openSettings(NavigatorState nav) {
+  nav.pop(); // панела
+  nav
+      .push(MaterialPageRoute<void>(
+        builder: (_) => SettingsScreen(
+          onChanged: appSettingsChangedHook,
+          sections: const {SettingsSection.calendar},
+        ),
+      ))
+      .then((_) {
+    flushPendingCalendarStylePick?.call();
+    AppSettings.saveNow();
+  });
+}
+
 void showStyleNoteSheet(BuildContext context) {
+  final NavigatorState nav = Navigator.of(context);
   showInfoSheet(
     context: context,
     title: _title,
@@ -63,9 +97,20 @@ void showStyleNoteSheet(BuildContext context) {
       InfoSheetItem(
         rich: (base) => TextSpan(style: base, children: [
           const TextSpan(text: _p3a),
-          _znak(Icons.church, base),
+          TextSpan(
+            text: _p3link,
+            style: const TextStyle(
+              color: AppColors.sectionTitle,
+              decoration: TextDecoration.underline,
+              decorationColor: AppColors.sectionTitle,
+            ),
+            recognizer: TapGestureRecognizer()..onTap = () => _openSettings(nav),
+          ),
           const TextSpan(text: _p3b),
+          _znak(Icons.church, base),
+          const TextSpan(text: _p3c),
           _znak(Icons.live_tv, base),
+          const TextSpan(text: _p3d),
         ]),
       ),
       InfoSheetItem(
