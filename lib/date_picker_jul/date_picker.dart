@@ -538,6 +538,13 @@ class _DatePickerDialogState extends State<DatePickerDialog> with RestorationMix
     _handleDateChanged(_julIn ? gregorianFromJulian(date.year, date.month, date.day) : date);
   }
 
+  // ЮЛ: хоризонтално отстъпът на прозореца горе и долу е 24 dp — на нисък екран
+  // (≈395 dp) прозорецът се свива под стандартните 346 dp. С 6 dp редовете печелят ~5 dp.
+  EdgeInsets _julInset(BuildContext context) =>
+      MediaQuery.orientationOf(context) == Orientation.landscape && _julSwitch
+          ? EdgeInsets.symmetric(horizontal: widget.insetPadding.horizontal / 2, vertical: 6)
+          : widget.insetPadding;
+
   Size _dialogSize(BuildContext context) {
     final bool useMaterial3 = Theme.of(context).useMaterial3;
     final bool isCalendar = switch (_entryMode.value) {
@@ -557,7 +564,7 @@ class _DatePickerDialogState extends State<DatePickerDialog> with RestorationMix
     if (isCalendar && orientation == Orientation.landscape && _julSwitch) {
       final Size base = _dialogSizeBase(isCalendar, orientation, useMaterial3);
       final MediaQueryData mq = MediaQuery.of(context);
-      final double room = mq.size.height - mq.padding.vertical - widget.insetPadding.vertical - base.height;
+      final double room = mq.size.height - mq.padding.vertical - _julInset(context).vertical - base.height;
       return Size(base.width, base.height + room.clamp(0.0, _julLandscapeExtra));
     }
     return _dialogSizeBase(isCalendar, orientation, useMaterial3);
@@ -615,7 +622,8 @@ class _DatePickerDialogState extends State<DatePickerDialog> with RestorationMix
     headlineStyle = headlineStyle?.copyWith(color: headerForegroundColor);
 
     final Widget actions = ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 52.0),
+      // ЮЛ: хоризонтално лентата с бутоните е по-ниска (виж _julInset)
+      constraints: BoxConstraints(minHeight: isLandscapeOrientation && _julSwitch ? 44.0 : 52.0),
       child: MediaQuery.withClampedTextScaling(
         maxScaleFactor: isLandscapeOrientation ? 1.6 : _kMaxTextScaleFactor,
         child: Padding(
@@ -841,7 +849,7 @@ class _DatePickerDialogState extends State<DatePickerDialog> with RestorationMix
       shape: useMaterial3
           ? datePickerTheme.shape ?? defaults.shape
           : datePickerTheme.shape ?? dialogTheme.shape ?? defaults.shape,
-      insetPadding: widget.insetPadding,
+      insetPadding: _julInset(context),
       clipBehavior: Clip.antiAlias,
       child: AnimatedContainer(
         width: dialogSize.width,

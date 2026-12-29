@@ -39,6 +39,14 @@ const double _yearPickerRowHeight = 52.0;
 const double _yearPickerRowSpacing = 8.0;
 
 const double _subHeaderHeight = 52.0;
+
+// ЮЛ: хоризонтално на нисък екран (≈395 dp) прозорецът се свива и редовете стават
+// ~24 dp (автора, 29.12.2026: „доста сбито“). Лентата с месеца е по-ниска, редовете печелят.
+const double _julSubHeaderLandscape = 40.0;
+double _subH(BuildContext context) =>
+    MediaQuery.orientationOf(context) == Orientation.landscape && JulDigits.enabled && JulDigits.show.value
+        ? _julSubHeaderLandscape
+        : _subHeaderHeight;
 const double _monthNavButtonsWidth = 108.0;
 
 // 3.0 is the maximum scale factor on mobile phones. As of 07/30/24, iOS goes up
@@ -351,7 +359,7 @@ class _CalendarDatePickerState extends State<CalendarDatePicker> {
         );
       case DatePickerMode.year:
         return Padding(
-          padding: const EdgeInsets.only(top: _subHeaderHeight),
+          padding: EdgeInsets.only(top: _subH(context)),
           child: YearPicker(
             key: _yearPickerKey,
             calendarDelegate: widget.calendarDelegate,
@@ -391,7 +399,7 @@ class _CalendarDatePickerState extends State<CalendarDatePicker> {
         ? maxDayPickerHeight + ((_maxDayPickerRowCount + 1) * ((textScaleFactor - 1) * 8))
         : maxDayPickerHeight;
     final picker = SizedBox(
-      height: _subHeaderHeight + scaledMaxDayPickerHeight,
+      height: _subH(context) + scaledMaxDayPickerHeight,
       child: _buildPicker(),
     );
     return Stack(
@@ -494,7 +502,7 @@ class _DatePickerModeToggleButtonState extends State<_DatePickerModeToggleButton
         defaults.toggleButtonTextStyle?.color;
 
     return SizedBox(
-      height: _subHeaderHeight,
+      height: _subH(context),
       child: Padding(
         padding: const EdgeInsetsDirectional.only(start: 16, end: 4),
         child: Row(
@@ -505,7 +513,7 @@ class _DatePickerModeToggleButtonState extends State<_DatePickerModeToggleButton
                 button: true,
                 container: true,
                 child: SizedBox(
-                  height: _subHeaderHeight,
+                  height: _subH(context),
                   child: InkWell(
                     onTap: widget.onTitlePressed,
                     child: Padding(
@@ -892,7 +900,7 @@ class _MonthPickerState extends State<_MonthPicker> {
       child: Column(
         children: <Widget>[
           SizedBox(
-            height: _subHeaderHeight,
+            height: _subH(context),
             child: Padding(
               padding: const EdgeInsetsDirectional.only(start: 16, end: 4),
               child: Row(
@@ -1252,7 +1260,7 @@ class _DayState extends State<_Day> {
     final BorderSide todayBorderSide = hasCustomBorderColor
         ? datePickerTheme.todayBorder!
         : (datePickerTheme.todayBorder ?? defaults.todayBorder!).copyWith(
-            // неизбраният днешен ден — кръгче без фон в цвета на числото
+            // неизбраният днешен ден — сиво кръгче без фон (автора, 29.12.2026)
             color: widget.isSelectedDay ? dayForegroundColor : AppColors.datePickerTodayBorder,
           );
     final decoration = widget.isToday
