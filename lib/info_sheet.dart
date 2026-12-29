@@ -58,15 +58,22 @@ class RoundIconButton extends StatelessWidget {
 /// `leading` и `title` са незадължителни — панел с един-единствен елемент
 /// (напр. fast_explanation_sheet.dart) ги пропуска и текстът тече от край
 /// до край, без булет.
+///
+/// `rich` — текст с удебеляване или иконки в реда; получава стила на панела
+/// (с текущия шрифт), за да расте с ±. `child` — свободен елемент (картинка).
 class InfoSheetItem {
   final Widget? leading;
   final String? title;
   final String description;
+  final InlineSpan Function(TextStyle base)? rich;
+  final Widget? child;
 
   const InfoSheetItem({
     this.leading,
     this.title,
-    required this.description,
+    this.description = '',
+    this.rich,
+    this.child,
   });
 }
 
@@ -216,7 +223,13 @@ class _InfoSheetState extends State<_InfoSheet> {
                 separatorBuilder: (_, _) => const SizedBox(height: 14),
                 itemBuilder: (context, index) {
                   final e = widget.items[index];
+                  if (e.child != null) return e.child!;
                   final hasTitle = (e.title ?? '').isNotEmpty;
+                  final TextStyle base = TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: _fontSize,
+                    height: 1.4,
+                  );
                   return Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -237,12 +250,10 @@ class _InfoSheetState extends State<_InfoSheet> {
                                   )),
                               const SizedBox(height: 2),
                             ],
-                            Text(e.description,
-                                style: TextStyle(
-                                  color: AppColors.textSecondary,
-                                  fontSize: _fontSize,
-                                  height: 1.4,
-                                )),
+                            if (e.rich != null)
+                              Text.rich(e.rich!(base))
+                            else
+                              Text(e.description, style: base),
                           ],
                         ),
                       ),

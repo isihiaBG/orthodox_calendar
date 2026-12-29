@@ -1,31 +1,95 @@
 // style_note_sheet.dart
 //
-// Пояснение за календара по стар стил — отваря се от тап върху иконките
-// (църквица / телевизорче) в заглавната лента на дневния и месечния изглед.
-// При календар „нов стил“ иконките ги няма, значи и пояснението е
+// Пояснение „За църковния и гражданския календар“ — отваря се от тап върху
+// иконките (църквица / телевизорче) в заглавната лента на дневния и месечния
+// изглед. При календар „нов стил“ иконките ги няма, значи и пояснението е
 // недостъпно (автора, 29.12.2026). Изградено върху info_sheet.dart.
+//
+// ⚠ Текстът е на автора (йером. Калиник), дословно от неговия документ —
+// не се „поправя“. „(църква)“ и „(телевизор)“ в документа са знаците —
+// тук се рисуват като самите иконки. Иконата на Христос е от „Разговори…“
+// (image20 в razgovori.epub → assets/icons/pantokrator.webp).
 
 import 'package:flutter/material.dart';
 
 import 'app_theme.dart';
 import 'info_sheet.dart';
 
-// ⚠ Текстът е от автора — пиши го дословно, абзаците са с празен ред.
-const String _styleNoteTitle = 'Стар и нов стил';
-const String _styleNoteText = 'Текстът на пояснението предстои.';
+const String _title = 'За църковния и гражданския календар';
+
+const String _p1 =
+    'В България това разделение започва през 1916 година, когато по указ на цар '
+    'Фердинанд денят 31 март остава последен, броен по стария стил и от следващия '
+    'след него ден веднага влиза в сила новият стил с дата 14 април 1916 г., като '
+    'начало на новото времеброене в царството.';
+
+const String _p2 =
+    'В българската православна църква обаче за още пет десетилетия ръководен при '
+    'честването на всички (подвижни и неподвижни) празници остава юлианският '
+    'календар, наричан вече "стар стил".';
+
+const String _p3a =
+    'Заради повсеместната употреба на новия, папски календар постепенно започва да '
+    'изглежда сякаш в държавата ни православните празници стават уж на други, '
+    'различни от посочените в богослужебните книги дати. Например, че Рождество '
+    'Христово е на 7 януари, тогава, когато по юлианския църковен календар е точно '
+    '25 декември. Също, че честването на св. Василий Велики е на 14 януари, когато '
+    'именно е църковният 1 януари. Ето защо в настоящия календар на първо място по '
+    'достойнство е поставена църковната дата под знака ';
+const String _p3b = ', а гражданската дата ,,нов стил" - след нея, справочно под знака ';
+
+const String _p4 =
+    'И така: когато по телевизията например кажат: "Днес е 27 септември", тогава в '
+    'Църквата е 14 септември и тогава в нашия манастир Зограф, цялата Света Гора, '
+    'съседна Сърбия, голяма Русия и на самия Гроб Господен всички православни '
+    'християни празнуваме Въздвижението на Честния Кръст.';
+
+/// Иконката като знак в реда — с големината на шрифта, на основната линия.
+InlineSpan _znak(IconData icon, TextStyle base) => WidgetSpan(
+      alignment: PlaceholderAlignment.middle,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 2),
+        child: Icon(icon, size: (base.fontSize ?? 15) * 1.15, color: AppColors.textPrimary),
+      ),
+    );
 
 void showStyleNoteSheet(BuildContext context) {
   showInfoSheet(
     context: context,
-    title: _styleNoteTitle,
+    title: _title,
     items: [
-      for (final p in _styleNoteText.split('\n\n')) InfoSheetItem(description: p.trim()),
+      const InfoSheetItem(description: _p1),
+      const InfoSheetItem(description: _p2),
+      InfoSheetItem(
+        rich: (base) => TextSpan(style: base, children: [
+          const TextSpan(text: _p3a),
+          _znak(Icons.church, base),
+          const TextSpan(text: _p3b),
+          _znak(Icons.live_tv, base),
+        ]),
+      ),
+      InfoSheetItem(
+        rich: (base) => TextSpan(
+          text: _p4,
+          style: base.copyWith(color: AppColors.textPrimary, fontWeight: FontWeight.w600),
+        ),
+      ),
+      InfoSheetItem(
+        child: Padding(
+          padding: const EdgeInsets.only(top: 6, bottom: 4),
+          child: Center(
+            child: Image.asset('assets/icons/pantokrator.webp',
+                width: 150, filterQuality: FilterQuality.medium,
+                semanticLabel: 'Христос Вседържител'),
+          ),
+        ),
+      ),
     ],
   );
 }
 
 /// Иконката на стила в заглавната лента, но докосваема — отваря пояснението.
-/// Голямото поле за докосване (44 dp) е невидимо; рисува се само иконката.
+/// Полето за докосване (радиус 22 dp) е по-голямо от иконката.
 class StyleNoteIcon extends StatelessWidget {
   final IconData icon;
   final Color color;
@@ -37,7 +101,7 @@ class StyleNoteIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: 'Пояснение за стария и новия стил',
+      label: 'За църковния и гражданския календар',
       child: InkResponse(
         onTap: () => showStyleNoteSheet(context),
         radius: 22,
