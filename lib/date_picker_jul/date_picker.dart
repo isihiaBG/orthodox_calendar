@@ -538,6 +538,10 @@ class _DatePickerDialogState extends State<DatePickerDialog> with RestorationMix
   // Превключвателят се вижда само докато са включени датите по стар стил
   // („ст.ст.“ в заглавието) — при нов стил е скрит по подразбиране.
   bool get _julSwitch => JulDigits.enabled && JulDigits.show.value;
+  // Размерите в легнал изглед зависят само от стила, НЕ от това дали сините
+  // цифри се виждат: изгасянето от легендата само ги скрива, без да свива
+  // прозореца (автора, 29.12.2026).
+  bool get _julLayout => JulDigits.enabled;
 
   void _handleInputDate(DateTime date) {
     _handleDateChanged(_julIn ? JulDigits.unref(date) : date);
@@ -627,7 +631,7 @@ class _DatePickerDialogState extends State<DatePickerDialog> with RestorationMix
   // ЮЛ: хоризонтално отстъпът на прозореца горе и долу е 24 dp — на нисък екран
   // (≈395 dp) прозорецът се свива под стандартните 346 dp. С 6 dp редовете печелят ~5 dp.
   EdgeInsets _julInset(BuildContext context) =>
-      MediaQuery.orientationOf(context) == Orientation.landscape && _julSwitch
+      MediaQuery.orientationOf(context) == Orientation.landscape && _julLayout
           ? EdgeInsets.symmetric(horizontal: widget.insetPadding.horizontal / 2, vertical: 6)
           : widget.insetPadding;
 
@@ -647,7 +651,7 @@ class _DatePickerDialogState extends State<DatePickerDialog> with RestorationMix
     // ЮЛ: хоризонтално редовете на дните са само ~29 dp и сините цифри ги задушават
     // (автора, 29.12.2026: „числата да се разредят по вертикалата“). Прозорецът става
     // по-висок, колкото позволява екранът (до +$_julLandscapeExtra dp ≈ +12 dp на ред).
-    if (isCalendar && orientation == Orientation.landscape && _julSwitch) {
+    if (isCalendar && orientation == Orientation.landscape && _julLayout) {
       final Size base = _dialogSizeBase(isCalendar, orientation, useMaterial3);
       final MediaQueryData mq = MediaQuery.of(context);
       final double room = mq.size.height - mq.padding.vertical - _julInset(context).vertical - base.height;
@@ -711,7 +715,7 @@ class _DatePickerDialogState extends State<DatePickerDialog> with RestorationMix
       // ЮЛ: хоризонтално лентата с бутоните е по-ниска (виж _julInset)
       // с легендата — по-висока: горният ред стои над реда на бутоните
       constraints: BoxConstraints(
-          minHeight: (isLandscapeOrientation && _julSwitch ? 44.0 : 52.0) +
+          minHeight: (isLandscapeOrientation && _julLayout ? 44.0 : 52.0) +
               (JulDigits.enabled && _entryMode.value != DatePickerEntryMode.input &&
                       _entryMode.value != DatePickerEntryMode.inputOnly
                   ? _julLegendLine + _julLegendGap

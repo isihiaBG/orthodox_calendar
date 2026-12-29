@@ -44,7 +44,7 @@ const double _subHeaderHeight = 52.0;
 // ~24 dp (автора, 29.12.2026: „доста сбито“). Лентата с месеца е по-ниска, редовете печелят.
 const double _julSubHeaderLandscape = 40.0;
 double _subH(BuildContext context) =>
-    MediaQuery.orientationOf(context) == Orientation.landscape && JulDigits.enabled && JulDigits.show.value
+    MediaQuery.orientationOf(context) == Orientation.landscape && JulDigits.enabled
         ? _julSubHeaderLandscape
         : _subHeaderHeight;
 const double _monthNavButtonsWidth = 108.0;
