@@ -82,7 +82,10 @@ class JulDigits {
 
   /// Преди всяко отваряне на избора: стилът на календара може да е сменен.
   static void prepare() {
-    enabled = true;
+    // Календар „нов стил“ (не е стар стил): за човека има само един календар —
+    // никъде „нов/стар стил“: без сините цифри, легендата и превключвателя при
+    // писане; изборът е като стандартния (автора, 29.12.2026).
+    enabled = AppSettings.isOldStyle;
     leadOld = AppSettings.isOldStyle && AppSettings.oldStyleFirst;
     show.value = _saved ?? AppSettings.isOldStyle;
     // По подразбиране — водещият стил на календара.
