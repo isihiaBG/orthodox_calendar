@@ -1,12 +1,21 @@
 {
- "build": 2251,
- "apk": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2251.apk",
- "size": 132779616,
- "sha256": "359620063fed6227ecc311002308a1c12d738f7234bd0517528ae03f184273f8",
- "apk_gz": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2251.apk.gz",
- "gz_size": 117189029,
+ "build": 2252,
+ "apk": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2252.apk",
+ "size": 132779800,
+ "sha256": "2d56454ab4b0b8ab6be5d12be4199dcc20ee32457e07b54145b4f120086e1268",
+ "apk_gz": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2252.apk.gz",
+ "gz_size": 117197270,
  "date": "2026-12-29",
  "news": [
+  {
+   "build": 2252,
+   "date": "29 декември 2026",
+   "items": [
+    "Изборът на дата следва водещия стил на календара: при водещ стар стил месецът е по стар стил, а датите по нов стоят дребно в синьо.",
+    "Легенда за двата цвята долу вляво; докосване на синия ред скрива или показва справочните дати.",
+    "По-ясно се вижда днешният ден; в хоризонтално положение числата са по-раздалечени."
+   ]
+  },
   {
    "build": 2251,
    "date": "29 декември 2026",
