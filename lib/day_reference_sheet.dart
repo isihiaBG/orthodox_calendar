@@ -55,9 +55,11 @@ Future<DateTime?> pickCalendarDate(BuildContext context,
             labelStyle: const TextStyle(color: AppColors.datePickerToday),
             floatingLabelStyle: const TextStyle(color: AppColors.datePickerToday),
           ),
-          textSelectionTheme: const TextSelectionThemeData(
+          textSelectionTheme: TextSelectionThemeData(
             cursorColor: AppColors.datePickerToday,
             selectionHandleColor: AppColors.datePickerToday,
+            // маркираният текст — синьото на маркирането в четците (вместо лилавото по подразбиране)
+            selectionColor: AppColors.sectionTitle.withValues(alpha: 0.35),
           ),
           textButtonTheme: TextButtonThemeData(
             style: TextButton.styleFrom(
