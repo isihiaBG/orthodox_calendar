@@ -22,6 +22,7 @@ import 'expandable_section.dart';
 import 'lives_plus.dart';
 import 'lives_plus_section.dart';
 import 'fast_explanation_sheet.dart';
+import 'style_note_sheet.dart';
 import 'mini_reader.dart';
 import 'models/day_model.dart';
 import 'saint_expandable_tile.dart';
@@ -390,11 +391,7 @@ class _DayScreenState extends State<DayScreen>
                               //   padding: const EdgeInsets.only(right: 10, top: 0),
                               Transform.translate(
                                 offset: const Offset(-10, -3), // -3 => нагоре с 3 пиксела
-                                child: Icon(
-                                  oldFirst ? Icons.live_tv : Icons.church,
-                                  color: AppColors.textPrimary,
-                                  size: 24, // Църква/Телевизор
-                                ),
+                                child: StyleNoteIcon(oldFirst ? Icons.live_tv : Icons.church), // докосване → пояснение
                               ),
                             Text(
                               showOldStyle ? _dayMonth(leftDate) : '',
@@ -445,11 +442,7 @@ class _DayScreenState extends State<DayScreen>
                                 //padding: const EdgeInsets.only(left: 10, top: 0),
                               Transform.translate(
                                 offset: const Offset(10, -3), // -3 => нагоре с 3 пиксела
-                                child: Icon(
-                                  oldFirst ? Icons.church : Icons.live_tv,
-                                  color: AppColors.textPrimary,
-                                  size: 24, // Църква/Телевизор
-                                ),
+                                child: StyleNoteIcon(oldFirst ? Icons.church : Icons.live_tv), // докосване → пояснение
                               ),
                           ],
                         ),

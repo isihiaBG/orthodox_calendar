@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'style_note_sheet.dart';
 import 'today_seal.dart';
 import 'style_dates.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -776,8 +777,7 @@ class _MonthPageState extends State<_MonthPage>
           child: Row(
             children: [
               if (showOldStyle) ...[ //--- слага иконките за църква и телевизор TV
-                Icon(oldIsLeading ? Icons.church : Icons.live_tv,
-                    color: AppColors.monthTextSecondary, size: 24),
+                StyleNoteIcon(oldIsLeading ? Icons.church : Icons.live_tv, color: AppColors.monthTextSecondary),
                 const SizedBox(width: 4),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -817,8 +817,7 @@ class _MonthPageState extends State<_MonthPage>
                   ],
                 ),
                 const SizedBox(width: 4),
-                Icon(oldIsLeading ? Icons.live_tv : Icons.church,
-                    color: AppColors.monthTextSecondary, size: 24),
+                StyleNoteIcon(oldIsLeading ? Icons.live_tv : Icons.church, color: AppColors.monthTextSecondary),
               ],
             ],
           ),
