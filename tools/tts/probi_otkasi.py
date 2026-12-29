@@ -71,13 +71,19 @@ for s in SPEC:
         # ⚠ къс откъс гласът често чете по-бързо (автора: „дано не ги е изтракало като скоропоговорки“):
         # темпото на откъса (звучащите букви) спрямо същия откъс в изречението; при разлика над 15% —
         # разтягане без промяна на тона (ffmpeg atempo), под ключ <h>_t
+        # ⚠ (автора, 29.12: ускорените 22 и 27 — „ужасно забързано“): само се забавя, никога не се ускорява
         r = L.temp(sal, 0, len(seg)) / L.temp(al, a, len(otk))
         tl = ''
-        if abs(r - 1) > 0.15:
+        if r > 1.15:
             h, sal, spp = L.temp_izravni(h, sal, spp, 1 / r)
             tl = f', темпо ×{r:.2f} → изравнено'
-        out.append(dict(n=n, lab=lab, duma=s['duma'], seg=seg, h=h, ci=ci, otk=otk, sp=sp, kind=kind, temp=round(r, 2)))
-        nal, npcm, g = L.lepi(al, pcm, a, len(otk), sal, spp, 0, seg)
+        # точното лепене (шевът — в най-тихата обща точка; lepi_dumi.py лепи със същото по metod)
+        jd = s.get('jadro')
+        jd = (seg.rindex(jd), seg.rindex(jd) + len(jd)) if jd else None
+        nal, npcm, g, edb = L.lepi_tochno(al, pcm, a, len(otk), sal, spp, 0, seg, jd)
+        out.append(dict(n=n, lab=lab, duma=s['duma'], seg=seg, h=h, ci=ci, otk=otk, sp=sp, kind=kind, temp=round(r, 2),
+                        metod='tochno', jadro=s.get('jadro')))
+        tl += f', шевове {edb[0]}/{edb[1]} dB' + (' ⚠ в звук' if max(edb) > 50 else '')
         mp3(clip(nal, npcm, st, en - len(otk) + len(seg)), D / f'{n:02d}_{LAT[lab]}.mp3')
         au.append(f'<p class="t"><b>Проба {lab}</b> — {html.escape(seg)} <span class="g">(сила ×{g}{tl})</span></p>'
                   f'<audio controls preload="none" src="{n:02d}_{LAT[lab]}.mp3"></audio>')

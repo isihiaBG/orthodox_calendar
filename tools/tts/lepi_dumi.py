@@ -36,7 +36,7 @@ def proba(izt):
     return hit[0]
 
 
-from lepi_lib import load, granici, rms, zv, fade, lepi, duma_re, smp   # noqa: E402
+from lepi_lib import load, granici, rms, zv, fade, lepi, lepi_tochno, duma_re, smp   # noqa: E402
 
 
 # местата: парче → [(поз., staro, novo, проба, поз. в пробата)]
@@ -80,7 +80,11 @@ for ci in sorted(mesta):
         sal, spp = load(p['h'])
         assert ''.join(sal['chars']) == p['seg']
         assert nt[pos:pos + len(st_)] == st_
-        tal, tp, g = lepi(tal, tp, pos, len(st_), sal, spp, si, nv)
+        if p.get('metod') == 'tochno':   # пробата е слушана с точното лепене — лепи се със същото
+            jd = p.get('jadro'); jd = (nv.rindex(jd), nv.rindex(jd) + len(jd)) if jd else None
+            tal, tp, g, _ = lepi_tochno(tal, tp, pos, len(st_), sal, spp, si, nv, jd)
+        else:
+            tal, tp, g = lepi(tal, tp, pos, len(st_), sal, spp, si, nv)
         nt = nt[:pos] + nv + nt[pos + len(st_):]
         gs.append(g)
     assert ''.join(tal['chars']) == nt
