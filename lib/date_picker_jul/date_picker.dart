@@ -32,6 +32,9 @@ const double _inputFormLandscapeHeight = 108.0;
 const double _julInputExtra = 52.0;
 // ЮЛ: добавка към височината на календара в хоризонтално положение (виж _dialogSize).
 const double _julLandscapeExtra = 84.0;
+// ЮЛ: легендата — височина на ред и разстояние между двата реда.
+const double _julLegendLine = 20.0;
+const double _julLegendGap = 6.0;
 
 // 3.0 is the maximum scale factor on mobile phones. As of 07/30/24, iOS goes up
 // to a max of 3.0 text scale factor, and Android goes up to 2.0. This is the
@@ -553,32 +556,62 @@ class _DatePickerDialogState extends State<DatePickerDialog> with RestorationMix
         final double cell = (c.maxWidth + 16 - 2 * pad) / 7;
         final double left = math.max(0.0, pad + cell / 2 - 9 - 8);
         final bool old = JulDigits.leadOld;
-        Widget red(IconData icon, String text, Color color) => Row(
+        final bool on = JulDigits.show.value;
+        final Color dim = AppColors.datePickerOnSurface.withValues(alpha: 0.4);
+        // Шрифтът — колкото на бутоните (автора: „да не е по-ситен“).
+        Widget red(IconData icon, String text, Color color, {bool zachertan = false}) => Row(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                Icon(icon, size: 13, color: color),
-                const SizedBox(width: 5),
+                Icon(icon, size: 16, color: color),
+                const SizedBox(width: 7),
                 Text(text,
-                    textScaler: TextScaler.noScaling,
-                    style: TextStyle(fontSize: 12, height: 1.2, letterSpacing: 0.2, color: color)),
+                    style: TextStyle(
+                      fontSize: 14,
+                      height: _julLegendLine / 14,
+                      letterSpacing: 0.1,
+                      color: color,
+                      decoration: zachertan ? TextDecoration.lineThrough : null,
+                      decorationColor: color,
+                    )),
               ],
             );
-        return Row(
+        final String spravochen = old ? 'нов стил' : 'стар стил';
+        // Синият ред е и ключът за сините цифри: докосване — скрий/покажи.
+        final Widget sin = Semantics(
+          button: true,
+          toggled: on,
+          child: Tooltip(
+            message: (on ? 'Скрий датите по ' : 'Покажи датите по ') + spravochen,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(6),
+              onTap: JulDigits.toggle,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                child: red(old ? Icons.tv : Icons.church, spravochen, on ? JulDigits.color : dim,
+                    zachertan: !on),
+              ),
+            ),
+          ),
+        );
+        // Горният ред — над реда на бутоните; долният — на една линия с „Отказ / ОК“.
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Padding(
               padding: EdgeInsetsDirectional.only(start: left),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  red(old ? Icons.church : Icons.tv, old ? 'стар стил' : 'нов стил',
-                      AppColors.datePickerOnSurface),
-                  const SizedBox(height: 3),
-                  red(old ? Icons.tv : Icons.church, old ? 'нов стил' : 'стар стил', JulDigits.color),
-                ],
-              ),
+              child: red(old ? Icons.church : Icons.tv, old ? 'стар стил' : 'нов стил',
+                  AppColors.datePickerOnSurface),
             ),
-            Expanded(child: child),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: <Widget>[
+                Padding(padding: EdgeInsetsDirectional.only(start: math.max(0.0, left - 4)), child: sin),
+                Expanded(child: child),
+              ],
+            ),
           ],
         );
       },
@@ -670,13 +703,19 @@ class _DatePickerDialogState extends State<DatePickerDialog> with RestorationMix
 
     final Widget actions = ConstrainedBox(
       // ЮЛ: хоризонтално лентата с бутоните е по-ниска (виж _julInset)
-      constraints: BoxConstraints(minHeight: isLandscapeOrientation && _julSwitch ? 44.0 : 52.0),
+      // с легендата — по-висока: горният ред стои над реда на бутоните
+      constraints: BoxConstraints(
+          minHeight: (isLandscapeOrientation && _julSwitch ? 44.0 : 52.0) +
+              (JulDigits.enabled && _entryMode.value != DatePickerEntryMode.input &&
+                      _entryMode.value != DatePickerEntryMode.inputOnly
+                  ? _julLegendLine + _julLegendGap
+                  : 0)),
       child: MediaQuery.withClampedTextScaling(
         maxScaleFactor: isLandscapeOrientation ? 1.6 : _kMaxTextScaleFactor,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8),
           child: _julLegendWrap(
-            show: _julSwitch &&
+            show: JulDigits.enabled &&
                 (_entryMode.value == DatePickerEntryMode.calendar ||
                     _entryMode.value == DatePickerEntryMode.calendarOnly),
             portraitM3: !isLandscapeOrientation && useMaterial3,
@@ -835,39 +874,9 @@ class _DatePickerDialogState extends State<DatePickerDialog> with RestorationMix
         entryModeButton = null;
     }
 
-    // ЮЛ: в календара — копче за сините цифри до молива.
-    Widget? headerButtons = entryModeButton;
-    if (JulDigits.enabled &&
-        entryModeButton != null &&
-        (_entryMode.value == DatePickerEntryMode.calendar)) {
-      // В хоризонтално положение заглавието е тясна колона — едно под друго.
-      headerButtons = Flex(
-        direction: orientation == Orientation.portrait ? Axis.horizontal : Axis.vertical,
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          ValueListenableBuilder<bool>(
-            valueListenable: JulDigits.show,
-            builder: (_, bool on, _) => IconButton(
-              isSelected: on,
-              tooltip: (on ? 'Скрий датите по ' : 'Покажи датите по ') +
-                  (JulDigits.leadOld ? 'нов стил' : 'стар стил'),
-              onPressed: JulDigits.toggle,
-              icon: Text(
-                JulDigits.leadOld ? 'н.ст.' : 'ст.ст.',   // справочният стил
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: on ? JulDigits.color : headerForegroundColor?.withValues(alpha: 0.45),
-                  decoration: on ? TextDecoration.none : TextDecoration.lineThrough,
-                  decorationColor: headerForegroundColor?.withValues(alpha: 0.45),
-                ),
-              ),
-            ),
-          ),
-          entryModeButton,
-        ],
-      );
-    }
+    // ЮЛ: копчето „ст.ст.“ до молива отпадна (автора, 29.12.2026: дублира легендата) —
+    // сините цифри се скриват/показват от синия ред на легендата (_julLegendWrap).
+    final Widget? headerButtons = entryModeButton;
 
     final Widget header = _DatePickerHeader(
       helpText:
