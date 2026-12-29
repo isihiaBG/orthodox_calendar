@@ -1,12 +1,20 @@
 {
- "build": 2250,
- "apk": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2250.apk",
- "size": 132713908,
- "sha256": "23c69b886cf32c298a2349a9adc69d703c3ebaa2b80ef334213b634716dd5cf3",
- "apk_gz": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2250.apk.gz",
- "gz_size": 117181572,
- "date": "2026-12-28",
+ "build": 2251,
+ "apk": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2251.apk",
+ "size": 132779616,
+ "sha256": "359620063fed6227ecc311002308a1c12d738f7234bd0517528ae03f184273f8",
+ "apk_gz": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2251.apk.gz",
+ "gz_size": 117189029,
+ "date": "2026-12-29",
  "news": [
+  {
+   "build": 2251,
+   "date": "29 декември 2026",
+   "items": [
+    "Звук: нов запис — страданието на свещеномъченик Игнатий Богоносец (20 декември).",
+    "Изборът на дата показва до всяка дата и деня по стар стил, а с молива датата може да се напише и по стар стил."
+   ]
+  },
   {
    "build": 2250,
    "date": "28 декември 2026",
