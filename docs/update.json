@@ -1,12 +1,19 @@
 {
- "build": 2253,
- "apk": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2253.apk",
- "size": 132848753,
- "sha256": "423a949eb9581c6f505a385cdaca100fe906f2643077a62736cde774b25ad391",
- "apk_gz": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2253.apk.gz",
- "gz_size": 117268996,
+ "build": 2254,
+ "apk": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2254.apk",
+ "size": 132848785,
+ "sha256": "b1c53d9ebc2d34d316ad8a20fc822389b07c461fa5062d3a8afd70af982c0cf8",
+ "apk_gz": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2254.apk.gz",
+ "gz_size": 117269539,
  "date": "2026-12-29",
  "news": [
+  {
+   "build": 2254,
+   "date": "29 декември 2026",
+   "items": [
+    "В „Какво ново“ новостите от един и същи ден се показват заедно, под една дата."
+   ]
+  },
   {
    "build": 2253,
    "date": "29 декември 2026",
