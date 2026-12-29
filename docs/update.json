@@ -1,12 +1,21 @@
 {
- "build": 2252,
- "apk": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2252.apk",
- "size": 132779800,
- "sha256": "2d56454ab4b0b8ab6be5d12be4199dcc20ee32457e07b54145b4f120086e1268",
- "apk_gz": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2252.apk.gz",
- "gz_size": 117197270,
+ "build": 2253,
+ "apk": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2253.apk",
+ "size": 132848753,
+ "sha256": "423a949eb9581c6f505a385cdaca100fe906f2643077a62736cde774b25ad391",
+ "apk_gz": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2253.apk.gz",
+ "gz_size": 117268996,
  "date": "2026-12-29",
  "news": [
+  {
+   "build": 2253,
+   "date": "29 декември 2026",
+   "items": [
+    "Докосване на църквицата или телевизорчето горе в дневния и месечния изглед отваря пояснение „За църковния и гражданския календар“.",
+    "Изборът на дата в хоризонтално положение е по-просторен.",
+    "Нов стил навсякъде се бележи с едно и също телевизорче."
+   ]
+  },
   {
    "build": 2252,
    "date": "29 декември 2026",
