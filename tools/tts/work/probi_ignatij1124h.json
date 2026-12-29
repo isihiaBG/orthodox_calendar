@@ -1,0 +1,30 @@
+[
+ {
+  "n": 2,
+  "lab": "А",
+  "duma": "славимия, (изр. 190)",
+  "seg": "сла́ви-миьъ, во ве́ки",
+  "h": "525c4e3ff53f10a12cb7",
+  "ci": 91,
+  "otk": "сла́вимия во ве́ки",
+  "sp": "narrator_slovo",
+  "kind": "finale",
+  "temp": 0.69,
+  "metod": "tochno",
+  "jadro": null
+ },
+ {
+  "n": 2,
+  "lab": "Б",
+  "duma": "славимия, (изр. 190)",
+  "seg": "сла́ви-мия, во ве́ки",
+  "h": "17444ed4c576b36ae6db",
+  "ci": 91,
+  "otk": "сла́вимия во ве́ки",
+  "sp": "narrator_slovo",
+  "kind": "finale",
+  "temp": 0.72,
+  "metod": "tochno",
+  "jadro": null
+ }
+]
