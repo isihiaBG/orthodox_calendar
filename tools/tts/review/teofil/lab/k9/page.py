@@ -8,7 +8,9 @@ for wi,w in enumerate(W):
     rows=''
     for r in [x for x in R if x['w']==wi]:
         sent=html.escape(w['ramka']).replace('{X}','<b>'+html.escape(r['x'])+'</b>')
-        btn=(f'<button type="button" class="pl" data-f="{r["f"]}" aria-label="Пусни вариант {r["v"]+1}">▶</button>' if r['f']
+        btn=(f'<div class="ctl"><button type="button" class="pl" data-f="{r["f"]}" aria-label="Пусни вариант {r["v"]+1}">▶</button>'
+             f'<div class="sk"><button type="button" class="skb" data-d="-5" aria-label="5 секунди назад">−5</button>'
+             f'<button type="button" class="skb" data-d="5" aria-label="5 секунди напред">+5</button></div></div>' if r['f']
              else '<span class="pl off" title="гласът не отговори">—</span>')
         rows+=(f'<div class="row" data-id="k9_w{wi}_{r["v"]}">{btn}<div class="tx"><span class="n">{r["v"]+1}.</span> '
                f'<span class="x">{html.escape(r["x"])}</span> <span class="lab">{html.escape(r["label"])}</span>'
@@ -37,10 +39,14 @@ main{{max-width:820px;margin:0 auto;padding:16px 16px 60px}}
 .card.gotovo{{border-color:color-mix(in srgb,var(--ok) 55%,var(--line))}}
 body.samo .card.gotovo{{display:none}}
 .card h2{{font:700 24px/1.2 Alegreya,serif;margin:0;color:var(--acc)}} .meta{{color:var(--mute);font-size:14px;margin:0 0 4px}}
-.row{{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}}
+.row{{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}}
 .row.now{{background:var(--hl);border-radius:6px}}
 .pl{{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--acc);font-size:18px;cursor:pointer;display:grid;place-items:center}}
 .pl.off{{color:var(--mute);cursor:default}}
+.ctl{{display:flex;flex-direction:column;align-items:center;gap:4px}}
+.sk{{display:flex;gap:4px}}
+.skb{{min-width:44px;min-height:36px;padding:0 4px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--acc);font:500 14px inherit;cursor:pointer}}
+.pl{{margin:0 auto}}
 .n{{font-weight:700;color:var(--acc)}} .x{{font-weight:700}} .lab{{color:var(--mute);font-size:14px}}
 .sent{{color:var(--mute);font-size:15px;line-height:1.45;margin-top:2px}} .sent b{{color:var(--ink)}}
 .fb{{display:flex;gap:6px}}
@@ -50,7 +56,7 @@ body.samo .card.gotovo{{display:none}}
 .kom{{width:100%;margin-top:8px;min-height:44px;font:16px inherit;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}}
 .st{{color:var(--mute);font-size:14px}}
 button:focus-visible,input:focus-visible{{outline:2px solid var(--acc);outline-offset:2px}}
-@media(max-width:620px){{.row{{grid-template-columns:48px minmax(0,1fr)}}.fb{{grid-column:2}}}}
+@media(max-width:620px){{.row{{grid-template-columns:96px minmax(0,1fr)}}.fb{{grid-column:2}}}}
 </style></head><body>
 <header><div class="in"><h1>Калина: ударенията от цялата повест (кръг 9)</h1>
 <label class="f"><input type="checkbox" id="samo"> само неоценените думи</label>
@@ -64,8 +70,15 @@ button:focus-visible,input:focus-visible{{outline:2px solid var(--acc);outline-o
 {{
 const st=document.getElementById('db'),a=document.getElementById('a'),rows=[...document.querySelectorAll('.row')],cards=[...document.querySelectorAll('.card')];
 let db=null,data={{}},curRow=null;
-document.querySelectorAll('.pl[data-f]').forEach(b=>b.addEventListener('click',()=>{{const r=b.closest('.row');
- if(curRow===r&&!a.paused){{a.pause();return}}if(curRow)curRow.classList.remove('now');curRow=r;r.classList.add('now');a.src=b.dataset.f;a.play().catch(()=>{{}})}}));
+// ▶/⏸ следи самия плейър: пуснатият ред показва ⏸, всички други — ▶.
+const ikona=()=>rows.forEach(r=>{{const b=r.querySelector('.pl[data-f]');if(!b)return;const on=r===curRow&&!a.paused;b.textContent=on?'⏸':'▶';b.setAttribute('aria-label',(on?'Пауза, вариант ':'Пусни вариант ')+r.querySelector('.n').textContent.replace('.',''))}});
+const pusni=(r,skok)=>{{const b=r.querySelector('.pl[data-f]');if(curRow!==r){{if(curRow)curRow.classList.remove('now');curRow=r;r.classList.add('now');a.src=b.dataset.f}}
+ if(skok){{const go=()=>{{a.currentTime=Math.max(0,Math.min((a.duration||1e9)-0.05,a.currentTime+skok))}};if(a.readyState>=1)go();else a.addEventListener('loadedmetadata',go,{{once:true}})}}
+ a.play().catch(()=>{{}})}};
+document.querySelectorAll('.pl[data-f]').forEach(b=>b.addEventListener('click',()=>{{const r=b.closest('.row');if(curRow===r&&!a.paused){{a.pause();return}}
+ if(curRow===r&&a.ended)a.currentTime=0;pusni(r,0)}}));
+document.querySelectorAll('.skb').forEach(b=>b.addEventListener('click',()=>pusni(b.closest('.row'),+b.dataset.d)));
+['play','pause','ended','emptied'].forEach(e=>a.addEventListener(e,ikona));
 a.addEventListener('ended',()=>{{if(curRow)curRow.classList.remove('now')}});
 const paint=()=>{{let n=0;rows.forEach(r=>{{const d=data[r.dataset.id]||{{}};r.querySelectorAll('.fb button').forEach(b=>b.classList.toggle('on',d.o===b.dataset.o))}});
  cards.forEach(c=>{{const k=c.querySelector('.kom'),d=data[c.dataset.w]||{{}};if(document.activeElement!==k)k.value=d.k||'';
