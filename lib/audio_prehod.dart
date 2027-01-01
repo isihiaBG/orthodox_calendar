@@ -89,6 +89,10 @@ class AudioPrehod implements EndMusic {
   VoidCallback? _onNext;
   bool _nextDone = false;
   Completer<void>? _done;
+  // Пазачът (автора, 01.01.2027): на всеки 2 s проверява дали звънът и
+  // пеенето НАИСТИНА вървят (плейърът свири и позицията расте). Запънал ли
+  // се е — тихо го подкарва на същото място, без да пипа другия.
+  final Map<AudioPlayer, _Straj> _straj = {};
 
   @override
   bool get active => _active;
@@ -109,21 +113,34 @@ class AudioPrehod implements EndMusic {
     _nextDone = false;
     _enter = z == kPrehodZvan ? PrehodTiming.enterKlepalo : PrehodTiming.enter;
     _total = _enter + PrehodTiming.chantLen;
+    _straj
+      ..[_z] = _Straj('assets/audio_prehod/zvan_$z.mp3')
+      ..[_p] = _Straj('assets/audio_prehod/pesen_$p.mp3');
     final old = _done;
     if (old != null && !old.isCompleted) old.complete();
     _done = Completer<void>();
     audioLogAdd('преход: звън $z, пеене $p ($key)');
-    try {
-      await _z.setAsset('assets/audio_prehod/zvan_$z.mp3');
-      await _p.setAsset('assets/audio_prehod/pesen_$p.mp3');
-      if (gen != _gen) return;
-      await _z.setVolume(0);
-      await _p.setVolume(0);
-      unawaited(_z.play());
-    } catch (e) {
-      audioLogAdd('преход: не тръгна — $e');
-      if (gen == _gen) _end();
-      return;
+    // ⚠ Зареждането понякога се запъва (автора, 01.01.2027: „някой път
+    // музиката в края не тръгва“) — до 3 опита, преди да се откажем.
+    for (var opit = 1;; opit++) {
+      try {
+        await _z.setAsset('assets/audio_prehod/zvan_$z.mp3');
+        await _p.setAsset('assets/audio_prehod/pesen_$p.mp3');
+        if (gen != _gen) return;
+        await _z.setVolume(0);
+        await _p.setVolume(0);
+        unawaited(_z.play());
+        break;
+      } catch (e) {
+        if (gen != _gen) return;
+        audioLogAdd('преход: не тръгна (опит $opit) — $e');
+        if (opit >= 3) {
+          _end();
+          return;
+        }
+        await Future.delayed(Duration(milliseconds: 250 * opit));
+        if (gen != _gen) return;
+      }
     }
     // ⚠ Времето се НАТРУПВА на стъпки от най-много 60 ms (както при
     // дудука): задъха ли се нишката, силата не прескача — само се бави.
@@ -144,6 +161,8 @@ class AudioPrehod implements EndMusic {
       }
       unawaited(_z.setVolume(_master * prehodZvanGain(_t, _enter, _total)));
       if (_pesenOn) unawaited(_p.setVolume(_master * prehodPesenGain(_t - _enter)));
+      _pazi(_z, _t, gen, 'звънът');
+      if (_pesenOn) _pazi(_p, _t - _enter, gen, 'пеенето');
       if (!_nextDone && _onNext != null && _t >= _nextAt) _fireNext();
       if (_t >= _total) {
         t.cancel();
@@ -151,6 +170,43 @@ class AudioPrehod implements EndMusic {
         _end();
       }
     });
+  }
+
+  /// [want] — докъде би трябвало да е стигнал плейърът (секунди).
+  void _pazi(AudioPlayer pl, double want, int gen, String name) {
+    final s = _straj[pl];
+    if (s == null || s.busy || want < s.next) return;
+    s.next = want + 2;
+    final pos = pl.position.inMilliseconds;
+    final dur = pl.duration?.inMilliseconds;
+    // Към края на файла позицията спира естествено — не е засечка.
+    if (dur != null && want * 1000 > dur - 1500) return;
+    final ok = pl.playing &&
+        pl.processingState != ProcessingState.idle &&
+        pl.processingState != ProcessingState.completed &&
+        pos > s.lastPos + 400;
+    s.lastPos = pos;
+    if (ok || s.fixes >= 3) return;
+    s.fixes++;
+    s.busy = true;
+    audioLogAdd('преход: $name се запъна (${pl.processingState.name}, '
+        '${(pos / 1000).toStringAsFixed(1)} s вместо ${want.toStringAsFixed(1)} s) — подкарвам (${s.fixes})');
+    () async {
+      try {
+        if (s.fixes > 1 || pl.processingState == ProcessingState.idle) {
+          await pl.setAsset(s.asset);
+          if (gen != _gen) return;
+          await pl.seek(Duration(milliseconds: (want * 1000).round()));
+        }
+        if (gen != _gen) return;
+        unawaited(pl.play());
+      } catch (e) {
+        audioLogAdd('преход: $name — подкарването не стана: $e');
+      } finally {
+        s.lastPos = pl.position.inMilliseconds;
+        s.busy = false;
+      }
+    }();
   }
 
   void _fireNext() {
@@ -215,4 +271,13 @@ class AudioPrehod implements EndMusic {
     await _z.dispose();
     await _p.dispose();
   }
+}
+
+class _Straj {
+  _Straj(this.asset);
+  final String asset;
+  double next = 1.5; // първата проверка — 1,5 s след пускането
+  int lastPos = 0;
+  int fixes = 0;
+  bool busy = false;
 }

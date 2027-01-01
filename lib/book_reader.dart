@@ -1313,6 +1313,7 @@ class _BookReaderState extends State<BookReader>
   double _outroAt = 0; // откъде в беседата влиза
   bool _outroBegun = false; // влязла ли е за тази беседа
   bool _outroPending = false; // засилване/задържане — чака да пусне следващата
+  int _prehodRetries = 0; // повторни пускания на прехода под текста (за беседата)
   bool _outroCarry = false; // минаваме към следващата — музиката НЕ спира
   bool _lastPlaying = false;
 
@@ -1483,6 +1484,7 @@ class _BookReaderState extends State<BookReader>
     pb.playing.addListener(_onAudioPlaying);
     _outroAt = outroAt;
     _outroBegun = false;
+    _prehodRetries = 0;
     _lastPlaying = false;
   }
 
@@ -1537,7 +1539,11 @@ class _BookReaderState extends State<BookReader>
   Future<void> _onAudioFinished() async {
     // Житията: преходът е винаги, щом е включен — и ако гласът свърши,
     // преди да е влязъл (кратко последно изречение).
-    if (_prehodOn && AudioOutroSetting.value && !_outroBegun) {
+    // ⚠ И ако е влязъл, но вече НЕ звучи (зареждането се е провалило, бил е
+    // прекъснат или е отзвучал, докато гласът се бавеше) — пуска се наново,
+    // иначе житието свършваше в тишина (автора, 01.01.2027).
+    if (_prehodOn && AudioOutroSetting.value && (!_outroBegun || !_outro.active)) {
+      if (_outroBegun) audioLogAdd('преход: в края не звучи — пускам наново');
       _outroBegun = true;
       unawaited(_outro.beginBed(_prehodKey));
     }
@@ -1572,7 +1578,17 @@ class _BookReaderState extends State<BookReader>
     // ⚠ Връщането назад спира музиката през `onUserAction` (превъртането е
     // действие на човека) — НЕ по позицията: около края плейърът понякога
     // дава позиция, която изглеждаше като връщане (15.10.2026).
-    if (_outroBegun) return;
+    if (_outroBegun) {
+      // Пазачът (01.01.2027): преходът е влязъл, но вече не звучи (не се е
+      // заредил и след трите опита) — докато гласът още чете, опитва наново.
+      if (_prehodOn && !_outro.active && !_outroPending && _prehodRetries < 2 &&
+          AudioOutroSetting.value && pb.playing.value && t < pb.readEnd - 1) {
+        _prehodRetries++;
+        audioLogAdd('преход: под текста не звучи — пускам наново ($_prehodRetries)');
+        unawaited(_outro.beginBed(_prehodKey));
+      }
+      return;
+    }
     if (!AudioOutroSetting.value || !pb.playing.value) return;
     if (_prehodOn) {
       // Звънът влиза малко преди края на гласа (преди тропарите, ако те
@@ -1606,7 +1622,7 @@ class _BookReaderState extends State<BookReader>
     // спира с нея. ⚠ Близо до края — НЕ: там плейърът дава мигновени
     // „спрях" и музиката се прекъсваше без причина (автора, 15.10.2026).
     if (_lastPlaying && !v && !pb.completed && _outro.active &&
-        pb.position.value < pb.chapter.duration - 2.0) {
+        pb.position.value < math.min(pb.chapter.duration, pb.readEnd) - 2.0) {
       _cancelOutro('прекъсване на беседата');
     }
     _lastPlaying = v;

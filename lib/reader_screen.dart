@@ -37,7 +37,7 @@ import 'audio_background.dart';
 import 'audio_ui.dart';
 import 'audio_outro.dart' show AudioOutroSetting;
 import 'audio_prehod.dart';
-import 'audiobook.dart' show ReadAloud;
+import 'audiobook.dart' show ReadAloud, audioLogAdd;
 import 'phone_voice.dart';
 import 'bookmarks.dart';
 import 'bookmarks_all.dart';
@@ -2776,11 +2776,24 @@ class _ReaderScreenState extends State<ReaderScreen>
   // следващо четиво няма — преходът просто отзвучава.
   final AudioPrehod _prehod = AudioPrehod();
   bool _prehodBegun = false;
+  int _prehodRetries = 0;
 
   void _onListenPosition() {
     final pb = _playback;
-    if (pb == null || _prehodBegun || !AudioOutroSetting.value || !pb.playing.value) return;
-    if (pb.position.value >= pb.readEnd - PrehodTiming.lead) _beginPrehod();
+    if (pb == null || !AudioOutroSetting.value || !pb.playing.value) return;
+    if (_prehodBegun) {
+      // Пазачът (01.01.2027): влязъл, но не звучи — докато гласът чете, наново.
+      if (!_prehod.active && _prehodRetries < 2 && pb.position.value < pb.readEnd - 1) {
+        _prehodRetries++;
+        audioLogAdd('преход: под текста не звучи — пускам наново ($_prehodRetries)');
+        _beginPrehod();
+      }
+      return;
+    }
+    if (pb.position.value >= pb.readEnd - PrehodTiming.lead) {
+      _prehodRetries = 0;
+      _beginPrehod();
+    }
   }
 
   void _beginPrehod() {
@@ -2880,7 +2893,11 @@ class _ReaderScreenState extends State<ReaderScreen>
     // още — веднага) и плейърът спира.
     next.onFinished = () {
       if (!AudioOutroSetting.value) return;
-      if (!_prehodBegun) _beginPrehod();
+      // ⚠ Влязъл, но вече не звучи (провал / прекъснат) — наново.
+      if (!_prehodBegun || !_prehod.active) {
+        if (_prehodBegun) audioLogAdd('преход: в края не звучи — пускам наново');
+        _beginPrehod();
+      }
       unawaited(_prehod.finish(onNext: () {}));
     };
     next.onUserAction = () {

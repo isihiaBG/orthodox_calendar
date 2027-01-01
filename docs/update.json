@@ -1,12 +1,20 @@
 {
- "build": 2255,
- "apk": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2255.apk",
- "size": 132848821,
- "sha256": "7ae1ed668a283b210e30a148be8cdbf07beea5f67a0992c4c926401bfa0d4f0c",
- "apk_gz": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2255.apk.gz",
- "gz_size": 117269431,
- "date": "2026-12-29",
+ "build": 2256,
+ "apk": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2256.apk",
+ "size": 132848865,
+ "sha256": "39181ad81076575429bebe8d6a3e4239852486a1214204f09a1da9a59770cb96",
+ "apk_gz": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2256.apk.gz",
+ "gz_size": 117272464,
+ "date": "2027-01-01",
  "news": [
+  {
+   "build": 2256,
+   "date": "1 януари 2027",
+   "items": [
+    "„Повест за покаянието на Теофил“ (23 юни): три поправки в превода.",
+    "Музиката в края на житията вече тръгва по-сигурно."
+   ]
+  },
   {
    "build": 2255,
    "date": "29 декември 2026",

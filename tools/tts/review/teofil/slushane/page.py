@@ -97,7 +97,7 @@ function renderBox(full){{
  const wb=$('wbox');if(cj===null){{wb.style.display='none'}}else{{wb.style.display='';const e=W(i)[cj],w=chisto(orig(e)),d=U[`s${{i}}_w${{cj}}`];
   $('nowd').textContent=d?d.f:w;lw.replaceChildren();[...w].forEach((c,v)=>{{const b=document.createElement('button');b.type='button';b.textContent=c;if(VOW.includes(c)){{b.setAttribute('aria-label','ударение на '+c+', буква '+(v+1));if(d&&d.v===v)b.classList.add('on');b.onclick=()=>saveW({{v}})}}else b.disabled=true;lw.append(b)}});
   wk.value=d?.k||'';ws.textContent=db?'':'бележките не са свързани'}}
- if(full){{const p=P['s'+i];pt.value=p?.nov||p?.orig||src.dataset.orig||(src.dataset.orig=[...src.childNodes].map(n=>n.nodeType===1?orig(n):n.textContent).join(''));pk.value=p?.k||'';ps.textContent=''}}
+ if(full){{if(!src.dataset.orig)src.dataset.orig=[...src.childNodes].map(n=>n.nodeType===1?orig(n):n.textContent).join('');const p=P['s'+i];pt.value=p?.nov||src.dataset.orig;pk.value=p?.k||'';ps.textContent=''}}
  box.classList.add('on')}}
 const open=(i,j)=>{{if(ci!==null&&S[ci])W(ci).forEach(e=>e.classList.remove('sel'));ci=i;cj=j;if(j!==null)W(i)[j].classList.add('sel');renderBox(true)}};
 S.forEach((s,i)=>{{W(i).forEach((e,j)=>{{e.tabIndex=0;const go=ev=>{{ev.stopPropagation();play(i,false);open(i,j)}};e.addEventListener('click',go);e.addEventListener('keydown',k=>{{if(k.key==='Enter')go(k)}})}});
