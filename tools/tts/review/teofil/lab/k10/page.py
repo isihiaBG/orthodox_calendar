@@ -2,7 +2,11 @@
 # с ▶ и „Става / Не става“, коментар за думата. db: otzivi/k10_w<№>_<вариант> {o}, otzivi/k10_w<№> {k}.
 import json,html,os
 D=os.path.dirname(os.path.abspath(__file__))
-W=json.load(open(f'{D}/varianti.json')); R=json.load(open(f'{D}/rez.json'))
+W=json.load(open(f'{D}/varianti.json'))
+# Докато гласът още работи — от varianti.json и готовите mp3 (rez.json се пише в края).
+R=json.load(open(f'{D}/rez.json')) if os.path.exists(f'{D}/rez.json') else [
+  {'w':wi,'v':vi,'label':l,'x':x,'f':(f'w{wi}_{vi}.mp3' if os.path.exists(f'{D}/w{wi}_{vi}.mp3') else None)}
+  for wi,w in enumerate(W) for vi,(l,x) in enumerate(w['v'])]
 cards=''
 for wi,w in sorted(enumerate(W),key=lambda t:t[1]['izr']):   # по реда в повестта; ключовете са по № в varianti.json
     rows=''
@@ -12,7 +16,7 @@ for wi,w in sorted(enumerate(W),key=lambda t:t[1]['izr']):   # по реда в 
         btn=(f'<div class="ctl"><button type="button" class="pl" data-f="{r["f"]}" aria-label="Пусни вариант {r["v"]+1}">▶</button>'
              f'<div class="sk"><button type="button" class="skb" data-d="-5" aria-label="5 секунди назад">−5</button>'
              f'<button type="button" class="skb" data-d="5" aria-label="5 секунди напред">+5</button></div></div>' if r['f']
-             else '<span class="pl off" title="гласът не отговори">—</span>')
+             else '<span class="pl off" title="още се прави">…</span>')
         rows+=(f'<div class="row" data-id="k10_w{wi}_{r["v"]}">{btn}<div class="tx"><span class="n">{r["v"]+1}.</span> '
                f'<span class="x">{html.escape(pok)}</span> <span class="lab">{html.escape(r["label"])}</span>'
                f'<div class="sent">{sent}</div></div>'

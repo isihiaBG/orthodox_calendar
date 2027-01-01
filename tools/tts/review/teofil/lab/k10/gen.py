@@ -1,7 +1,8 @@
 # Кръг 10 (автора, 01.01.2027, след оценките на кръг 9): думите без нито едно „Става“,
 # предложенията му от коментарите (дословно), „яа“ за ударено „я“, латиница с ударение
 # и IPA (<phoneme>). Рамките — от НОВИЯ том (поправките в изр. 147/186/242/245), и без
-# препратките към Писанието (azure_life.BEZ_PREPRATKI). Безплатно (Azure).
+# препратките към Писанието (azure_life.BEZ_PREPRATKI). Пробата е кратка фраза около думата,
+# не цялото изречение (автора). Безплатно (Azure).
 # Номерата на думите в k10 са свои (k10_w<№>) — не се пренареждат след показване.
 # Пускане: python3 gen.py [--samo-ramki]
 import sys,re,json,time,html,subprocess,hashlib
@@ -140,6 +141,22 @@ SP=[
  dict(izr=209,f='те́лом',a=['телум','теелум'],avto=True), dict(izr=213,f='печа́л',a=['пе-чал'],avto=True),
  dict(izr=245,f='причисля́',a=['причис-ляа'],avto=True),
 ]
+def fraza(fr,tryabva=()):
+    """Кратка фраза около {X} (автора: „не цели изречения, а отделни фрази“): до 3 думи
+    преди (без да минава през . ! ? ; : –) и до 3 след (спира след дума с препинателен знак).
+    tryabva — парчета за гласа, които трябва да влязат (напр. „тъ като“)."""
+    t=fr.split(' '); x=next(i for i,w in enumerate(t) if '{X}' in w)
+    l=x
+    while l>0 and x-l<3 and not re.search(r'[.!?;:]$',t[l-1]) and t[l-1] not in '–—': l-=1
+    r=x
+    while r<len(t)-1 and r-x<3 and not (r>x and re.search(r'[,.!?;:]$',t[r])) and t[r+1] not in '–—': r+=1
+    while r-l<4 and l>0: l-=1          # най-малко 5 думи — през всякакъв знак
+    for need in (n.strip() for n in tryabva):
+        k=next(i for i in range(len(t)) if ' '.join(t[i:]).startswith(need))
+        l=min(l,k); r=max(r,k+len(need.split(' '))-1)
+    if len(t)<=6: l,r=0,len(t)-1        # кратко изречение — цялото
+    f=' '.join(t[l:r+1]).strip(' ,–—')
+    return f[0].upper()+f[1:] if f[0].islower() and l==0 else f
 W=[]
 for s in SP:
     if 'ot9' in s:
@@ -168,7 +185,8 @@ for s in SP:
         vv.append(('латиница с ударение',latinica(w,v)))
         vv.append(('IPA','§'+ipa(w,v)))
     seen=set();vv=[x for x in vv if not (x[1] in seen or seen.add(x[1]))]
-    W.append({'duma':f,'ramka':fr,'izr':i,'ot9':s.get('ot9'),'bel':s.get('bel',''),'v':vv})
+    cyalo=fr; fr=fraza(fr,[b for _,b in s.get('ramka_zam',[]) if 'ЖЖЖЖ' not in b])
+    W.append({'duma':f,'ramka':fr,'cyalo':cyalo,'izr':i,'ot9':s.get('ot9'),'bel':s.get('bel',''),'v':vv})
 json.dump(W,open(f'{D}/varianti.json','w'),ensure_ascii=False,indent=1)
 print('думи',len(W),'проби',sum(len(w['v']) for w in W),flush=True)
 if '--samo-ramki' in sys.argv: sys.exit()
