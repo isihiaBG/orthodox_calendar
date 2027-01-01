@@ -20,7 +20,11 @@ import requests
 import pilot as P
 from accent import split_sentences
 
-BOOKS = {'zhitia10': P.ROOT / 'assets/books/Жития на светиите - 10(окт) - Димитрий Ростовски.epub'}
+BOOKS = {'zhitia10': P.ROOT / 'assets/books/Жития на светиите - 10(окт) - Димитрий Ростовски.epub',
+         'zhitia06': P.ROOT / 'assets/books/Жития на светиите - 06(юни) - Димитрий Ростовски.epub'}
+# Темпото по глава (автора, 01.01.2027: Теофил — „да не е много бързо“).
+# Без запис тук — общото P.RATE (-6%), както е записан Рилски.
+TEMPO = {('zhitia06', 'index_split_536'): '-12%'}
 RATE = 24000
 GAP = {'sent': 0.30, 'text': 0.70, 'head': 1.00}
 NOTE = re.compile(r'(\d+)')
@@ -43,9 +47,9 @@ def blocks(book, chapter):
     return out
 
 
-def synth_pcm(key, region, text):
+def synth_pcm(key, region, text, rate=None):
     doc = ('<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="bg-BG">'
-           f'<voice name="{P.VOICES["Kalina"]}"><prosody rate="{P.RATE}">'
+           f'<voice name="{P.VOICES["Kalina"]}"><prosody rate="{rate or P.RATE}">'
            f'{html.escape(text, quote=False)}</prosody></voice></speak>')
     for t in range(5):
         r = requests.post(f'https://{region}.tts.speech.microsoft.com/cognitiveservices/v1',
@@ -87,6 +91,7 @@ def main():
     pcm, sents, paras = bytearray(), [], []
     bl = blocks(BOOKS[book], chapter)
     chars = 0
+    tempo = TEMPO.get((book, part))
     for pi, (kind, txt) in enumerate(bl):
         paras.append({'k': kind, 'v': 'kalina'})
         for si, piece in enumerate(split_sentences(txt)):
@@ -97,10 +102,12 @@ def main():
             if not re.search(r'[А-Яа-я]', spoken):
                 continue
             import hashlib
-            h = hashlib.sha1(spoken.encode()).hexdigest()[:16]
+            # Темпото влиза в ключа на кеша само когато не е общото — старите
+            # парчета (Рилски) остават със същите имена.
+            h = hashlib.sha1((spoken if not tempo else f'{tempo}|{spoken}').encode()).hexdigest()[:16]
             f = cache / f'{h}.pcm'
             if not f.exists():
-                f.write_bytes(trim(synth_pcm(key, region, spoken)))
+                f.write_bytes(trim(synth_pcm(key, region, spoken, tempo)))
                 chars += len(spoken)
                 time.sleep(3.2)      # безплатната квота: 20 заявки в минута
             if sents:
