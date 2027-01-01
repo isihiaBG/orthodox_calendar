@@ -40,6 +40,7 @@ main{{max-width:780px;margin:0 auto;padding:18px 16px 70vh}}
 .s.pr{{box-shadow:inset 0 -2px var(--pr)}} .s.pr::after{{content:" ✎";color:var(--pr);font-size:.8em}}
 .w{{cursor:pointer;border-radius:3px}} .w:hover{{background:var(--line)}}
 .w.ud{{color:var(--no);font-weight:700;text-decoration:underline wavy var(--no) 1px;text-underline-offset:4px}}
+.w.km{{text-decoration:underline dotted var(--pr) 2px;text-underline-offset:4px}}
 .w.sel{{outline:2px solid var(--acc);outline-offset:1px}}
 #box{{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);width:min(760px,calc(100% - 16px));max-height:min(72vh,640px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:0 6px 24px rgb(0 0 0/.18);display:none;z-index:3}}
 #box.on{{display:block}}
@@ -86,7 +87,7 @@ const W=i=>[...S[i].querySelectorAll('.w')];
 const orig=e=>e.dataset.o??(e.dataset.o=e.textContent);
 const chisto=w=>w.replace(/[\\u0300\\u0301]/g,'');
 const forma=(w,v)=>w.slice(0,v+1)+'\\u0301'+w.slice(v+1);
-const paintW=(i,j)=>{{const e=W(i)[j],d=U[`s${{i}}_w${{j}}`];const o=orig(e);e.classList.toggle('ud',!!d);e.textContent=d?d.f:o;e.title=d?('вярно: '+d.f+(d.k?' — '+d.k:'')):''}};
+const paintW=(i,j)=>{{const e=W(i)[j],d=U[`s${{i}}_w${{j}}`];const o=orig(e);const sv=!!d&&d.v!=null;e.classList.toggle('ud',sv);e.classList.toggle('km',!!d&&!sv);e.textContent=sv?d.f:o;e.title=d?('вярно: '+d.f+(d.k?' — '+d.k:'')):''}};
 const paintS=i=>{{const d=P['s'+i];S[i].classList.toggle('pr',!!(d&&(d.nov||d.k)))}};
 const paintAll=()=>{{S.forEach((e,i)=>{{W(i).forEach((_,j)=>paintW(i,j));paintS(i)}});const nu=Object.keys(U).length,np=Object.values(P).filter(d=>d.nov||d.k).length;st.textContent=`Бележките са свързани. Ударения: ${{nu}}, изречения с превод или бележка: ${{np}}.`}};
 const play=(i,samo)=>{{a.currentTime=+S[i].dataset.t;stopAt=samo?+S[i].dataset.e+0.35:null;a.play().catch(()=>{{}})}};
@@ -99,21 +100,23 @@ function renderBox(full){{
   wk.value=d?.k||'';ws.textContent=db?'':'бележките не са свързани'}}
  if(full){{if(!src.dataset.orig)src.dataset.orig=[...src.childNodes].map(n=>n.nodeType===1?orig(n):n.textContent).join('');const p=P['s'+i];pt.value=p?.nov||src.dataset.orig;pk.value=p?.k||'';ps.textContent=''}}
  box.classList.add('on')}}
-const open=(i,j)=>{{if(ci!==null&&S[ci])W(ci).forEach(e=>e.classList.remove('sel'));ci=i;cj=j;if(j!==null)W(i)[j].classList.add('sel');renderBox(true)}};
+const open=(i,j)=>{{if(mrasen())saveP(pt.value.trim());if(document.activeElement===wk||document.activeElement===pk)document.activeElement.blur();if(ci!==null&&S[ci])W(ci).forEach(e=>e.classList.remove('sel'));ci=i;cj=j;if(j!==null)W(i)[j].classList.add('sel');renderBox(true)}};
 S.forEach((s,i)=>{{W(i).forEach((e,j)=>{{e.tabIndex=0;const go=ev=>{{ev.stopPropagation();play(i,false);open(i,j)}};e.addEventListener('click',go);e.addEventListener('keydown',k=>{{if(k.key==='Enter')go(k)}})}});
  s.addEventListener('click',()=>{{play(i,false);open(i,null)}})}});
 a.addEventListener('timeupdate',()=>{{const t=a.currentTime;if(stopAt!==null&&t>=stopAt){{a.pause();stopAt=null}}
  let i=S.findIndex(e=>t>=+e.dataset.t&&t<+e.dataset.e+0.3);if(i!==now){{if(now>=0)S[now].classList.remove('now');now=i;if(i>=0){{S[i].classList.add('now');const r=S[i].getBoundingClientRect(),dolu=box.classList.contains('on')?box.getBoundingClientRect().top:innerHeight;if(r.top<150||r.bottom>dolu-10)S[i].scrollIntoView({{block:'start',behavior:'smooth'}})}}}}}});
 $('pl').onclick=()=>play(ci,true);
-$('bx').onclick=()=>{{box.classList.remove('on');if(ci!==null)W(ci).forEach(e=>e.classList.remove('sel'));ci=cj=null}};
+$('bx').onclick=()=>{{if(mrasen())saveP(pt.value.trim());if(document.activeElement===wk)wk.blur();box.classList.remove('on');if(ci!==null)W(ci).forEach(e=>e.classList.remove('sel'));ci=cj=null}};
 async function saveW(patch){{if(!db){{ws.textContent='бележките не са свързани';return}}const i=ci,j=cj,id=`s${{i}}_w${{j}}`,w=chisto(orig(W(i)[j]));const d={{...(U[id]||{{}}),...patch,w,s:i,j,kr:KR,t:Date.now()}};
- if(d.v==null){{ws.textContent='първо докосни ударената гласна';return}}d.f=forma(w,d.v);U[id]=d;paintW(i,j);renderBox(false);ws.textContent='пази се…';
- try{{await db.doc('udar/'+id).set(d);ws.textContent='запазено: '+d.f}}catch(e){{ws.textContent='не се запази'}}}}
+ if(d.v==null&&!d.k){{delete U[id];paintW(i,j);renderBox(false);try{{await db.doc('udar/'+id).delete()}}catch(e){{}}return}}d.f=d.v!=null?forma(w,d.v):w;U[id]=d;paintW(i,j);renderBox(false);ws.textContent='пази се…';
+ try{{await db.doc('udar/'+id).set(d);ws.textContent=d.v!=null?'запазено: '+d.f:'коментарът е запазен'}}catch(e){{ws.textContent='не се запази'}}}}
 wk.addEventListener('change',()=>saveW({{k:wk.value.trim()}}));
 $('wc').onclick=async()=>{{if(!db)return;const id=`s${{ci}}_w${{cj}}`;delete U[id];paintW(ci,cj);renderBox(false);try{{await db.doc('udar/'+id).delete();ws.textContent='махнато'}}catch(e){{ws.textContent='не се махна'}}}};
 async function saveP(nov){{if(!db){{ps.textContent='бележките не са свързани';return}}const i=ci,id='s'+i,o=S[i].dataset.orig;const d={{orig:o,nov:(nov&&nov!==o)?nov:'',k:pk.value.trim(),s:i,kr:KR,t:Date.now()}};
  ps.textContent='пази се…';try{{if(!d.nov&&!d.k){{await db.doc('prevod/'+id).delete();delete P[id]}}else{{await db.doc('prevod/'+id).set(d);P[id]=d}}paintS(i);ps.textContent=d.nov||d.k?'запазено':'върнато към оригинала'}}catch(e){{ps.textContent='не се запази'}}}}
 $('ps1').onclick=()=>saveP(pt.value.trim());
+const mrasen=()=>ci!==null&&S[ci].dataset.orig!==undefined&&pt.value.trim()!==((P['s'+ci]?.nov)||S[ci].dataset.orig).trim();
+pt.addEventListener('change',()=>{{if(mrasen())saveP(pt.value.trim())}});
 pk.addEventListener('change',()=>saveP(pt.value.trim()));
 $('pr0').onclick=()=>{{pt.value=S[ci].dataset.orig;saveP('')}};
 const timer=setTimeout(()=>{{st.textContent='Бележките не се свързаха. Слушането работи, а грешките можеш да ми пишеш в чата.'}},10000);
