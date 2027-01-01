@@ -84,6 +84,17 @@ def main():
     part = Path(chapter).stem
     key, region = P.creds()
     lex = P.load_lexicon()
+    # Речник за главата (stress_<книга>_<част>.txt) — над общия, само за нея.
+    gl = Path(__file__).resolve().parent / f'stress_{book}_{part}.txt'
+    if gl.exists():
+        keep = P.LEXICON
+        P.LEXICON = gl
+        try:
+            own = P.load_lexicon()
+        finally:
+            P.LEXICON = keep
+        lex = dict(sorted({**lex, **own}.items(), key=lambda kv: -kv[0].count(' ')))
+        print(f'речник за главата: {gl.name} ({len(own)})')
     out = Path(__file__).resolve().parent / 'out' / book
     out.mkdir(parents=True, exist_ok=True)
     cache = Path(__file__).resolve().parent / 'work' / 'azure_cache'
