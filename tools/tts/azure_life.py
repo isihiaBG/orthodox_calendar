@@ -25,6 +25,19 @@ BOOKS = {'zhitia10': P.ROOT / 'assets/books/Жития на светиите - 1
 # Темпото по глава (автора, 01.01.2027: Теофил — „да не е много бързо“).
 # Без запис тук — общото P.RATE (-6%), както е записан Рилски.
 TEMPO = {('zhitia06', 'index_split_536'): '-12%'}
+# Главите, в които гласът НЕ чете препратките към Писанието в скоби — „(Лк. 22:56–62)“
+# (автора, 01.01.2027, Теофил: „изобщо изключи изговарянето на библейските четива“).
+# Екранът ги показва както са в тома.
+BEZ_PREPRATKI = {('zhitia06', 'index_split_536')}
+# Скоба с цифра и съкращение с точка (книга от Писанието); „(в това време)“ не е такава.
+PREPRATKA = re.compile(r'\s*\((?=[^()]*\d)(?=[^()]*[А-Яа-я]\.)[^()]*\)')
+
+
+def bez_prepratki(txt):
+    t = PREPRATKA.sub('', txt)
+    return re.sub(r'\s+([,.;:!?])', r'\1', t).strip()
+
+
 RATE = 24000
 GAP = {'sent': 0.30, 'text': 0.70, 'head': 1.00}
 NOTE = re.compile(r'(\d+)')
@@ -109,6 +122,8 @@ def main():
             shown = NOTE.sub(r'\1', piece).strip()
             spoken = NOTE.sub('', piece).strip()
             spoken = re.sub(r'^Превод:\s*', '', spoken)
+            if (book, part) in BEZ_PREPRATKI:
+                spoken = bez_prepratki(spoken)
             spoken = P.apply_lexicon(P.expand_abbr(spoken), lex)
             if not re.search(r'[А-Яа-я]', spoken):
                 continue
