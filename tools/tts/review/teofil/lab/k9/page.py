@@ -76,9 +76,19 @@ const save=async(id,patch,s)=>{{if(!db)return;const d={{...(data[id]||{{}}),...p
 rows.forEach(r=>r.querySelectorAll('.fb button').forEach(b=>b.addEventListener('click',()=>{{const cur=(data[r.dataset.id]||{{}}).o;save(r.dataset.id,{{o:cur===b.dataset.o?null:b.dataset.o}},r.closest('.card').querySelector('.st'))}})));
 cards.forEach(c=>{{const k=c.querySelector('.kom');k.addEventListener('change',()=>save(c.dataset.w,{{k:k.value.trim()}},c.querySelector('.st')))}});
 document.getElementById('samo').addEventListener('change',e=>document.body.classList.toggle('samo',e.target.checked));
+// Докъде е стигнал (автора): първата видима дума се пази в otzivi/_poz (и в браузъра), при връщане — пак там.
+const H=()=>document.querySelector('header').getBoundingClientRect().bottom;
+const gornaDuma=()=>{{const h=H();const c=cards.find(c=>c.offsetParent&&c.getBoundingClientRect().bottom>h+20);return c?c.dataset.w:null}};
+let pozT=null,pozLast=null,pozDone=false;
+const otidi=w=>{{const c=w&&cards.find(c=>c.dataset.w===w);if(c){{c.scrollIntoView({{block:'start'}});scrollBy(0,-H()-8)}}}};
+addEventListener('scroll',()=>{{if(!pozDone)return;clearTimeout(pozT);pozT=setTimeout(()=>{{const w=gornaDuma();if(!w||w===pozLast)return;pozLast=w;
+ try{{localStorage.setItem('k9_poz',w)}}catch(e){{}}if(db)db.doc('otzivi/_poz').set({{w,t:Date.now()}}).catch(()=>{{}})}},1200)}},{{passive:true}});
+const vrani=w=>{{if(pozDone)return;pozDone=true;pozLast=w;if(w)otidi(w)}};
+try{{const w=localStorage.getItem('k9_poz');if(w){{otidi(w)}}}}catch(e){{}}
 const timer=setTimeout(()=>{{st.textContent='Обратната връзка не се свърза. Изборите можеш да ми пишеш в чата.'}},10000);
-window.claude?.use?.('db').then(x=>{{if(!x){{clearTimeout(timer);st.textContent='Обратната връзка не е достъпна тук.';return}}
- db=x;x.collection('otzivi').onSnapshot(q=>{{clearTimeout(timer);data={{}};q.docs.forEach(d=>data[d.id]=d.data());paint()}},()=>{{clearTimeout(timer);st.textContent='Грешка при връзката.'}})}}).catch(()=>clearTimeout(timer));
+window.claude?.use?.('db').then(x=>{{if(!x){{clearTimeout(timer);st.textContent='Обратната връзка не е достъпна тук.';pozDone=true;return}}
+ db=x;x.collection('otzivi').onSnapshot(q=>{{clearTimeout(timer);data={{}};q.docs.forEach(d=>data[d.id]=d.data());paint();vrani((data._poz||{{}}).w)}},()=>{{clearTimeout(timer);st.textContent='Грешка при връзката.'}})}}).catch(()=>{{clearTimeout(timer);pozDone=true}});
+setTimeout(()=>{{pozDone=true}},10000);
 }}
 </script></body></html>'''
 open(f'{D}/index.html','w').write(page); print('ok',len(W),len(R))
