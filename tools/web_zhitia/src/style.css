@@ -63,8 +63,9 @@ button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent
 .shr .a1 { font-size: 13px; } .shr .a2 { font-size: 19px; }
 .ikb { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line2); background: transparent; cursor: pointer; display: grid; place-items: center; transition: background-color .2s; }
 .ikb svg { width: 18px; height: 18px; fill: var(--gold); }
-.svali { display: none; height: 40px; align-items: center; padding: 0 18px; border-radius: 20px; background: var(--wine-bt);
-  color: #F5ECDF; text-decoration: none; font-size: 14.5px; letter-spacing: .03em; transition: filter .2s; }
+/* златен (автора), като бутона за пускане */
+.svali { display: none; height: 40px; align-items: center; padding: 0 18px; border-radius: 20px; background: var(--gold);
+  color: var(--bg); text-decoration: none; font-size: 14.5px; letter-spacing: .03em; transition: filter .2s; }
 .svali:hover { filter: brightness(1.12); }
 @media (min-width: 680px) { .svali { display: inline-flex; } }
 @media (max-width: 370px) { .marka small { display: none; } .gore-in { padding: 8px 10px; } }
