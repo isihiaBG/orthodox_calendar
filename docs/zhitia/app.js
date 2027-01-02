@@ -408,7 +408,7 @@ function risuvaiSlova(box, s) {
   for (const [d, id] of s.red) {
     const m = Math.floor(d / 100);
     if (m !== mes) { mes = m; den = null; box.append(el('h2', 'sl-mes', m ? MES[m - 1] : 'Не се падат тази църковна година'));
-      if (!m) box.append(el('p', 'sl-bel', `Църковната година е от 1 септември ${s.g} до 31 август ${s.g + 1} (стар стил). Неделите на тези слова са подвижни и този път остават извън нея.`)); }
+      if (!m) box.append(el('p', 'sl-bel', `Църковната година е от 1 септември ${s.g} до 31 август ${s.g + 1}. Неделите на тези слова са подвижни и този път остават извън нея.`)); }
     if (den !== d) { den = d; const r = el('div', 'den'), dt = el('div', 'dt', d ? String(d % 100) : '');
       if (d) dt.append(el('small', '', MES[m - 1].slice(0, 3).toLowerCase())); ul = el('ul'); r.append(dt, ul); box.append(r);
       if (d === dnes) { r.classList.add('dnes'); dnesEl = r; } }
