@@ -72,6 +72,9 @@ function cfStroi() {
     cf.append(k); return k;
   });
   cf.append(el('div', 'cf-s l'), el('div', 'cf-s r'));
+  // ⚠ Подрежда се, докато началото е СКРИТО (ширина 0 → резервните 160 px) — и пролуката между
+  // кориците беше грешна до първото докосване (автора). Пренарежда се щом сцената получи размер.
+  if ('ResizeObserver' in window) new ResizeObserver(() => { if (cf.offsetWidth) cfRisuvai(); }).observe(cf);
   // Начало: текущият месец ПО СТАР СТИЛ (автора) — юлианската дата е с 13 дни назад (1900–2099).
   const start = new Date(Date.now() - 13 * 864e5).getMonth();
   cfPoz = cfCel = start; cfRisuvai();
@@ -96,7 +99,7 @@ function cfKam(i) { cfCel = Math.max(0, Math.min(11, i)); cancelAnimationFrame(c
     cfRisuvai(); if (cfPoz !== cfCel) cfRaf = requestAnimationFrame(krok); };
   cfRaf = requestAnimationFrame(krok); }
 function cfRisuvai() {
-  const w = cfKarti[0].offsetWidth || 160;
+  const w = cfKarti[0].offsetWidth; if (!w) return;   // скрито — без мерки няма подреждане
   // Стъпката назад — по ширината на екрана, за да се съберат всичките 12 (на телефон задните излизат извън него).
   // (автора: „прекалено нагъсто“) — не по-гъсто от 24 % от корицата; на тесен екран далечните излизат извън него.
   const shir = $('cf').offsetWidth || innerWidth;
@@ -317,7 +320,7 @@ function marshrut() {
       if (p > 5) { zvuk.currentTime = p; const i = izrechenieV(p); if (i >= 0) osvetli(i, true); toast('Продължаваш оттам, докъдето беше'); } } });
     return; }
   if (m && +m[1] >= 1 && +m[1] <= 12) { pokaziMesec(+m[1]); return; }
-  pokazhi('nachalo');
+  pokazhi('nachalo'); cfRisuvai();
   document.title = 'Жития и слова за слушане — Православен календар';
   pokaziSpisak(null);
   if (h === 'zapisi') setTimeout(() => $('spZagl').scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
