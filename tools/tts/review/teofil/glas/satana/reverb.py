@@ -19,6 +19,7 @@ rms=lambda a:np.sqrt((a**2).mean())
 VID={'_t09_r009_p1_d2':(0.9,0.0875)}
 OPASHKA=0.5   # дял от естествената опашка след последната дума
 PITCH=0.9439
+KRAI={}
 for n in json.load(open('tekst.json')):
     for suf,(t,k) in VID.items():
         x=dekod(f'{n}.mp3',t)
@@ -32,6 +33,10 @@ for n in json.load(open('tekst.json')):
         end=kx+int((end-kx)*OPASHKA); y=y[:end]; fo=end-kx
         y[kx:]*=(np.linspace(1,0,fo)**2)[:,None]
         y/=max(1,np.abs(y).max()/0.95)
+        KRAI[f'{n}{suf}']=round(kx/SR,3)          # краят на последната дума (s) — за вграждането
+        np.save(f'{n}{suf}.npy',y.astype(np.float32))
         subprocess.run(['ffmpeg','-v','error','-y','-f','s16le','-ar',str(SR),'-ac','2','-i','-','-b:a','160k',f'{n}{suf}.mp3'],
                        input=(y*32767).astype('<i2').tobytes(),check=True)
         print(n,suf,round(len(x)/SR,1),'→',round(len(y)/SR,1),'s')
+
+json.dump(KRAI,open('krai.json','w'),indent=1)

@@ -3,11 +3,12 @@
 # 01.01.2027 (ramka/, prehod/ — същите времена и сили), и НОВО: музиката леко се отдръпва под
 # гласа (автора: „съвсем леко да затихва, когато върху нея се включва гласа, за да не се
 # конкурират“) — sidechaincompress с гласа. Вопълът не се пипа.
-# Изход: final/index_split_536.{mp3,json} (времената на изреченията — преизчислени).
+# Вход: final/glas.{wav,json} (satana_vgradi.py). Изход: final/index_split_536.{mp3,json} (времената на изреченията — преизчислени).
 # Пускане: python3 sglobi_final.py
 import json,subprocess,os
-D=os.path.dirname(os.path.abspath(__file__)); T='/home/mypc/orthodox_calendar/tools/tts/out/zhitia06/index_split_536'
-j=json.load(open(T+'.json')); S=j['sents']
+D=os.path.dirname(os.path.abspath(__file__))
+# Входът — записът на Калина със сатаната (satana_vgradi.py → final/glas.{wav,json}).
+GW=os.path.join(D,'final','glas.wav'); j=json.load(open(os.path.join(D,'final','glas.json'))); S=j['sents']
 def nam(t):
     r=[i for i,s in enumerate(S) if t in s['s']]; assert len(r)==1,(t,r); return r[0]
 i0=nam('което Теофил и изпълнил пред всички'); i1=nam('Гледайки изгарянето'); iv=nam('И веднага лицето на Теофила')
@@ -37,7 +38,7 @@ fg=f'''
 [muz][sc]sidechaincompress=threshold=0.02:ratio=2.5:attack=60:release=900:knee=4[muzd];
 [3]aresample=44100,aformat=channel_layouts=stereo,volume=1.2,adelay={ms(C)}|{ms(C)}[c];
 [glas][muzd][c]amix=inputs=3:normalize=0:duration=longest,atrim=0:{KRAJ:.2f},alimiter=limit=0.95[out]'''
-cmd=['ffmpeg','-v','error','-y','-i',T+'.mp3','-i',su('Spring intro.mp3'),'-i',su('The Final Descent.mp3'),
+cmd=['ffmpeg','-v','error','-y','-i',GW,'-i',su('Spring intro.mp3'),'-i',su('The Final Descent.mp3'),
      '-i',os.path.join(D,'glas','vopal_B_obr.wav'),'-i',su('Spring-Dawn Release.mp3'),'-i',su('Spring outro long.mp3'),
      '-filter_complex',fg,'-map','[out]','-b:a','160k',os.path.join(D,'final','index_split_536.mp3')]
 subprocess.run(cmd,check=True)

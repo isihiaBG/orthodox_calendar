@@ -422,3 +422,6 @@ tools/tts/work/
 lib/audio_secret.dart
 tools/tts/review/slushane1124/zvuk.mp3
 tools/tts/review/slushane1124b/zvuk.mp3
+tools/tts/review/teofil/final/*.wav
+tools/tts/review/teofil/final/*.mp3
+tools/tts/review/teofil/glas/satana/*.npy
