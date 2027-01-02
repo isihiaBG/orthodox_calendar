@@ -65,7 +65,8 @@ function cfStroi() {
     k.setAttribute('role', 'option'); k.setAttribute('aria-label', `${ime}: ${n ? n + ' за слушане' : 'още няма записи'}`);
     if (!n) k.classList.add('prazen');
     const bel = el('span', 'bel'); if (n) bel.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-9 9v6a3 3 0 0 0 3 3h2v-8H5v-1a7 7 0 0 1 14 0v1h-3v8h2a3 3 0 0 0 3-3v-6a9 9 0 0 0-9-9z"/></svg>';
-    bel.append(n ? String(n) : 'скоро'); k.append(bel);
+    // Без записи — без значка (автора: „скоро“ обърква).
+    if (n) { bel.append(String(n)); k.append(bel); }
     k.append(el('span', 'fd'), el('span', 'sn'));
     k.onclick = () => { if (Math.round(cfPoz) === i) izberiMesec(i + 1); else cfKam(i); };
     cf.append(k); return k;
