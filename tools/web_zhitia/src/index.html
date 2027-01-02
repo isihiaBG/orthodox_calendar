@@ -20,7 +20,9 @@
 <script>
   // Темата и шрифтът — преди рисуването, за да няма премигване.
   try {
-    const t = localStorage.getItem('zh_tema'); if (t) { document.documentElement.dataset.tema = t; if (t === 'tamna') document.querySelector('meta[name=theme-color]').content = '#17120D'; }
+    const t = localStorage.getItem('zh_tema'); if (t) { document.documentElement.dataset.tema = t; if (t === 'tamna') { document.querySelector('meta[name=theme-color]').content = '#17120D';
+      // При сайт от икона на началния екран долната лента на телефона взима цвета от манифеста.
+      document.querySelector('link[rel=manifest]').href = 'manifest-tamna.webmanifest'; } }
     const f = localStorage.getItem('zh_shrift'); if (f) document.documentElement.style.setProperty('--fs', f);
   } catch (e) {}
 </script>

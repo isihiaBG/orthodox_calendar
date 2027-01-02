@@ -13,7 +13,7 @@
 <link rel="icon" href="../favicon.png">
 <link rel="apple-touch-icon" href="ikona-180.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=3c29c07e38">
+<link rel="stylesheet" href="style.css?v=143af103c7">
 <!--
   „За приложението“ — почти 1:1 с екрана в приложението (lib/about_screen.dart, автора 02.01.2027),
   с по-широки формулировки: важи и за приложението, и за уеб сайта. Достъпна от сайта (долу на
@@ -22,7 +22,7 @@
 -->
 <script>
   try { const t = localStorage.getItem('zh_tema'); if (t) { document.documentElement.dataset.tema = t;
-    if (t === 'tamna') document.querySelector('meta[name=theme-color]').content = '#17120D'; } } catch (e) {}
+    if (t === 'tamna') { document.querySelector('meta[name=theme-color]').content = '#17120D'; document.querySelector('link[rel=manifest]').href = 'manifest-tamna.webmanifest'; } } } catch (e) {}
 </script>
 </head>
 <body class="za">
@@ -109,6 +109,7 @@
     const h = document.documentElement, t = h.dataset.tema === 'tamna' ? '' : 'tamna';
     if (t) h.dataset.tema = t; else delete h.dataset.tema;
     document.querySelector('meta[name=theme-color]').content = t ? '#17120D' : '#F2E7CF';
+    document.querySelector('link[rel=manifest]').href = t ? 'manifest-tamna.webmanifest' : 'manifest.webmanifest';
     try { localStorage.setItem('zh_tema', t); } catch (e) {}
   };
   // Последната версия на приложението — от update.json (пише го publish_app.py).
@@ -123,6 +124,6 @@
     catch (x) { if (x.name !== 'AbortError') console.warn(x); }
   };
 </script>
-<script src="palec.js?v=3c29c07e38"></script>
+<script src="palec.js?v=143af103c7"></script>
 </body>
 </html>
