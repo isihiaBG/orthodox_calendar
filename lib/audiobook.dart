@@ -732,9 +732,11 @@ class AudioBook {
     final tmp = File('${target.path}.part');
     final client = HttpClient();
     try {
-      // Файлът в GitHub е шифрован (`.mp3x`) — дешифрира се, докато се тегли.
-      final name = '$part.${ext}x';
-      final xs = _XorStream(name);
+      // ⚠ ОТКЛЮЧЕНИЯТ файл (`<част>.mp3`/`.json`/`.opus`, автора 02.01.2027). Шифрованите `…x`
+      // остават в изданието само заради старите билдове (до 0.9.<този>) — те теглят тях и не се
+      // чупят. `publish_audio.py` качва двата вида винаги; `--otkliuchi` допълни вече каченото.
+      // Уеб сайтът (docs/zhitia) пуска същите отключени файлове.
+      final name = '$part.$ext';
       // Версията в адреса — нов запис се тегли веднага (кешът на GitHub
       // пази пренасочването по име), а непроменен — както досега.
       final v = (ext == 'opus' ? _parts[part]?.lowVersion : _parts[part]?.version) ?? '';
@@ -744,7 +746,7 @@ class AudioBook {
       final out = tmp.openWrite();
       var n = 0;
       await for (final chunk in resp) {
-        out.add(xs.apply(chunk));
+        out.add(chunk);
         n += chunk.length;
         onBytes?.call(n);
       }

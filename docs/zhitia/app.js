@@ -61,7 +61,7 @@ function cfStroi() {
   const broi = (m) => SPISAK.filter((z) => z.m === m).length;
   cfKarti = MES.map((ime, i) => {
     const k = el('div', 'cf-k'); const n = broi(i + 1);
-    k.style.backgroundImage = `url(covers/${String(i + 1).padStart(2, '0')}.jpg)`;
+    k.style.backgroundImage = `url(covers/${String(i + 1).padStart(2, '0')}.webp?v=${VER})`; // с вграденото отражение
     k.setAttribute('role', 'option'); k.setAttribute('aria-label', `${ime}: ${n ? n + ' за слушане' : 'още няма записи'}`);
     if (!n) k.classList.add('prazen');
     const bel = el('span', 'bel'); if (n) bel.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-9 9v6a3 3 0 0 0 3 3h2v-8H5v-1a7 7 0 0 1 14 0v1h-3v8h2a3 3 0 0 0 3-3v-6a9 9 0 0 0-9-9z"/></svg>';
@@ -110,7 +110,7 @@ function cfRisuvai() {
   // стъпката в тестето е по-широка от неговите 0.17.
   // FIRST и TURN — малко по-широко/по-рано от приложението: по средата на прехода между двете корици
   // трябва да остава пролука (автора: „поне милиметър“), а не да се допират.
-  const FIRST = 0.70, CENTER = 0.58, TURN = 0.72, ANGLE = 58, side = stapka / w;
+  const FIRST = 0.675, CENTER = 0.57, TURN = 0.77, ANGLE = 58, side = stapka / w;
   const k1 = CENTER, k3 = side + CENTER - 2 * FIRST, k2 = 3 * FIRST - 2 * CENTER - side;
   const gladko = (u) => u * u * (3 - 2 * u);
   // Колко корици се виждат до ръба — при много (хоризонтален изглед, компютър) далечните
@@ -165,32 +165,80 @@ $('vsichki').onclick = () => { location.hash = '#/'; };
 
 // ── четивото ──────────────────────────────────────────────────────────
 // Числата на бележките са залепени в текста („Нисийски760“) — тук бележките ги няма, махат се.
-function bezBelejki(s) { if (!s.n) return s.s; let t = s.s; for (const n of s.n) { const i = t.lastIndexOf(String(n)); if (i >= 0) t = t.slice(0, i) + t.slice(i + String(n).length); } return t; }
+
+// Бележките на текущото четиво (номер → текст) — от тома; показват се при докосване на номера.
+let BELEJKI = {};
+const MES_RE = /(\d+)\s+(януари|февруари|март|април|май|юни|юли|август|септември|октомври|ноември|декември)/;
 
 async function otvori(id, otIzr) {
   const z = SPISAK.find((x) => x.id === id);
-  if (!z) { greshka('Такова четиво няма. Може да е преместено — виж всички записи в началото.'); return; }
   pokazhi('chetivo');
   if (!tek || tek.id !== id) {
-    $('chZagl').textContent = z.title; $('chPamet').textContent = z.pamet; $('chVid').textContent = z.vid === 'slovo' ? 'Слово' : 'Житие';
-    $('tekst').textContent = 'Зареждам…';
-    document.title = `${z.title} — Жития и слова`;
-    let d;
-    try { const r = await fetch(`data/${id}.json?v=${VER}`); if (!r.ok) throw new Error(r.status); d = await r.json(); }
-    catch (e) { greshka('Текстът не се зареди. Провери връзката и опитай пак.'); return; }
-    tek = z; sents = d.sents; aktivno = -1;
-    risuvaiTekst(d.paras);
-    zvuk.src = z.audio; $('pZagl').textContent = z.title; $('pleyar').hidden = false;
-    $('vObshto').textContent = vreme(z.dur);
+    $('tekst').textContent = 'Зареждам…'; $('chZagl').textContent = z ? z.title : ''; $('chPamet').textContent = z ? z.pamet : '';
+    // Текстът от тома — за всяко житие (и за бележките на записаните).
+    const tx = fetch(`tekst/${id}.json?v=${VER}`).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
+    let d, t = null;
+    try {
+      if (z) { const r = await fetch(`data/${id}.json?v=${VER}`); if (!r.ok) throw new Error(r.status); d = await r.json();
+        t = await tx.catch((e) => { console.warn('бележките не се заредиха', id, e); return null; }); }
+      else t = await tx;
+    } catch (e) { greshka(z || /^zhitia\d\d\//.test(id) ? 'Текстът не се зареди. Провери връзката и опитай пак.'
+      : 'Такова четиво няма. Виж съдържанието на месеците в началото.'); return; }
+    BELEJKI = (t && t.n) || {};
+    const title = z ? z.title : t.t, pamet = z ? z.pamet : t.p, m = +id.slice(6, 8);
+    $('chZagl').textContent = title;
+    if (t && t.tn) for (const n of t.tn) $('chZagl').append(belejka(n));
+    $('chPamet').textContent = pamet;
+    $('chVid').textContent = /^(Слово|Сказание|Поучение|Беседа)/.test(title) ? 'Слово' : 'Житие';
+    document.title = `${title} — Жития и слова`;
+    const dm = pamet.match(MES_RE);
+    tek = z || { id, title, pamet, m, den: dm ? m * 100 + +dm[1] : m * 100 };
+    aktivno = -1; spanove = []; sents = [];
+    if (z) {
+      sents = d.sents; risuvaiTekst(d.paras);
+      zvuk.src = z.audio; $('pZagl').textContent = z.title; $('pleyar').hidden = false; $('vObshto').textContent = vreme(z.dur);
+    } else {
+      // Без запис — само текстът; плейърът не се вижда (автора). Щом се качи запис — излиза сам.
+      zvuk.pause(); zvuk.removeAttribute('src'); zvuk.load(); $('pleyar').hidden = true; $('kamChet').hidden = true;
+      risuvaiSamoTekst(t.b);
+    }
     napalni($('strSpisak'), SPISAK, true);
-    const i = SPISAK.indexOf(z), kn = $('krajNav'); kn.textContent = '';
-    const vrazka = (x, nadpis, cls) => { const a = el('a', cls); a.href = `#/${x.id}`; a.append(el('small', '', nadpis), x.title); kn.append(a); };
-    if (i > 0) vrazka(SPISAK[i - 1], '← Предишно', '');
-    if (i < SPISAK.length - 1) vrazka(SPISAK[i + 1], 'Следващо →', 'sl');
+    const nz = $('chetivo').querySelector('.nazad');
+    if (z) { nz.href = '#/zapisi'; nz.textContent = '← Всички записи'; }
+    else { nz.href = `#/m/${String(m).padStart(2, '0')}`; nz.textContent = `← ${MES[m - 1]}`; }
+    const kn = $('krajNav'); kn.textContent = '';
+    const vrazka = (href, nadpis, ime, cls) => { const a = el('a', cls); a.href = href; a.append(el('small', '', nadpis), ime); kn.append(a); };
+    if (z) { const i = SPISAK.indexOf(z);
+      if (i > 0) vrazka(`#/${SPISAK[i - 1].id}`, '← Предишен запис', SPISAK[i - 1].title, '');
+      if (i < SPISAK.length - 1) vrazka(`#/${SPISAK[i + 1].id}`, 'Следващ запис →', SPISAK[i + 1].title, 'sl'); }
+    else vrazka(`#/m/${String(m).padStart(2, '0')}`, '← Съдържанието', MES[m - 1], '');
     scrollTo(0, 0);
   }
   if (otIzr != null && spanove[otIzr]) { zvuk.currentTime = sents[otIzr].t; osvetli(otIzr, true); }
 }
+function belejka(n) { const s = el('sup', 'bel', n); s.dataset.n = n; return s; }
+
+// Буквицата — ПЪРВАТА БУКВА на абзаца; отваряща кавичка пред нея виси вляво, в обикновен шрифт
+// (както leadingQuote в lib/drop_cap.dart). ::first-letter взимаше и кавичката („«К“).
+function bukvicaDOM(p) {
+  const w = document.createTreeWalker(p, NodeFilter.SHOW_TEXT); let n;
+  while ((n = w.nextNode())) {
+    const m = n.data.match(/^([^\p{L}\d]*)([\p{L}\d])/u); if (!m) continue;
+    const kav = m[1].trim(), sled = n.splitText(m[0].length); n.data = '';
+    const f = document.createDocumentFragment();
+    if (kav) f.append(el('span', 'kav', kav));
+    f.append(el('span', 'bukva', m[2])); sled.parentNode.insertBefore(f, sled); return;
+  }
+}
+function risuvaiSamoTekst(bl) {
+  const t = $('tekst'); t.textContent = ''; let bukvica = true;
+  for (const [k, h] of bl) {
+    const e = el(k === 'h' ? 'h2' : 'p'); e.innerHTML = h;          // HTML-ът е наш (tekst.py): i, b, sup.bel, span.tl
+    if (k !== 'h' && bukvica) { e.className = 'bukvica'; bukvicaDOM(e); bukvica = false; }
+    t.append(e);
+  }
+}
+
 function risuvaiTekst(paras) {
   const t = $('tekst'); t.textContent = ''; spanove = [];
   const poP = new Map(); sents.forEach((s, i) => { if (!poP.has(s.p)) poP.set(s.p, []); poP.get(s.p).push(i); });
@@ -201,21 +249,45 @@ function risuvaiTekst(paras) {
     const tx = poP.get(p).map((i) => sents[i].s).join(' ').trim();
     const skrito = glava && bukvica && (tx === tek.title || tx === tek.pamet || zaglaviq === 0) && ++zaglaviq;
     const e = el(glava ? 'h2' : 'p'); if (skrito) e.hidden = true;
-    if (!glava && bukvica) { e.className = 'bukvica'; bukvica = false; }
-    const buk = e.className === 'bukvica';
+    const buk = !glava && bukvica; if (buk) { e.className = 'bukvica'; bukvica = false; }
     poP.get(p).forEach((i, k) => {
-      const tx = bezBelejki(sents[i]); let s;
-      // Буквицата — ПЪРВАТА БУКВА; отваряща кавичка пред нея виси вляво, в обикновен шрифт
-      // (както leadingQuote в lib/drop_cap.dart). ::first-letter взимаше и кавичката („«К“).
-      const m = buk && !k ? tx.match(/^([^\p{L}\d]*)([\p{L}\d])([\s\S]*)$/u) : null;
-      if (m) { s = el('span', 's'); if (m[1].trim()) s.append(el('span', 'kav', m[1].trim())); s.append(el('span', 'bukva', m[2]), m[3]); }
-      else s = el('span', 's', tx);
+      const s = el('span', 's'); izrechenie(s, sents[i]);
       s.dataset.i = i; spanove[i] = s; if (k) e.append(' '); e.append(s);
     });
+    if (buk) bukvicaDOM(e);
     t.append(e);
   });
 }
-$('tekst').addEventListener('click', (e) => { const s = e.target.closest('.s'); if (!s) return; const i = +s.dataset.i;
+// Изречението от записа: числата на бележките (залепени, „Нисийски760“) стават номера за докосване,
+// ако бележката е в тома; иначе — махат се.
+function izrechenie(span, s) {
+  let t = s.s; const sl = [];
+  for (const n of s.n || []) { const i = t.lastIndexOf(String(n)); if (i < 0) continue;
+    sl.push([i, String(n)]); t = t.slice(0, i) + '\u0000'.repeat(String(n).length) + t.slice(i + String(n).length); }
+  sl.sort((a, b) => a[0] - b[0]); let p = 0;
+  for (const [i, n] of sl) { span.append(s.s.slice(p, i)); if (BELEJKI[n]) span.append(belejka(n)); p = i + n.length; }
+  span.append(s.s.slice(p));
+}
+
+// Бележка под линия — при докосване на номера.
+const kutia = el('div', 'bel-kutia'); kutia.setAttribute('role', 'dialog'); kutia.hidden = true; document.body.append(kutia);
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('sup.bel');
+  if (!b) { if (!e.target.closest('.bel-kutia')) kutia.hidden = true; return; }
+  e.stopPropagation(); e.preventDefault();
+  const tx = BELEJKI[b.dataset.n]; if (!tx) return;
+  kutia.textContent = ''; kutia.append(el('b', '', b.dataset.n), ' ', tx);
+  const x = el('button', 'x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Затвори'); x.onclick = () => { kutia.hidden = true; }; kutia.append(x);
+  kutia.hidden = false;
+  const r = b.getBoundingClientRect(), w = Math.min(420, innerWidth - 24);
+  kutia.style.width = w + 'px';
+  kutia.style.left = Math.max(12, Math.min(innerWidth - w - 12, r.left + r.width / 2 - w / 2)) + 'px';
+  const h = kutia.offsetHeight, nad = r.top - h - 10;
+  kutia.style.top = (nad > 70 ? nad : r.bottom + 10) + 'px';
+}, true);
+addEventListener('scroll', () => { kutia.hidden = true; }, { passive: true });
+
+$('tekst').addEventListener('click', (e) => { const s = e.target.closest('.s'); if (!s || !sents.length) return; const i = +s.dataset.i;
   zvuk.currentTime = sents[i].t; osvetli(i); sledi = true; $('kamChet').hidden = true; zvuk.play().catch(() => {}); });
 
 // Кое изречение се чете — от времето на звука (двоично търсене, като AudioChapter.sentenceAt).
@@ -243,8 +315,8 @@ zvuk.addEventListener('timeupdate', () => { if (!vlachi && zvuk.duration) { lent
 zvuk.addEventListener('loadedmetadata', () => { $('vObshto').textContent = vreme(zvuk.duration); });
 zvuk.addEventListener('play', () => { $('ikPusni').innerHTML = IK_PAUZA; $('pusni').setAttribute('aria-label', 'Пауза'); medija(); });
 zvuk.addEventListener('pause', () => { $('ikPusni').innerHTML = IK_PUSNI; $('pusni').setAttribute('aria-label', 'Пусни'); });
-zvuk.addEventListener('error', () => { if (zvuk.src) toast('Записът не се зареди — провери връзката'); });
-zvuk.addEventListener('ended', () => { const i = SPISAK.indexOf(tek); try { localStorage.removeItem('zh_poz_' + tek.id); } catch (e) {}
+zvuk.addEventListener('error', () => { if (zvuk.getAttribute('src')) toast('Записът не се зареди — провери връзката'); });
+zvuk.addEventListener('ended', () => { if (!tek) return; const i = SPISAK.indexOf(tek); try { localStorage.removeItem('zh_poz_' + tek.id); } catch (e) {}
   if (i >= 0 && i < SPISAK.length - 1) toast(`Край. Следва: ${SPISAK[i + 1].title}`); });
 $('pusni').onclick = () => { if (zvuk.paused) { sledi = true; $('kamChet').hidden = true; zvuk.play().catch(() => toast('Записът не тръгна')); } else zvuk.pause(); };
 $('nazad15').onclick = () => { zvuk.currentTime = Math.max(0, zvuk.currentTime - 15); };
@@ -256,7 +328,7 @@ $('skorost').onclick = () => { const i = (SKOROSTI.indexOf(zvuk.playbackRate) + 
   $('skorost').textContent = `${SKOROSTI[i]}×`.replace('.', ','); try { localStorage.setItem('zh_skorost', String(SKOROSTI[i])); } catch (e) {} };
 try { const s = parseFloat(localStorage.getItem('zh_skorost')); if (SKOROSTI.includes(s)) { zvuk.playbackRate = s; zvuk.defaultPlaybackRate = s; $('skorost').textContent = `${s}×`.replace('.', ','); } } catch (e) {}
 // Интервал (пауза) — без да пречи на писане в полета.
-addEventListener('keydown', (e) => { if (e.code === 'Space' && tek && !$('chetivo').hidden && !/INPUT|BUTTON|A/.test(e.target.tagName)) { e.preventDefault(); $('pusni').click(); } });
+addEventListener('keydown', (e) => { if (e.code === 'Space' && tek && sents.length && !$('chetivo').hidden && !/INPUT|BUTTON|A/.test(e.target.tagName)) { e.preventDefault(); $('pusni').click(); } });
 // Докъде е слушано — помни се за всяко четиво.
 let pametT = 0;
 function pametMqsto() { const s = performance.now(); if (s - pametT < 4000 || !tek || zvuk.currentTime < 5) return; pametT = s;
@@ -300,8 +372,7 @@ async function pokaziMesec(m) {
     const ul = el('ul');
     for (const x of d.z) {
       const li = el('li');
-      if (x.id) { const a = el('a'); a.href = `#/${x.id}`; a.innerHTML = IK_SLUSH; a.append(el('span', '', x.t)); li.append(a); }
-      else li.textContent = x.t;
+      const a = el('a', x.a ? 'zv' : ''); a.href = `#/${x.id}`; if (x.a) a.innerHTML = IK_SLUSH; a.append(el('span', '', x.t)); li.append(a);
       ul.append(li);
     }
     den.append(dt, ul); box.append(den);

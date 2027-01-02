@@ -19,10 +19,14 @@
 import hashlib, json, re, shutil, subprocess, sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from tekst import izvadi
+
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / 'docs' / 'zhitia'
 SRC = Path(__file__).resolve().parent / 'src'
 REL = 'https://github.com/isihiaBG/orthodox_calendar/releases/download'
+ODR = 0.34   # височината на отражението спрямо корицата (и в style.css: --odr)
 MES = ['януари', 'февруари', 'март', 'април', 'май', 'юни', 'юли', 'август', 'септември',
        'октомври', 'ноември', 'декември']
 
@@ -65,6 +69,7 @@ def main():
     spisak.sort(key=lambda z: z['den'])
     # Съдържанието на всеки том (toc.ncx, по дни) — както в приложението; записаните — със знак и връзка.
     zapisani = {z['id'] for z in spisak}
+    broi_t = [0]
     (OUT / 'sadarjanie').mkdir()
     import zipfile, xml.etree.ElementTree as ET
     ns = {'n': 'http://www.daisy.org/z3986/2005/ncx/'}
@@ -73,7 +78,7 @@ def main():
         with zipfile.ZipFile(path) as z:
             ncx = next(n for n in z.namelist() if n.endswith('.ncx'))
             koren = ET.fromstring(z.read(ncx))
-        dni = []
+        dni = []; napisani = set()
         for np in koren.find('n:navMap', ns).findall('n:navPoint', ns):
             zagl = np.find('n:navLabel/n:text', ns).text.strip()
             deca = np.findall('n:navPoint', ns)
@@ -81,10 +86,20 @@ def main():
                 continue                               # заглавната страница, предговорът
             red = []
             for c in deca:
-                part = c.find('n:content', ns).get('src').split('/')[-1].rsplit('.', 1)[0].split('#')[0]
-                x = {'t': c.find('n:navLabel/n:text', ns).text.strip()}
-                if f'{kniga}/{part}' in zapisani:
-                    x['id'] = f'{kniga}/{part}'
+                src = c.find('n:content', ns).get('src').split('#')[0]
+                part = src.split('/')[-1].rsplit('.', 1)[0]
+                # Всяко житие — за четене (автора); записаните — и за слушане ('a').
+                x = {'t': c.find('n:navLabel/n:text', ns).text.strip(), 'id': f'{kniga}/{part}'}
+                if x['id'] in zapisani:
+                    x['a'] = 1
+                if part not in napisani:
+                    with zipfile.ZipFile(path) as z:
+                        ime = next(n for n in z.namelist() if n.endswith('/' + src.split('/')[-1]))
+                        d = izvadi(z.read(ime).decode('utf-8'))
+                    (OUT / 'tekst' / kniga).mkdir(parents=True, exist_ok=True)
+                    (OUT / 'tekst' / kniga / f'{part}.json').write_text(
+                        json.dumps(d, ensure_ascii=False, separators=(',', ':')))
+                    napisani.add(part); broi_t[0] += 1
                 red.append(x)
             dni.append({'d': zagl, 'z': red})
         (OUT / 'sadarjanie' / f'{mesec:02d}.json').write_text(
@@ -93,9 +108,23 @@ def main():
         if lipsvat:
             print(f'⚠ {mesec:02d}: записани, но ги няма в съдържанието:', ', '.join(lipsvat))
     (OUT / 'spisak.json').write_text(json.dumps(spisak, ensure_ascii=False, separators=(',', ':')))
-    for n in range(1, 13):                             # корици 320 px, по-леки (автора: cover-flow насечен на телефона)
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(ROOT / f'assets/books_covers/{n:02d}.jpg'),
-                        '-vf', 'scale=320:-2', '-q:v', '5', str(OUT / 'covers' / f'{n:02d}.jpg')], check=True)
+    # Кориците — С ВГРАДЕНО ОТРАЖЕНИЕ (автора, 02.01.2027: „вгради ги в картинките“): обърнатото
+    # долно парче, полупрозрачно и преливащо до нула — WebP с прозрачност, става и на двата фона.
+    # Браузърът само мести картинката; нищо не се смята при движение (отражението в CSS насичаше).
+    from PIL import Image
+    W = 320
+    for n in range(1, 13):
+        im = Image.open(ROOT / f'assets/books_covers/{n:02d}.jpg').convert('RGB')
+        im = im.resize((W, round(im.height * W / im.width)), Image.LANCZOS)
+        h = im.height; rh = round(h * ODR); gap = 2
+        ref = im.transpose(Image.FLIP_TOP_BOTTOM).crop((0, 0, W, rh)).convert('RGBA')
+        alfa = Image.new('L', (W, rh))
+        alfa.putdata([max(0, round(255 * 0.30 * (1 - y / (rh * 0.9)))) for y in range(rh) for _ in range(W)])
+        ref.putalpha(alfa)
+        out = Image.new('RGBA', (W, h + gap + rh), (0, 0, 0, 0))
+        out.paste(im.convert('RGBA'), (0, 0)); out.paste(ref, (0, h + gap))
+        out.save(OUT / 'covers' / f'{n:02d}.webp', 'WEBP', quality=78, method=6)
+        im.save(OUT / 'covers' / f'{n:02d}.jpg', quality=82)       # без отражение — за съдържанието на месеца
     for f in SRC.iterdir():
         (shutil.copytree if f.is_dir() else shutil.copy2)(f, OUT / f.name)
     # Версия в адресите (style.css?v=…, app.js?v=…, данните) — отпечатък на всичко сглобено; иначе
@@ -107,6 +136,7 @@ def main():
     ver = h.hexdigest()[:10]
     ix = OUT / 'index.html'
     ix.write_text(ix.read_text().replace('@V@', ver))
+    print(f'текстове за четене: {broi_t[0]}')
     print(f'четива: {len(spisak)}; {", ".join(z["id"] for z in spisak)}')
     if lipsi:
         print('⚠ не влязоха (няма местен файл или не е каченият):', ', '.join(lipsi))

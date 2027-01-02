@@ -97,7 +97,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 18px 160px; }
   --w: max(96px, min(36vw, 188px, calc((100svh - 170px) * .6)));
   --pod: calc(16px + var(--w) * 1.547);
   --hor: calc(16px + var(--w) * 1.547 * .667);
-  position: relative; height: calc(var(--pod) + clamp(34px, 9vw, 64px)); perspective: 625px; /* _perspective 0.0016 в приложението */ perspective-origin: 50% 40%;
+  position: relative; height: calc(var(--pod) + var(--w) * .45); perspective: 625px; /* _perspective 0.0016 в приложението */ perspective-origin: 50% 40%;
   margin: 24px calc(50% - 50vw) 0; width: 100vw; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; outline: none;
   background:
     radial-gradient(60% 70% at 50% 40%, var(--scena-svet), transparent 70%),
@@ -111,13 +111,13 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 18px 160px; }
 .cf-s { position: absolute; top: 0; bottom: 0; width: 26%; z-index: 200; pointer-events: none; }
 .cf-s.l { left: 0; background: linear-gradient(90deg, var(--bg), color-mix(in srgb, var(--bg) 60%, transparent) 35%, transparent); }
 .cf-s.r { right: 0; background: linear-gradient(270deg, var(--bg), color-mix(in srgb, var(--bg) 60%, transparent) 35%, transparent); }
-.cf-k { position: absolute; left: 50%; top: 16px; width: var(--w); aspect-ratio: 479/741; margin-left: calc(var(--w) / -2);
-  border-radius: 3px 6px 6px 3px; background: #1a1a1a center/cover no-repeat; box-shadow: 0 8px 14px -6px rgba(0,0,0,.45);
-  will-change: transform; backface-visibility: hidden; contain: layout paint; }
-.cf-k .fd { position: absolute; inset: 0; border-radius: inherit; background: var(--bg); opacity: 0; pointer-events: none; }
-.cf-k .sn { position: absolute; inset: 0; border-radius: inherit; background: #05090c; opacity: 0; pointer-events: none; }
+.cf-k { position: absolute; left: 50%; top: 16px; width: var(--w); height: calc(var(--w) * 1.547 * 1.34 + 2px); margin-left: calc(var(--w) / -2);
+  /* картинката носи и отражението (build.py, ODR = 0.34) — затова без сянка и заобляне на елемента */
+  background: transparent top center / 100% 100% no-repeat; will-change: transform; backface-visibility: hidden; }
+.cf-k .fd { position: absolute; inset: 0 0 auto; height: calc(var(--w) * 1.547); background: var(--bg); opacity: 0; pointer-events: none; }
+.cf-k .sn { position: absolute; inset: 0 0 auto; height: calc(var(--w) * 1.547); background: #05090c; opacity: 0; pointer-events: none; }
 /* празен месец — без посивяване (автора: „кориците избледняха“); значката „скоро“ стига */
-.cf-k .bel { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); white-space: nowrap; font-size: 12px; letter-spacing: .05em;
+.cf-k .bel { position: absolute; left: 50%; top: calc(var(--w) * 1.547 - 36px); transform: translateX(-50%); white-space: nowrap; font-size: 12px; letter-spacing: .05em;
   padding: 3px 10px 3px 8px; border-radius: 20px; background: rgba(10,16,21,.8); color: #E2C47E; border: 1px solid rgba(226,196,126,.3);
   display: inline-flex; align-items: center; gap: 5px; z-index: 1; }
 .cf-k .bel svg { width: 12px; height: 12px; fill: currentColor; }
@@ -270,7 +270,8 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 18px 160px; }
 .sadarjanie .dt small { display: block; font-family: Charis, serif; font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin-top: 2px; }
 .sadarjanie ul { list-style: none; margin: 0; padding: 0; }
 .sadarjanie li { padding: 2px 0 2px 1em; text-indent: -1em; line-height: 1.32; font-size: 16.5px; /* по-сбито (автора) */ color: var(--ink2); }
-.sadarjanie a { text-indent: 0; display: inline-flex; gap: 9px; align-items: baseline; color: var(--ink); text-decoration: none; font-weight: 700; }
+.sadarjanie a { color: var(--ink2); text-decoration: none; }
+.sadarjanie a.zv { text-indent: 0; display: inline-flex; gap: 9px; align-items: baseline; color: var(--ink); font-weight: 700; }
 .sadarjanie a svg { transform: translateY(2px); }
 .sadarjanie a:hover span { text-decoration: underline; text-decoration-color: var(--gold2); }
 @media (max-width: 520px) { .sadarjanie .den { grid-template-columns: 52px 1fr; gap: 0 12px; } .sadarjanie .dt { font-size: 25px; } .sadarjanie li { font-size: 15.5px; } }
@@ -289,3 +290,16 @@ a.chip { text-decoration: none; }
 }
 /* тесен екран — логото без надпис, за да се събере и бутонът за цял екран */
 @media (max-width: 420px) { .marka span { display: none; } .kontroli { gap: 6px; } }
+
+/* бележки под линия — номерът се докосва, текстът излиза в кутийка */
+.tekst sup.bel, #chZagl sup.bel { font-size: .58em; color: var(--gold); cursor: pointer; padding: 0 .15em; font-family: Charis, serif; line-height: 0;
+  border-radius: 3px; -webkit-tap-highlight-color: transparent; }
+#chZagl sup.bel { font-size: .35em; vertical-align: super; }
+.tekst sup.bel:hover { background: var(--hl); }
+.bel-kutia { position: fixed; z-index: 60; background: var(--kart); color: var(--ink); border: 1px solid var(--line2); border-radius: 12px;
+  box-shadow: var(--shadow); padding: 14px 40px 14px 16px; font-size: 15.5px; line-height: 1.5; max-height: 45vh; overflow: auto; }
+.bel-kutia b { color: var(--gold); font-weight: 400; margin-right: 4px; }
+.bel-kutia .x { position: absolute; top: 4px; right: 4px; width: 36px; height: 36px; border: 0; background: transparent; font-size: 22px; color: var(--muted); cursor: pointer; }
+.tekst .tl { color: var(--gold); font-style: italic; }
+.tekst i { font-style: italic; }
+
