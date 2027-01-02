@@ -73,6 +73,7 @@ import 'reader_abbr_extension.dart';
 import 'reader_sup_extension.dart';
 import 'reader_text_utils.dart';
 import 'reader_theme.dart';
+import 'spoken_follow.dart';
 import 'reader_toolbar.dart';
 import 'saint_expandable_tile.dart'
     show SaintTexts, SaintLookup, prayersTitleFor;
@@ -2553,6 +2554,7 @@ class _ReaderScreenState extends State<ReaderScreen>
       unawaited(pb.dispose());
     }
     unawaited(_prehod.dispose());
+    _follow.dispose();
     WidgetsBinding.instance.removeObserver(this);
     ReaderDropCapScale.notifier.removeListener(_onDropCapScaleChanged);
     // Прибираме евентуален висящ SnackBar веднага — иначе остава да виси и
@@ -2811,7 +2813,7 @@ class _ReaderScreenState extends State<ReaderScreen>
     }
     return -1;
   }
-  DateTime _userScrolledAt = DateTime(0);
+  final SpokenFollow _follow = SpokenFollow();
 
   static bool _isSource(String html) => html.contains('class="source"');
 
@@ -2889,6 +2891,7 @@ class _ReaderScreenState extends State<ReaderScreen>
     next.onError = (msg) =>
         messenger.showSnackBar(SnackBar(content: Text('Гласът на устройството спря ($msg).')));
     next.sentence.addListener(_onSentence);
+    next.playing.addListener(_onListenPlaying);
     next.position.addListener(_onListenPosition);
     // Едно житие — в края звънът и пеенето довършват (ако не са влезли
     // още — веднага) и плейърът спира.
@@ -2911,7 +2914,7 @@ class _ReaderScreenState extends State<ReaderScreen>
       _playback = next;
       _showResumePrompt = false;
     });
-    _userScrolledAt = DateTime(0);
+    _follow.resume();
     unawaited(AudioBackground.attach(next,
         title: widget.texts.name, book: 'Жития на светиите', epub: ''));
     await next.start(fromSentence: k);
@@ -2923,6 +2926,7 @@ class _ReaderScreenState extends State<ReaderScreen>
     unawaited(_prehod.stop(why: 'спрян звук'));
     _prehodBegun = false;
     pb.sentence.removeListener(_onSentence);
+    pb.playing.removeListener(_onListenPlaying);
     pb.position.removeListener(_onListenPosition);
     _playback = null;
     AudioBackground.detach(pb);
@@ -2934,6 +2938,33 @@ class _ReaderScreenState extends State<ReaderScreen>
       });
     }
     await pb.dispose();
+  }
+
+  /// Пуснато наново — страницата пак следва гласа.
+  void _onListenPlaying() {
+    if ((_playback?.playing.value ?? false) && !_follow.value) _follow.resume();
+  }
+
+  /// Докоснато е изречение при отворен плейър — гласът скача там и тръгва.
+  void _onTapText(Offset global) {
+    final pb = _playback;
+    if (pb == null) return;
+    final spot = spotAtPoint(context, global, _quoteBlocks(),
+        (i) => i >= 0 && i < _regionKeys.length ? _regionKeys[i] : null, _dropCapBlockIndex);
+    if (spot == null) return;
+    final k = sentenceAtSpot(_sentLoc, spot.$1, spot.$2);
+    if (k < 0) return;
+    unawaited(() async {
+      _follow.resume(tapped: k);
+      await pb.seekToSentence(k);
+      if (_playback == pb && !pb.playing.value) await pb.toggle();
+    }());
+  }
+
+  /// „Към четеното": страницата се връща на изречението и пак го следва.
+  void _backToSpoken() {
+    _follow.resume();
+    _onSentence();
   }
 
   void _onSentence() {
@@ -2954,7 +2985,7 @@ class _ReaderScreenState extends State<ReaderScreen>
       _quoteText = raw.substring(c.clamp(0, raw.length), cEnd.clamp(c, raw.length));
       _quoteLength = _quoteText.length;
     });
-    if (DateTime.now().difference(_userScrolledAt).inSeconds >= 5) {
+    if (_follow.shouldGlide(k)) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _glideToSentence(b, c - capLen));
     }
   }
@@ -3775,9 +3806,12 @@ class _ReaderScreenState extends State<ReaderScreen>
               blockKey: (i) =>
                   i >= 0 && i < _regionKeys.length ? _regionKeys[i] : null,
               onListen: (spot) => _onListen(from: spot),
+              onTapText: _playback == null ? null : _onTapText,
               child: NotificationListener<UserScrollNotification>(
                 onNotification: (n) {
-                  if (n.direction != ScrollDirection.idle) _userScrolledAt = DateTime.now();
+                  if (n.direction != ScrollDirection.idle) {
+                    _follow.userScrolled(playing: _playback?.playing.value ?? false);
+                  }
                   return false;
                 },
                 child: CustomScrollView(
@@ -3838,7 +3872,11 @@ class _ReaderScreenState extends State<ReaderScreen>
         // Четене на глас — гласът на телефона (phone_voice.dart).
         bottomNavigationBar: _playback == null
             ? null
-            : AudioMiniPlayer(playback: _playback!, onClose: _stopListening),
+            : AudioMiniPlayer(
+                key: ObjectKey(_playback),
+                playback: _playback!,
+                onClose: _stopListening,
+                onSeek: _follow.resume),
         // Над прозорчето със запазената позиция — вдига се, не се скрива (на
         // пауза то стои, докато човекът реши).
         floatingActionButton: _playback != null || _searchOpen || kIsWeb
@@ -3855,6 +3893,13 @@ class _ReaderScreenState extends State<ReaderScreen>
                 mainContent,
                 ?measurementTree,
                 _buildMatchTicksOverlay(context),
+                if (_playback != null)
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 14,
+                    child: Center(child: BackToSpoken(follow: _follow, onTap: _backToSpoken)),
+                  ),
                 if (_showResumePrompt)
                   Positioned(
                     left: 16,

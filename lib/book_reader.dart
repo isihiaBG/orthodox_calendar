@@ -70,6 +70,7 @@ import 'reader_styles.dart';
 import 'reader_sup_extension.dart';
 import 'reader_text_utils.dart';
 import 'reader_theme.dart';
+import 'spoken_follow.dart';
 import 'round_icon_button.dart';
 import 'background_permission.dart';
 import 'reader_toolbar.dart';
@@ -483,6 +484,7 @@ class _BookReaderState extends State<BookReader>
     unawaited(_stopAudio(quiet: true));
     unawaited(_duduk.dispose());
     unawaited(_prehod.dispose());
+    _follow.dispose();
     _searchDebounce?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     ReaderDropCapScale.notifier.removeListener(_onDropCapScaleChanged);
@@ -1322,7 +1324,7 @@ class _BookReaderState extends State<BookReader>
 
   /// Кога човекът сам е плъзнал текста — тогава плейърът не го дърпа
   /// обратно няколко секунди.
-  DateTime _userScrolledAt = DateTime(0);
+  final SpokenFollow _follow = SpokenFollow();
 
   // И заглавната страница може да има звук („Разговори…“ — посвещението и
   // надписите, 11.10.2026); дали има, казва регистърът.
@@ -1469,7 +1471,7 @@ class _BookReaderState extends State<BookReader>
       _sentLoc = loc;
       _playback = pb;
     });
-    _userScrolledAt = DateTime(0);
+    _follow.resume();
     unawaited(AudioBackground.attach(pb,
         title: _current.title, book: widget.book.title, epub: widget.book.assetPath));
     await pb.start(fromSentence: k);
@@ -1525,7 +1527,7 @@ class _BookReaderState extends State<BookReader>
       _sentLoc = loc;
       _playback = pb;
     });
-    _userScrolledAt = DateTime(0);
+    _follow.resume();
     // Услугата „медия“ — без нея Android замразява процеса във фонов режим
     // и звукът спира след минута-две (виж audio_background.dart).
     unawaited(AudioBackground.attach(pb,
@@ -1618,6 +1620,8 @@ class _BookReaderState extends State<BookReader>
     final pb = _playback;
     if (pb == null) return;
     final v = pb.playing.value;
+    // Пуснато наново — страницата пак следва гласа (освен ако вече следва).
+    if (v && !_lastPlaying && !_follow.value) _follow.resume();
     // Спряно НЕ от човека насред беседата (обаждане по телефона) — музиката
     // спира с нея. ⚠ Близо до края — НЕ: там плейърът дава мигновени
     // „спрях" и музиката се прекъсваше без причина (автора, 15.10.2026).
@@ -1831,6 +1835,28 @@ class _BookReaderState extends State<BookReader>
     return best;
   }
 
+  /// Докоснато е изречение при отворен плейър — гласът скача там и тръгва.
+  void _onTapText(Offset global) {
+    final pb = _playback;
+    if (pb == null) return;
+    final spot = spotAtPoint(context, global, _quoteBlocks(),
+        (i) => i >= 0 && i < _regionKeys.length ? _regionKeys[i] : null, _dropCapBlockIndex());
+    if (spot == null) return;
+    final k = sentenceAtSpot(_sentLoc, spot.$1, spot.$2);
+    if (k < 0) return;
+    unawaited(() async {
+      _follow.resume(tapped: k);
+      await pb.seekToSentence(k);
+      if (_playback == pb && !pb.playing.value) await pb.toggle();
+    }());
+  }
+
+  /// „Към четеното": страницата се връща на изречението и пак го следва.
+  void _backToSpoken() {
+    _follow.resume();
+    _onSentence();
+  }
+
   void _onSentence() {
     final pb = _playback;
     if (pb == null || !mounted) return;
@@ -1855,7 +1881,7 @@ class _BookReaderState extends State<BookReader>
       _quoteText = parts.join('\n\n');
       _quoteLength = _quoteText.length;
     });
-    if (DateTime.now().difference(_userScrolledAt).inSeconds >= 5) {
+    if (_follow.shouldGlide(k)) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _glideToLine(b, c));
     }
   }
@@ -1880,7 +1906,7 @@ class _BookReaderState extends State<BookReader>
       // друго.
       if (again || !mounted || !_scroll.hasClients) return;
       if (_playback != pb || pb?.sentence.value != k) return;
-      if (DateTime.now().difference(_userScrolledAt).inSeconds < 5) return;
+      if (!_follow.value) return;
       final t2 = _glideTarget(region, charInRegion);
       if (t2 != null && (t2 - _scroll.position.pixels).abs() > 8) {
         _glideToLine(region, charInRegion, again: true);
@@ -2710,8 +2736,10 @@ class _BookReaderState extends State<BookReader>
       bottomNavigationBar: _playback == null
           ? null
           : AudioMiniPlayer(
+              key: ObjectKey(_playback),
               playback: _playback!,
               onClose: () => _stopAudio(),
+              onSeek: _follow.resume,
               recording: _playback!.isPhoneVoice && _hasAudio
                   ? AudioRecordingChip(
                       book: _audio!, part: _audioPart!, onTap: _downloadRecording)
@@ -2760,6 +2788,13 @@ class _BookReaderState extends State<BookReader>
                       child: _scrollBody(palette, raw, withHeader: false)),
                 ])
               : _scrollBody(palette, raw, withHeader: true),
+        if (_playback != null)
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 14,
+            child: Center(child: BackToSpoken(follow: _follow, onTap: _backToSpoken)),
+          ),
         // „Продължи оттам, докъдето стигна" — изскача веднъж при отваряне
         // и изчезва само, ако не го докоснат. Прозорчето е ОБЩО с четеца
         // на жития (виж reader_resume_prompt.dart).
@@ -3673,9 +3708,12 @@ class _BookReaderState extends State<BookReader>
             blockKey: (i) =>
                 i >= 0 && i < _regionKeys.length ? _regionKeys[i] : null,
             onListen: (spot) => _onAudioTap(from: spot),
+            onTapText: _playback == null ? null : _onTapText,
             child: NotificationListener<UserScrollNotification>(
               onNotification: (n) {
-                if (n.direction != ScrollDirection.idle) _userScrolledAt = DateTime.now();
+                if (n.direction != ScrollDirection.idle) {
+                  _follow.userScrolled(playing: _playback?.playing.value ?? false);
+                }
                 return false;
               },
               child: CustomScrollView(

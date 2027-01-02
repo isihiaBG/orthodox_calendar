@@ -1019,6 +1019,10 @@ abstract class ReadAloud {
   Future<void> seekToSentence(int i, {bool user = true});
   Future<void> toggle();
   Future<void> skip(double seconds);
+
+  /// Скок до секунда [t] — от топчето на лентата. Гласът на телефона скача до
+  /// изречението, което е там.
+  Future<void> seekTo(double t);
   void resync();
   Future<void> dispose();
 }
@@ -1329,17 +1333,27 @@ class AudioPlayback implements ReadAloud {
   @override
   Future<void> skip(double seconds) async {
     audioLogAdd('${chapter.part}: човек → превъртане ${seconds}s');
+    await _seekUser(_main.position.inMilliseconds / 1000.0 + seconds);
+  }
+
+  @override
+  Future<void> seekTo(double t) async {
+    audioLogAdd('${chapter.part}: човек → лентата, ${t.toStringAsFixed(1)} s');
+    await _seekUser(t);
+  }
+
+  Future<void> _seekUser(double t) async {
     onUserAction?.call();
     if (_inNote) {
       await _note.stop();
       _inNote = false;
     }
-    final t = (_main.position.inMilliseconds / 1000.0 + seconds)
-        .clamp(0.0, chapter.duration);
+    t = t.clamp(0.0, chapter.duration);
     _prayersFor(chapter.indexAt(t));
     _notesDone.removeWhere((k) => chapter.sentences[k].end > t);
     _finished = false;
     _endedEarly = false;
+    position.value = t; // топчето остава, където е пуснато, докато плейърът стигне
     await _main.seek(Duration(milliseconds: (t * 1000).round()));
   }
 

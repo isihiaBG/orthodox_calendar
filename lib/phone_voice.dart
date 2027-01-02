@@ -573,6 +573,9 @@ class PhoneVoicePlayback implements ReadAloud {
   }
 
   @override
+  Future<void> seekTo(double t) => seekToSentence(chapter.indexAt(t));
+
+  @override
   void resync() {}
 
   @override

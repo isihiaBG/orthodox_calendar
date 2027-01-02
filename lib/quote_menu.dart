@@ -11,6 +11,7 @@
 // копиране.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:share_plus/share_plus.dart';
 
 import 'test_mode.dart';
@@ -86,6 +87,10 @@ class QuotableSelectionArea extends StatefulWidget {
   /// 11.10.2026). Получава мястото на селекцията; `null` — няма такова копче.
   final void Function(CapturedSpot spot)? onListen;
 
+  /// Докоснат е текстът (не връзка, не при плъзгане) — точката на екрана.
+  /// `null` — докосването не значи нищо (плейърът е затворен).
+  final void Function(Offset global)? onTapText;
+
   const QuotableSelectionArea({
     super.key,
     required this.child,
@@ -99,6 +104,7 @@ class QuotableSelectionArea extends StatefulWidget {
     this.titleOf,
     this.cleanSelection,
     this.onListen,
+    this.onTapText,
   });
 
   @override
@@ -107,6 +113,31 @@ class QuotableSelectionArea extends StatefulWidget {
 
 class _QuotableSelectionAreaState extends State<QuotableSelectionArea> {
   String? _selected;
+  final GlobalKey<SelectionAreaState> _area = GlobalKey();
+
+  // Докосване, което спира летяща страница, не е избор на изречение.
+  ScrollDirection _dir = ScrollDirection.idle;
+  DateTime _flungAt = DateTime(0);
+  bool _stopsFling = false;
+  bool _hadSelection = false; // при ДОПИРА — до вдигането на пръста може вече да е махнато
+
+  bool _onScroll(ScrollNotification n) {
+    if (n is UserScrollNotification) _dir = n.direction;
+    if (n is ScrollUpdateNotification && _dir != ScrollDirection.idle) _flungAt = DateTime.now();
+    return false;
+  }
+
+  void _onTapUp(TapUpDetails d) {
+    // ⚠ Нашето докосване печели пред това на SelectionArea — затова
+    // маркирането се маха тук, а изречение не се избира.
+    if (_hadSelection) {
+      _area.currentState?.selectableRegion
+        ?..hideToolbar()
+        ..clearSelection();
+      return;
+    }
+    if (!_stopsFling) widget.onTapText?.call(d.globalPosition);
+  }
 
   /// Маркираното, минало през [QuotableSelectionArea.cleanSelection].
   String? _selectedText() {
@@ -300,6 +331,7 @@ class _QuotableSelectionAreaState extends State<QuotableSelectionArea> {
   @override
   Widget build(BuildContext context) {
     return SelectionArea(
+      key: _area,
       onSelectionChanged: (content) => _selected = content?.plainText,
       contextMenuBuilder: (context, region) {
         // ⚠ Стандартните бутони се ВЗИМАТ от региона, не се пресъздават:
@@ -315,7 +347,23 @@ class _QuotableSelectionAreaState extends State<QuotableSelectionArea> {
           onStress: _stressWord() == null ? null : () => _stress(region),
         );
       },
-      child: widget.child,
+      // ⚠ Обвивката е ВИНАГИ тук, само жестът се сменя: появи ли се и изчезне
+      // ли с плейъра, страницата под нея би се построила наново и загубила
+      // мястото си. Връзките са по-навътре и печелят пред нея.
+      child: NotificationListener<ScrollNotification>(
+        onNotification: _onScroll,
+        child: Listener(
+          onPointerDown: (_) {
+            _stopsFling = DateTime.now().difference(_flungAt) < const Duration(milliseconds: 120);
+            _hadSelection = _selected?.isNotEmpty ?? false;
+          },
+          child: GestureDetector(
+            excludeFromSemantics: true,
+            onTapUp: widget.onTapText == null ? null : _onTapUp,
+            child: widget.child,
+          ),
+        ),
+      ),
     );
   }
 }

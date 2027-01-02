@@ -1063,18 +1063,51 @@ class _PlayerSettingsPanelState extends State<_PlayerSettingsPanel> {
 }
 
 /// Лентата на плейъра отдолу.
-class AudioMiniPlayer extends StatelessWidget {
+class AudioMiniPlayer extends StatefulWidget {
   final ReadAloud playback;
   final VoidCallback onClose;
 
   /// Само при гласа на телефона и четиво със запис — [AudioRecordingChip]
   /// на мястото на часовника.
   final Widget? recording;
+
+  /// Човекът мести топчето — страницата да отиде при новото място.
+  final VoidCallback? onSeek;
   const AudioMiniPlayer(
-      {super.key, required this.playback, required this.onClose, this.recording});
+      {super.key, required this.playback, required this.onClose, this.recording, this.onSeek});
+
+  @override
+  State<AudioMiniPlayer> createState() => _AudioMiniPlayerState();
+}
+
+class _AudioMiniPlayerState extends State<AudioMiniPlayer> {
+  /// Докъде е дръпнато топчето (секунди) — докато пръстът е на лентата; иначе
+  /// `null` и се показва самата позиция. Времето отстрани следва същото.
+  final ValueNotifier<double?> _drag = ValueNotifier(null);
+
+  @override
+  void dispose() {
+    _drag.dispose();
+    super.dispose();
+  }
+
+  Future<void> _seek(double t) async {
+    final pb = widget.playback;
+    _drag.value = t;
+    widget.onSeek?.call();
+    try {
+      await pb.seekTo(t);
+    } catch (e) {
+      audioLogAdd('лентата: скокът не стана — $e');
+    }
+    // Пръстът може вече пак да е на лентата — тогава тя е негова.
+    if (mounted && _drag.value == t) _drag.value = null;
+  }
 
   @override
   Widget build(BuildContext context) {
+    final playback = widget.playback;
+    final recording = widget.recording;
     const fg = Colors.white;
     final total = playback.chapter.duration;
     final phone = playback.isPhoneVoice;
@@ -1083,19 +1116,39 @@ class AudioMiniPlayer extends StatelessWidget {
       child: SafeArea(
         top: false,
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          ValueListenableBuilder<double>(
-            valueListenable: playback.position,
-            builder: (_, t, _) => LinearProgressIndicator(
-              value: total > 0 ? (t / total).clamp(0.0, 1.0) : 0,
-              minHeight: 4,
-              backgroundColor: AppColors.sectionDivider,
-              color: AppColors.sectionTitle,
+          // Топчето се мести; докосване където и да е по лентата го праща там и
+          // то следва пръста (автора, 02.01.2027, както в сайта). Цветовете са
+          // тези на досегашната лента.
+          SizedBox(
+            height: 30,
+            child: SliderTheme(
+              data: SliderTheme.of(context).copyWith(
+                trackHeight: 4,
+                trackShape: const RoundedRectSliderTrackShape(),
+                activeTrackColor: AppColors.sectionTitle,
+                inactiveTrackColor: AppColors.sectionDivider,
+                thumbColor: AppColors.sectionTitle,
+                overlayColor: AppColors.sectionTitle.withValues(alpha: 0.16),
+                thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7),
+                overlayShape: const RoundSliderOverlayShape(overlayRadius: 15),
+              ),
+              child: ListenableBuilder(
+                listenable: Listenable.merge([playback.position, _drag]),
+                builder: (_, _) => Slider(
+                  value: (_drag.value ?? playback.position.value)
+                      .clamp(0.0, total > 0 ? total : 1.0),
+                  max: total > 0 ? total : 1.0,
+                  semanticFormatterCallback: _clock,
+                  onChanged: total > 0 ? (t) => _drag.value = t : null,
+                  onChangeEnd: total > 0 ? _seek : null,
+                ),
+              ),
             ),
           ),
           Padding(
             // ⚠ По-едро (бележка на автора, 11.10.2026: „доста дребнички") —
             // копчетата се натискат с палец, докато човек слуша, без да гледа.
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+            padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
             child: Row(children: [
               IconButton(
                 tooltip: phone ? 'Предишното изречение' : 'Назад 5 секунди',
@@ -1122,11 +1175,12 @@ class AudioMiniPlayer extends StatelessWidget {
               Expanded(
                 child: recording != null && phone
                     ? Align(alignment: Alignment.centerLeft, child: recording)
-                    : ValueListenableBuilder<double>(
-                  valueListenable: playback.position,
+                    : ListenableBuilder(
+                  listenable: Listenable.merge([playback.position, _drag]),
                   // Гласът на телефона — времето е приблизително (по броя
                   // на знаците), затова с „≈".
-                  builder: (_, t, _) => Text('${phone ? '≈ ' : ''}${_clock(t)} / ${_clock(total)}',
+                  builder: (_, _) => Text(
+                      '${phone ? '≈ ' : ''}${_clock(_drag.value ?? playback.position.value)} / ${_clock(total)}',
                       style: const TextStyle(
                           color: Colors.white70,
                           fontSize: 16,
@@ -1136,7 +1190,7 @@ class AudioMiniPlayer extends StatelessWidget {
               _PlayerSettings(phone: phone),
               IconButton(
                 tooltip: 'Затвори плейъра',
-                onPressed: onClose,
+                onPressed: widget.onClose,
                 iconSize: 28,
                 icon: const Icon(Icons.close, color: Colors.white70),
               ),
