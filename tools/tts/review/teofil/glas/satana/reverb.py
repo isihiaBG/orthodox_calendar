@@ -15,7 +15,9 @@ rms=lambda a:np.sqrt((a**2).mean())
 # 09:37 — _t09_r035, _t09_r055; автора: „наполовина от първия вариант на реверберация“ (вид 2, 0.35)
 # 09:38 — _t09_r018, _t09_r025; автора: „занижи леко pitch-а“ → −1 полутон (0.9439, тембърът — запазен)
 # 09:40 — _t09_r018_p1, _t09_r025_p1; автора: „намали шума на фона … и още реверберацията (още наполовина)“
-VID={'_t09_r009_p1_d':(0.9,0.0875),'_t09_r0125_p1_d':(0.9,0.125)}
+# 09:42 — _t09_r009_p1_d, _t09_r0125_p1_d; автора: вид 1 „супер“, но опашката — двойно по-бързо
+VID={'_t09_r009_p1_d2':(0.9,0.0875)}
+OPASHKA=0.5   # дял от естествената опашка след последната дума
 PITCH=0.9439
 for n in json.load(open('tekst.json')):
     for suf,(t,k) in VID.items():
@@ -25,7 +27,10 @@ for n in json.load(open('tekst.json')):
         y=wet.copy(); y[:len(x)]+=x[:,None]*0.9
         # краят — до −60 dB от върха, после кратко заглъхване
         e=np.abs(y).max(1); lim=e.max()*1e-3; end=int(np.nonzero(e>lim)[0][-1])+1
-        y=y[:end]; fo=min(int(0.5*SR),len(y)); y[-fo:]*=np.linspace(1,0,fo)[:,None]
+        # опашката след последната дума — OPASHKA от естествената, със заглъхване (квадрат) до нула
+        kx=int(np.nonzero(np.abs(x)>np.abs(x).max()*1e-2)[0][-1])+1
+        end=kx+int((end-kx)*OPASHKA); y=y[:end]; fo=end-kx
+        y[kx:]*=(np.linspace(1,0,fo)**2)[:,None]
         y/=max(1,np.abs(y).max()/0.95)
         subprocess.run(['ffmpeg','-v','error','-y','-f','s16le','-ar',str(SR),'-ac','2','-i','-','-b:a','160k',f'{n}{suf}.mp3'],
                        input=(y*32767).astype('<i2').tobytes(),check=True)
