@@ -1,5 +1,5 @@
 """Картинката за споделяне на НАЧАЛОТО — истинска снимка на сайта (cover-flow с отраженията),
-компактна, 1200×630 (автора, 02.01.2027: „нещо от сорта … по-компактна“).
+квадратна като изгледа на телефон, 1200×1200 (600×600 при двойна плътност) (автора, 02.01.2027: „нещо от сорта … по-компактна“).
 Пуска се СЛЕД build.py: вдига временен сървър върху docs/, снима с headless Chrome
 страница с добавен стил (без горната лента и списъка) и пише docs/zhitia/og/nachalo.jpg.
 """
@@ -12,10 +12,10 @@ DOCS = ROOT / 'docs'; OUT = DOCS / 'zhitia'
 STIL = '''<style>
 header.gore, .uvod p, .uvod .orn, .spisak-gore, #spisak, .app-karta, footer, #pleyar, .cf-ime + * { display: none !important; }
 body { overflow: hidden !important; }
-.uvod { margin-top: 26px !important; }
-.uvod h1 { font-size: 64px !important; }
-.uvod h1 span { font-size: 26px !important; margin-top: 6px !important; }
-.cf { --w: 196px !important; margin-top: 4px !important; }
+.uvod { margin-top: 30px !important; }
+.uvod h1 { font-size: 50px !important; }
+.uvod h1 span { font-size: 21px !important; margin-top: 6px !important; }
+.cf { --w: 210px !important; margin-top: 10px !important; }
 .cf-ime { display: none !important; }
 *, *::before, *::after { animation: none !important; transition: none !important; }
 </style>'''
@@ -38,7 +38,7 @@ def main():
     try:
         for opit in range(4):
             subprocess.run(['google-chrome', '--headless=new', '--disable-gpu', '--hide-scrollbars',
-                            '--window-size=1200,630', '--virtual-time-budget=12000', f'--screenshot={png}',
+                            '--window-size=600,600', '--force-device-scale-factor=2', '--virtual-time-budget=12000', f'--screenshot={png}',
                             f'http://127.0.0.1:{srv.server_port}/zhitia/_og.html#/'],
                            check=True, capture_output=True, timeout=120)
             if png.stat().st_size > 60000:       # празен/недорисуван кадър е малък — опитай пак

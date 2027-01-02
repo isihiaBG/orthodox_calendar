@@ -25,4 +25,4 @@ https://isihiabg.github.io/orthodox_calendar/zhitia/), до страницата
 ## Прегледът при споделяне
 
 `spodelyane.py` (от build.py): страничка `c/<книга>/<част>.html` за всяко четиво с широка картинка в `og/`.
-Картинката на началото е снимка на сайта: `python3 og_snimka.py` СЛЕД build.py (headless Chrome, юни в средата, по 5 корици от страна).
+Картинката на началото е снимка на сайта: `python3 og_snimka.py` СЛЕД build.py (headless Chrome, квадратна като на телефон, юни в средата, избледняващи краища).
