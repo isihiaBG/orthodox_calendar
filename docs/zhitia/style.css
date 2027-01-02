@@ -286,3 +286,5 @@ a.chip { text-decoration: none; }
   .cf { margin-top: 6px; }
   .cf-ime { min-height: 0; }
 }
+/* тесен екран — логото без надпис, за да се събере и бутонът за цял екран */
+@media (max-width: 420px) { .marka span { display: none; } .kontroli { gap: 6px; } }

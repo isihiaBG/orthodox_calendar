@@ -10,7 +10,7 @@
 <meta property="og:image" content="https://isihiabg.github.io/orthodox_calendar/icon.png">
 <meta name="theme-color" content="#F2E7CF">
 <link rel="icon" href="../favicon.png">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=04ca631170">
 <script>
   // Темата и шрифтът — преди рисуването, за да няма премигване.
   try {
@@ -32,6 +32,9 @@
         <button type="button" id="fMinus" aria-label="По-малък шрифт"><span class="a1">А</span></button>
         <button type="button" id="fPlus" aria-label="По-голям шрифт"><span class="a2">А</span></button>
       </div>
+      <button type="button" class="ikb" id="cyalEkran" aria-label="Цял екран" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true" id="ikEkran"><path d="M4 9V4h5v2H6v3zm10-5h6v5h-2V6h-4zM6 15v3h3v2H4v-5zm12 0h2v5h-6v-2h4z"/></svg>
+      </button>
       <button type="button" class="ikb" id="tema" aria-label="Смени светлата и тъмната тема">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
       </button>
@@ -111,6 +114,6 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <audio id="zvuk" preload="metadata"></audio>
-<script src="app.js"></script>
+<script src="app.js?v=04ca631170"></script>
 </body>
 </html>

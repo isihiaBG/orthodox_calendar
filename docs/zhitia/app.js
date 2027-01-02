@@ -9,6 +9,8 @@ const $ = (id) => document.getElementById(id);
 const MES = ['Януари', 'Февруари', 'Март', 'Април', 'Май', 'Юни', 'Юли', 'Август', 'Септември', 'Октомври', 'Ноември', 'Декември'];
 const IK_PUSNI = '<path d="M8 5v14l11-7z"/>', IK_PAUZA = '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>';
 const zvuk = $('zvuk');
+// Версията на сглобката (build.py) — в адресите на данните, за да не се чете стар кеш.
+const VER = (document.querySelector('script[src*="app.js"]')?.src.match(/v=(\w+)/) || [])[1] || '';
 let SPISAK = [], tek = null, sents = [], spanove = [], aktivno = -1, sledi = true, avtoSkrol = 0;
 
 const vreme = (s) => { s = Math.max(0, Math.floor(s || 0)); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, c = String(s % 60).padStart(2, '0');
@@ -36,6 +38,19 @@ function shrift(d) {
   if (kotva) scrollBy(0, kotva.getBoundingClientRect().top - predi);
   toast(`Шрифт ${n}`);
 }
+// Цял екран — където браузърът го позволява (iPhone — не).
+const ekr = $('cyalEkran'), IK_EKR = $('ikEkran').innerHTML,
+  IK_EKR_IZH = '<path d="M9 4v5H4V7h3V4zm6 0h2v3h3v2h-5zM4 15h5v5H7v-3H4zm11 0h5v2h-3v3h-2z"/>';
+if (document.fullscreenEnabled || document.webkitFullscreenEnabled) ekr.hidden = false;
+ekr.onclick = () => {
+  const d = document, v = d.fullscreenElement || d.webkitFullscreenElement;
+  if (v) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+  else { const r = d.documentElement; (r.requestFullscreen || r.webkitRequestFullscreen).call(r).catch?.(() => toast('Цял екран не се разреши')); }
+};
+const naEkran = () => { const v = document.fullscreenElement || document.webkitFullscreenElement;
+  $('ikEkran').innerHTML = v ? IK_EKR_IZH : IK_EKR; ekr.setAttribute('aria-label', v ? 'Изход от цял екран' : 'Цял екран');
+  if (cfKarti.length) cfRisuvai(); };
+document.addEventListener('fullscreenchange', naEkran); document.addEventListener('webkitfullscreenchange', naEkran);
 $('fMinus').onclick = () => shrift(-1); $('fPlus').onclick = () => shrift(1);
 function nayBlizko() { for (const s of spanove) if (s.getBoundingClientRect().bottom > 90) return s; return null; }
 
@@ -139,7 +154,7 @@ async function otvori(id, otIzr) {
     $('tekst').textContent = 'Зареждам…';
     document.title = `${z.title} — Жития и слова`;
     let d;
-    try { const r = await fetch(`data/${id}.json`); if (!r.ok) throw new Error(r.status); d = await r.json(); }
+    try { const r = await fetch(`data/${id}.json?v=${VER}`); if (!r.ok) throw new Error(r.status); d = await r.json(); }
     catch (e) { greshka('Текстът не се зареди. Провери връзката и опитай пак.'); return; }
     tek = z; sents = d.sents; aktivno = -1;
     risuvaiTekst(d.paras);
@@ -252,7 +267,7 @@ async function pokaziMesec(m) {
   document.title = `${MES[m - 1]} — Жития и слова`;
   const box = $('sadarjanie'); box.textContent = 'Зареждам…'; scrollTo(0, 0);
   let dni;
-  try { const r = await fetch(`sadarjanie/${nn}.json`); if (!r.ok) throw new Error(r.status); dni = await r.json(); }
+  try { const r = await fetch(`sadarjanie/${nn}.json?v=${VER}`); if (!r.ok) throw new Error(r.status); dni = await r.json(); }
   catch (e) { box.textContent = 'Съдържанието не се зареди. Провери връзката и опитай пак.'; return; }
   // Днешният ден по стар стил — отбелязан.
   const jul = new Date(Date.now() - 13 * 864e5), dnesDen = jul.getMonth() + 1 === m ? jul.getDate() : 0;
@@ -291,6 +306,6 @@ function marshrut() {
 addEventListener('hashchange', marshrut);
 addEventListener('resize', () => { if (cfKarti.length) cfRisuvai(); });
 
-fetch('spisak.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+fetch('spisak.json?v=' + VER).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
   .then((s) => { SPISAK = s; cfStroi(); marshrut(); })
   .catch(() => greshka('Списъкът не се зареди. Провери връзката и опитай пак.'));

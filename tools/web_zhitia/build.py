@@ -98,6 +98,15 @@ def main():
                         '-vf', 'scale=320:-2', '-q:v', '5', str(OUT / 'covers' / f'{n:02d}.jpg')], check=True)
     for f in SRC.iterdir():
         (shutil.copytree if f.is_dir() else shutil.copy2)(f, OUT / f.name)
+    # Версия в адресите (style.css?v=…, app.js?v=…, данните) — отпечатък на всичко сглобено; иначе
+    # телефонът държи стария стил до 10 мин. (кешът на GitHub Pages; автора видя старите корици).
+    h = hashlib.sha1()
+    for f in sorted(OUT.rglob('*')):
+        if f.is_file() and f.name != 'index.html':
+            h.update(f.read_bytes())
+    ver = h.hexdigest()[:10]
+    ix = OUT / 'index.html'
+    ix.write_text(ix.read_text().replace('@V@', ver))
     print(f'четива: {len(spisak)}; {", ".join(z["id"] for z in spisak)}')
     if lipsi:
         print('⚠ не влязоха (няма местен файл или не е каченият):', ', '.join(lipsi))
