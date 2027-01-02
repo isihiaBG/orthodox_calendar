@@ -400,14 +400,15 @@ async function slovaSadarjanie() {
   if (!slovaD) { const r = await fetch(`sadarjanie/13.json?v=${VER}`); if (!r.ok) throw new Error(r.status); slovaD = await r.json(); }
   const jul = new Date(Date.now() - 13 * 864e5), g = jul.getFullYear() - (jul.getMonth() < 8 ? 1 : 0);
   const god = slovaD.r[g] || slovaD.r[Object.keys(slovaD.r).pop()], ima = new Set(god.map((x) => x[1]));
-  return { z: slovaD.z, red: [...god, ...Object.keys(slovaD.z).filter((i) => !ima.has(i)).map((i) => [0, i])] };
+  return { z: slovaD.z, g, red: [...god, ...Object.keys(slovaD.z).filter((i) => !ima.has(i)).map((i) => [0, i])] };
 }
 function risuvaiSlova(box, s) {
   const jul = new Date(Date.now() - 13 * 864e5), dnes = (jul.getMonth() + 1) * 100 + jul.getDate();
   box.textContent = ''; let mes = -1, den = null, ul = null, dnesEl = null;
   for (const [d, id] of s.red) {
     const m = Math.floor(d / 100);
-    if (m !== mes) { mes = m; den = null; box.append(el('h2', 'sl-mes', m ? MES[m - 1] : 'Не се падат тази година')); }
+    if (m !== mes) { mes = m; den = null; box.append(el('h2', 'sl-mes', m ? MES[m - 1] : 'Не се падат тази църковна година'));
+      if (!m) box.append(el('p', 'sl-bel', `Църковната година е от 1 септември ${s.g} до 31 август ${s.g + 1} (стар стил). Неделите на тези слова са подвижни и този път остават извън нея.`)); }
     if (den !== d) { den = d; const r = el('div', 'den'), dt = el('div', 'dt', d ? String(d % 100) : '');
       if (d) dt.append(el('small', '', MES[m - 1].slice(0, 3).toLowerCase())); ul = el('ul'); r.append(dt, ul); box.append(r);
       if (d === dnes) { r.classList.add('dnes'); dnesEl = r; } }

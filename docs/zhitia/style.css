@@ -277,6 +277,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 18px 160px; }
 .sadarjanie { max-width: 820px; margin: 8px auto 0; }
 .sadarjanie .den { display: grid; grid-template-columns: 74px 1fr; gap: 0 18px; padding: 9px 0; border-top: 1px solid var(--line); }
 .sadarjanie .sl-mes { font-family: Tamburin, Charis, serif; font-weight: 400; font-size: 27px; line-height: 1.1; color: var(--gold); margin: 34px 0 10px; }
+.sadarjanie .sl-bel { margin: -2px 0 14px; font-size: 14px; font-style: italic; line-height: 1.5; color: var(--muted); }
 .tekst .zab { font-size: .8em; font-style: italic; line-height: 1.5; color: var(--muted); text-align: left; overflow-wrap: anywhere; }
 .tekst .zab + .bukvica { margin-top: 2.2em; }          /* буквицата стърчи над реда си — да не опира в бележката */
 .sadarjanie .den.dnes { background: linear-gradient(90deg, var(--hl), transparent 70%); border-radius: 10px; }
