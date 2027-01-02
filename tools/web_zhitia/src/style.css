@@ -14,7 +14,7 @@
   --fs: 19px;
   /* папирус */
   --bg: #F2E7CF; --bg2: #EADCBE; --bg3: #DECDA8; --kart: #F7EEDA;
-  --ink: #2A2117; --ink2: #4C3F2E; --muted: #7D6C55; --gold: #8A6220; --gold2: #B08A45; --wine: #8C2433; --wine-bt: #8C2433;
+  --ink: #2A2117; --ink2: #4C3F2E; --muted: #7D6C55; --gold: #8A6220; --gold2: #B08A45; --wine: #B83333; /* буквицата — palette.wine от приложението (reader_theme.dart) */ --wine-bt: #8C2433;
   --line: rgba(110,80,30,.16); --line2: rgba(110,80,30,.32); --hl: rgba(196,150,60,.22); --hl-line: rgba(150,105,30,.65);
   --shadow: 0 18px 36px -14px rgba(80,50,10,.38);
   --scena-svet: rgba(255,251,240,.85); --scena-gore: #E9DBBB; --scena-sreda: #EFE3C8; --pod-gore: #DCCBA5; --pod-dolu: #F2E7CF;
@@ -25,7 +25,7 @@
 :root[data-tema=tamna] {
   /* тъмна — топло кафяво, не синьо (автора) */
   --bg: #17120D; --bg2: #1E1812; --bg3: #2A2219; --kart: #211A13;
-  --ink: #ECE3D2; --ink2: #CDC1AC; --muted: #9D8F7A; --gold: #D9BC78; --gold2: #A88848; --wine: #B4485A; --wine-bt: #8C2433;
+  --ink: #ECE3D2; --ink2: #CDC1AC; --muted: #9D8F7A; --gold: #D9BC78; --gold2: #A88848; --wine: #A0555B; --wine-bt: #8C2433;
   --line: rgba(217,188,120,.14); --line2: rgba(217,188,120,.28); --hl: rgba(217,188,120,.15); --hl-line: rgba(217,188,120,.55);
   --shadow: 0 18px 40px -12px rgba(0,0,0,.7);
   --scena-svet: rgba(217,188,120,.10); --scena-gore: #140F0A; --scena-sreda: #1C160F; --pod-gore: #120E09; --pod-dolu: #17120D;
