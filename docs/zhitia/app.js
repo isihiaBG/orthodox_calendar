@@ -48,8 +48,13 @@ ekr.onclick = () => {
   else { const r = d.documentElement; (r.requestFullscreen || r.webkitRequestFullscreen).call(r).catch?.(() => toast('Цял екран не се разреши')); }
 };
 const naEkran = () => { const v = document.fullscreenElement || document.webkitFullscreenElement;
+  ekr.classList.toggle('vkl', !!v);           // стои натиснат, докато е в цял екран — от истинското състояние, не от докосването
   $('ikEkran').innerHTML = v ? IK_EKR_IZH : IK_EKR; ekr.setAttribute('aria-label', v ? 'Изход от цял екран' : 'Цял екран');
   if (cfKarti.length) cfRisuvai(); };
+// Угасване след натискане — фонът светва и плавно изчезва, за да се види, че докосването е прието (автора, 02.01.2027).
+document.addEventListener('click', (e) => { const b = e.target.closest?.('.shr button, .ikb, .chip, .pl-b, .pl-sk');
+  if (!b || !b.animate) return;
+  b.animate([{ backgroundColor: getComputedStyle(koren).getPropertyValue('--hl').trim() }, {}], { duration: 700, easing: 'ease-out' }); });
 document.addEventListener('fullscreenchange', naEkran); document.addEventListener('webkitfullscreenchange', naEkran);
 $('fMinus').onclick = () => shrift(-1); $('fPlus').onclick = () => shrift(1);
 function nayBlizko() { for (const s of spanove) if (s.getBoundingClientRect().bottom > 90) return s; return null; }

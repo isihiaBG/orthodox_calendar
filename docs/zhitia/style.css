@@ -327,5 +327,9 @@ a.chip { text-decoration: none; }
 .buton.vtori { background: transparent; color: var(--gold); border: 1px solid currentColor; }
 @media (max-width: 860px) { body:not(.za) .svali { display: none; } }   /* няма място до „За нас“; има го в карето долу */
 /* „:hover“ — само с мишка: на телефон след докосване остава „залепнал“ и бутонът стои като натиснат
-   (цял екран, автора, 02.01.2027). При докосване — светва само докато е натиснат. */
-.shr button:active, .ikb:active, .chip:active, .pl-b:active { background: var(--hl); }
+   (цял екран, автора, 02.01.2027). При натискане светва веднага и угасва ПЛАВНО
+   (и в app.js, „угасване“ — за бързото докосване, при което :active почти не се вижда). */
+.shr button, .ikb, .chip, .pl-b, .pl-sk { transition: background-color .7s ease-out; }
+.shr button:active, .ikb:active, .chip:active, .pl-b:active, .pl-sk:active { background-color: var(--hl); transition-duration: 0s; }
+/* В цял екран бутонът СТОИ натиснат; угасва при връщане към нормалния изглед (автора). */
+.ikb.vkl { background-color: var(--hl); }
