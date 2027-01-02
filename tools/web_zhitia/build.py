@@ -139,7 +139,9 @@ def main():
     ix.write_text(ix.read_text().replace('@V@', ver))
     # Прегледът при споделяне — собствена страничка и широка картинка (spodelyane.py).
     (OUT / 'og').mkdir(exist_ok=True)
-    spodelyane.nachalo(ROOT, OUT / 'og' / 'nachalo.jpg')
+    # Началото: снимка на самия сайт (og_snimka.py, след сглобката); рисуваната е само резерва.
+    if not (OUT / 'og' / 'nachalo.jpg').exists():
+        spodelyane.nachalo(ROOT, OUT / 'og' / 'nachalo.jpg')
     for m in range(1, 13):
         n = sum(1 for z in spisak if z['m'] == m)
         spodelyane.karta(ROOT, m, 'Жития на светиите', spodelyane.MES_I[m - 1],

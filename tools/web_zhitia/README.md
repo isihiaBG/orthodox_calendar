@@ -21,3 +21,8 @@ https://isihiabg.github.io/orthodox_calendar/zhitia/), до страницата
 - Помни в браузъра: темата (папирус / нощно синьо), шрифта, скоростта и докъде е слушано.
 
 Новото качено четиво: `publish_audio.py <книга>` → обнови `assets/audio_index.json` → `build.py` → commit.
+
+## Прегледът при споделяне
+
+`spodelyane.py` (от build.py): страничка `c/<книга>/<част>.html` за всяко четиво с широка картинка в `og/`.
+Картинката на началото е снимка на сайта: `python3 og_snimka.py` СЛЕД build.py (headless Chrome, юни в средата, по 5 корици от страна).
