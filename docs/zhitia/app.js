@@ -309,7 +309,7 @@ function osvetli(i, vednaga) {
 }
 // Човекът превърти сам — спираме да го следим и предлагаме връщане.
 function ruchno() { if (performance.now() - avtoSkrol < 900 || zvuk.paused || !tek) return; if (sledi) { sledi = false; $('kamChet').hidden = false; } }
-addEventListener('wheel', ruchno, { passive: true }); addEventListener('touchmove', ruchno, { passive: true });
+addEventListener('wheel', ruchno, { passive: true }); addEventListener('touchmove', ruchno, { passive: true }); addEventListener('palec', ruchno);
 addEventListener('keydown', (e) => { if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'].includes(e.key) && e.target === document.body) ruchno(); });
 $('kamChet').onclick = () => { sledi = true; $('kamChet').hidden = true; const i = aktivno; aktivno = -1; osvetli(i); };
 

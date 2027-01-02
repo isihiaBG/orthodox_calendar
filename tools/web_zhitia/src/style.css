@@ -335,3 +335,11 @@ a.chip { text-decoration: none; }
 .shr button:active::after, .ikb:active::after, .chip:active::after, .pl-b:active::after, .pl-sk:active::after { opacity: 1; transition-duration: 0s; }
 /* В цял екран бутонът СТОИ натиснат; угасва при връщане към нормалния изглед (автора). */
 .ikb.vkl::after { opacity: 1; }
+
+/* ── палецът за превъртане (palec.js) ──────────────────────── */
+.s-palec { scrollbar-width: none; } .s-palec::-webkit-scrollbar { display: none; }
+.palec { position: fixed; top: 0; right: env(safe-area-inset-right); z-index: 25; width: 30px; opacity: 0; pointer-events: none; touch-action: none;
+  user-select: none; -webkit-user-select: none; will-change: opacity, transform; transition: opacity .9s cubic-bezier(.4, 0, .3, 1); }
+.palec::before { content: ''; position: absolute; inset: 0 4px 0 auto; width: 5px; border-radius: 4px; background: var(--gold2); opacity: .8; transition: width .2s, opacity .2s; }
+.palec.vid { opacity: 1; pointer-events: auto; transition-duration: .15s; }
+.palec.hvanat::before { width: 9px; opacity: 1; }
