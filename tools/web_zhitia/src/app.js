@@ -91,9 +91,8 @@ function cfStroi() {
   // ⚠ Подрежда се, докато началото е СКРИТО (ширина 0 → резервните 160 px) — и пролуката между
   // кориците беше грешна до първото докосване (автора). Пренарежда се щом сцената получи размер.
   if ('ResizeObserver' in window) new ResizeObserver(() => { if (cf.offsetWidth) cfRisuvai(); }).observe(cf);
-  // Начало: текущият месец ПО СТАР СТИЛ (автора) — юлианската дата е с 13 дни назад (1900–2099).
-  const start = new Date(Date.now() - 13 * 864e5).getMonth();
-  cfPoz = cfCel = TOM.indexOf(start + 1); cfRisuvai();
+  // Начало: винаги средната корица (автора, 02.01.2027) — симетрично, и не издава по кой стил е сайтът.
+  cfPoz = cfCel = Math.floor(TOM.length / 2); cfRisuvai();
   // Плъзгане — пръст и мишка; най-много една корица на жест (както в приложението).
   let x0 = null, p0 = 0, t0 = 0, mrdnal = false;
   cf.addEventListener('pointerdown', (e) => { x0 = e.clientX; p0 = cfPoz; t0 = performance.now(); mrdnal = false; });
@@ -403,18 +402,15 @@ async function slovaSadarjanie() {
   return { z: slovaD.z, g, red: [...god, ...Object.keys(slovaD.z).filter((i) => !ima.has(i)).map((i) => [0, i])] };
 }
 function risuvaiSlova(box, s) {
-  const jul = new Date(Date.now() - 13 * 864e5), dnes = (jul.getMonth() + 1) * 100 + jul.getDate();
-  box.textContent = ''; let mes = -1, den = null, ul = null, dnesEl = null;
+  box.textContent = ''; let mes = -1, den = null, ul = null;
   for (const [d, id] of s.red) {
     const m = Math.floor(d / 100);
     if (m !== mes) { mes = m; den = null; box.append(el('h2', 'sl-mes', m ? MES[m - 1] : 'Не се падат тази църковна година'));
       if (!m) box.append(el('p', 'sl-bel', `Църковната година е от 1 септември ${s.g} до 31 август ${s.g + 1}. Неделите на тези слова са подвижни и този път остават извън нея.`)); }
     if (den !== d) { den = d; const r = el('div', 'den'), dt = el('div', 'dt', d ? String(d % 100) : '');
-      if (d) dt.append(el('small', '', MES[m - 1].slice(0, 3).toLowerCase())); ul = el('ul'); r.append(dt, ul); box.append(r);
-      if (d === dnes) { r.classList.add('dnes'); dnesEl = r; } }
+      if (d) dt.append(el('small', '', MES[m - 1].slice(0, 3).toLowerCase())); ul = el('ul'); r.append(dt, ul); box.append(r); }
     const li = el('li'), a = el('a'); a.href = `#/slova/${id}`; a.append(el('span', '', s.z[id].t)); li.append(a); ul.append(li);
   }
-  return dnesEl;
 }
 
 async function pokaziMesec(m) {
@@ -426,17 +422,15 @@ async function pokaziMesec(m) {
   document.title = `${MES[m - 1]} — Жития и слова`;
   const box = $('sadarjanie'); box.textContent = 'Зареждам…'; scrollTo(0, 0);
   if (m === SLOVA) {
-    try { const s = await slovaSadarjanie(); if (location.hash !== '#/m/13') return;
-      const d = risuvaiSlova(box, s); if (d) setTimeout(() => d.scrollIntoView({ block: 'center', behavior: 'smooth' }), 250); }
+    try { const s = await slovaSadarjanie(); if (location.hash !== '#/m/13') return; risuvaiSlova(box, s); }
     catch (e) { console.warn(e); box.textContent = 'Съдържанието не се зареди. Провери връзката и опитай пак.'; }
     return;
   }
   let dni;
   try { const r = await fetch(`sadarjanie/${nn}.json?v=${VER}`); if (!r.ok) throw new Error(r.status); dni = await r.json(); }
   catch (e) { box.textContent = 'Съдържанието не се зареди. Провери връзката и опитай пак.'; return; }
-  // Днешният ден по стар стил — отбелязан.
-  const jul = new Date(Date.now() - 13 * 864e5), dnesDen = jul.getMonth() + 1 === m ? jul.getDate() : 0;
-  box.textContent = ''; let dnesEl = null;
+  // Днешният ден НЕ се отбелязва (автора, 02.01.2027): би издал по кой стил са датите.
+  box.textContent = '';
   for (const d of dni) {
     const dm = d.d.match(/(\d+)\s+(\S+)/), den = el('div', 'den');
     const dt = el('div', 'dt', dm ? dm[1] : ''); dt.append(el('small', '', dm ? dm[2].slice(0, 3) : ''));
@@ -447,9 +441,7 @@ async function pokaziMesec(m) {
       ul.append(li);
     }
     den.append(dt, ul); box.append(den);
-    if (dm && +dm[1] === dnesDen) { den.classList.add('dnes'); dnesEl = den; }
   }
-  if (dnesEl) setTimeout(() => dnesEl.scrollIntoView({ block: 'center', behavior: 'smooth' }), 250);
 }
 
 // ── пътищата ──────────────────────────────────────────────────────────

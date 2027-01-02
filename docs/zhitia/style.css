@@ -280,7 +280,6 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 18px 160px; }
 .sadarjanie .sl-bel { margin: -2px 0 14px; font-size: 14px; font-style: italic; line-height: 1.5; color: var(--muted); }
 .tekst .zab { font-size: .8em; font-style: italic; line-height: 1.5; color: var(--muted); text-align: left; overflow-wrap: anywhere; }
 .tekst .zab + .bukvica { margin-top: 2.2em; }          /* буквицата стърчи над реда си — да не опира в бележката */
-.sadarjanie .den.dnes { background: linear-gradient(90deg, var(--hl), transparent 70%); border-radius: 10px; }
 .sadarjanie .dt { font-family: Tamburin, Charis, serif; font-size: 26px; line-height: 1; color: var(--gold); text-align: right; padding-top: 2px; }
 .sadarjanie .dt small { display: block; font-family: Charis, serif; font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin-top: 2px; }
 .sadarjanie ul { list-style: none; margin: 0; padding: 0; }
