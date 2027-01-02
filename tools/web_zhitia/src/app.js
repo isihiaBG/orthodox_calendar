@@ -51,9 +51,11 @@ function cfStroi() {
     if (!n) k.classList.add('prazen');
     const bel = el('span', 'bel'); if (n) bel.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-9 9v6a3 3 0 0 0 3 3h2v-8H5v-1a7 7 0 0 1 14 0v1h-3v8h2a3 3 0 0 0 3-3v-6a9 9 0 0 0-9-9z"/></svg>';
     bel.append(n ? String(n) : 'скоро'); k.append(bel);
+    k.append(el('span', 'sn'));
     k.onclick = () => { if (Math.round(cfPoz) === i) izberiMesec(i + 1); else cfKam(i); };
     cf.append(k); return k;
   });
+  cf.append(el('div', 'cf-s l'), el('div', 'cf-s r'));
   // Начало: текущият месец ПО СТАР СТИЛ (автора) — юлианската дата е с 13 дни назад (1900–2099).
   const start = new Date(Date.now() - 13 * 864e5).getMonth();
   cfPoz = cfCel = start; cfRisuvai();
@@ -87,10 +89,12 @@ function cfRisuvai() {
     k.style.transform = `translateX(${x}px) translateZ(${z}px) rotateY(${ugal}deg)`;
     k.style.zIndex = String(100 - Math.round(a * 10));
     // Всичките 12 се виждат; задните влизат в сянка постепенно, но леко (автора): до 40 % за най-далечната.
-    k.style.setProperty('--tm', String(Math.min(0.4, a <= 1 ? a * 0.1 : 0.1 + (a - 1) * 0.03)));
-    k.setAttribute('aria-selected', String(Math.round(cfPoz) === i));
+    k.lastChild.style.opacity = String(Math.min(0.4, a <= 1 ? a * 0.1 : 0.1 + (a - 1) * 0.03));
+    const izb = String(Math.round(cfPoz) === i); if (k.getAttribute('aria-selected') !== izb) k.setAttribute('aria-selected', izb);
   });
   const i = Math.max(0, Math.min(11, Math.round(cfPoz))), n = SPISAK.filter((z) => z.m === i + 1).length;
+  // Надписът — само при смяна на месеца (пренаписване на всеки кадър преподрежда страницата → насичане).
+  if (i === cfRisuvai.posleden) return; cfRisuvai.posleden = i;
   const ime = $('cfIme'); ime.textContent = ''; ime.append(el('b', '', MES[i]),
     el('small', '', n ? `${n} ${n === 1 ? 'четиво' : 'четива'} за слушане` : 'още няма записи'));
 }
@@ -213,7 +217,7 @@ function pametMqsto() { const s = performance.now(); if (s - pametT < 4000 || !t
   try { localStorage.setItem('zh_poz_' + tek.id, String(Math.floor(zvuk.currentTime))); } catch (e) {} }
 function medija() { if (!('mediaSession' in navigator) || !tek) return;
   navigator.mediaSession.metadata = new MediaMetadata({ title: tek.title, artist: 'Жития на светиите', album: MES[tek.m - 1],
-    artwork: [{ src: `covers/${String(tek.m).padStart(2, '0')}.jpg`, sizes: '480x742', type: 'image/jpeg' }] });
+    artwork: [{ src: `covers/${String(tek.m).padStart(2, '0')}.jpg`, sizes: '320x495', type: 'image/jpeg' }] });
   navigator.mediaSession.setActionHandler('seekbackward', () => $('nazad15').click());
   navigator.mediaSession.setActionHandler('seekforward', () => $('napred15').click()); }
 

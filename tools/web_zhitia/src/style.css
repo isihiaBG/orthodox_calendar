@@ -87,35 +87,40 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 18px 160px; }
 .uvod p { color: var(--muted); margin: 0 auto; font-size: 16.5px; max-width: 460px; line-height: 1.6; }
 
 /* cover-flow — огледално на lib/cover_flow.dart */
-/* Сцената: осветен център, който потъмнява към краищата, и под, на който падат отраженията
-   (автора: „лек фон, имитиращ пространство“). Краищата се стопяват (mask). */
-.cf { --w: clamp(150px, 42vw, 212px); --pod: calc(18px + var(--w) * 1.547);
-  /* хоризонтът — на една трета от долния край на книгата (автора), не точно под нея */
-  --hor: calc(18px + var(--w) * 1.547 * .667);
-  position: relative; height: calc(var(--pod) + clamp(56px, 16vw, 96px)); perspective: 1000px; perspective-origin: 50% 40%;
-  margin: 30px calc(50% - 50vw) 0; width: 100vw; overflow: hidden; touch-action: pan-y; /* през целия екран — без ръбове отстрани */ user-select: none; -webkit-user-select: none; cursor: grab; outline: none;
-  /* горе и долу — без граница: и двата края се стопяват във фона */
+/* Сцената: осветен център и под (автора: „лек фон, имитиращ пространство“), хоризонтът на 1/3 от
+   долния край на книгата; горе и долу краищата преливат във фона.
+   ⚠ БЪРЗИНА (автора, 02.01.2027: „бавно и насечено“ на телефона): без box-reflect, без mask-image,
+   без големи меки сенки — всеки кадър прерисуваше 12 корици през тях. Краищата отстрани — две
+   неподвижни преливки (.cf-s) над сцената; сянката на задните — opacity на дете (само композиране).
+   РАЗМЕРЪТ — и по ВИСОЧИНАТА (хоризонтален телефон): корицата е не по-висока от екрана без лентата. */
+.cf { --w: max(96px, min(36vw, 188px, calc((100vh - 170px) * .6)));
+  --w: max(96px, min(36vw, 188px, calc((100svh - 170px) * .6)));
+  --pod: calc(16px + var(--w) * 1.547);
+  --hor: calc(16px + var(--w) * 1.547 * .667);
+  position: relative; height: calc(var(--pod) + clamp(34px, 9vw, 64px)); perspective: 1000px; perspective-origin: 50% 40%;
+  margin: 24px calc(50% - 50vw) 0; width: 100vw; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; outline: none;
   background:
     radial-gradient(60% 70% at 50% 40%, var(--scena-svet), transparent 70%),
     linear-gradient(180deg, var(--bg) 0%, var(--scena-gore) 32%, var(--scena-sreda) var(--hor), var(--pod-gore) var(--hor),
-      color-mix(in srgb, var(--pod-gore) 55%, var(--bg)) calc(var(--pod) + 10px), var(--bg) 100%);
-  -webkit-mask-image: linear-gradient(90deg, transparent, rgba(0,0,0,.35) 8%, rgba(0,0,0,.8) 18%, #000 28%, #000 72%, rgba(0,0,0,.8) 82%, rgba(0,0,0,.35) 92%, transparent);
-          mask-image: linear-gradient(90deg, transparent, rgba(0,0,0,.35) 8%, rgba(0,0,0,.8) 18%, #000 28%, #000 72%, rgba(0,0,0,.8) 82%, rgba(0,0,0,.35) 92%, transparent); }
+      color-mix(in srgb, var(--pod-gore) 55%, var(--bg)) calc(var(--pod) + 8px), var(--bg) 100%); }
 .cf::after { content: ''; position: absolute; left: 0; right: 0; top: var(--hor); height: 1px; pointer-events: none;
   background: linear-gradient(90deg, transparent, var(--pod-liniq) 30%, var(--pod-liniq) 70%, transparent); }
 .cf:active { cursor: grabbing; }
-.cf::before { content: ''; position: absolute; left: 50%; top: var(--pod); width: calc(var(--w) * 2.2); height: 40px; transform: translate(-50%, -50%);
+.cf::before { content: ''; position: absolute; left: 50%; top: var(--pod); width: calc(var(--w) * 2.2); height: 34px; transform: translate(-50%, -50%);
   background: radial-gradient(closest-side, var(--pod-sianka), transparent); pointer-events: none; }
-.cf-k { position: absolute; left: 50%; top: 18px; width: var(--w); aspect-ratio: 479/741; margin-left: calc(var(--w) / -2);
-  border-radius: 3px 6px 6px 3px; background: #1a1a1a center/cover no-repeat; box-shadow: var(--shadow);
-  -webkit-box-reflect: below 2px linear-gradient(transparent 78%, rgba(255,255,255,.14)); will-change: transform; }
-.cf-k::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: #05090c; opacity: var(--tm, 0); pointer-events: none; }
+.cf-s { position: absolute; top: 0; bottom: 0; width: 26%; z-index: 200; pointer-events: none; }
+.cf-s.l { left: 0; background: linear-gradient(90deg, var(--bg), color-mix(in srgb, var(--bg) 60%, transparent) 35%, transparent); }
+.cf-s.r { right: 0; background: linear-gradient(270deg, var(--bg), color-mix(in srgb, var(--bg) 60%, transparent) 35%, transparent); }
+.cf-k { position: absolute; left: 50%; top: 16px; width: var(--w); aspect-ratio: 479/741; margin-left: calc(var(--w) / -2);
+  border-radius: 3px 6px 6px 3px; background: #1a1a1a center/cover no-repeat; box-shadow: 0 8px 14px -6px rgba(0,0,0,.45);
+  will-change: transform; backface-visibility: hidden; contain: layout paint; }
+.cf-k .sn { position: absolute; inset: 0; border-radius: inherit; background: #05090c; opacity: 0; pointer-events: none; }
 /* празен месец — без посивяване (автора: „кориците избледняха“); значката „скоро“ стига */
 .cf-k .bel { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); white-space: nowrap; font-size: 12px; letter-spacing: .05em;
   padding: 3px 10px 3px 8px; border-radius: 20px; background: rgba(10,16,21,.8); color: #E2C47E; border: 1px solid rgba(226,196,126,.3);
   display: inline-flex; align-items: center; gap: 5px; z-index: 1; }
 .cf-k .bel svg { width: 12px; height: 12px; fill: currentColor; }
-.cf-ime { text-align: center; margin: 0; min-height: 3.6em; }
+.cf-ime { text-align: center; margin: 6px 0 0; min-height: 3.6em; }
 .cf-ime b { display: block; font-family: Tamburin, Charis, serif; font-weight: 400; font-size: 30px; line-height: 1.1; color: var(--ink); }
 .cf-ime small { display: block; color: var(--muted); font-size: 14px; margin-top: 4px; font-style: italic; }
 
@@ -270,3 +275,12 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 18px 160px; }
 a.chip { text-decoration: none; }
 .ms-leg a { display: inline-flex; align-items: center; gap: 8px; color: var(--gold); text-decoration: none; }
 .ms-leg a:hover { text-decoration: underline; }
+/* нисък екран (хоризонтален телефон): уводът — само заглавието, за да се виждат кориците */
+@media (max-height: 540px) and (orientation: landscape) {
+  .uvod { margin-top: 10px; }
+  .nad, .uvod p, .uvod .ornament { display: none; }
+  .uvod h1 { font-size: 34px; display: flex; align-items: baseline; justify-content: center; gap: 12px; flex-wrap: wrap; }
+  .uvod h1 span { display: inline; margin: 0; font-size: 18px; }
+  .cf { margin-top: 6px; }
+  .cf-ime { min-height: 0; }
+}
