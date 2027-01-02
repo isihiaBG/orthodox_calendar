@@ -1,7 +1,8 @@
 """Картинката за споделяне на НАЧАЛОТО — истинска снимка на сайта (cover-flow с отраженията),
 квадратна като изгледа на телефон, 1200×1200 (600×600 при двойна плътност) (автора, 02.01.2027: „нещо от сорта … по-компактна“).
 Пуска се СЛЕД build.py: вдига временен сървър върху docs/, снима с headless Chrome
-страница с добавен стил (без горната лента и списъка) и пише docs/zhitia/og/nachalo.jpg.
+страница с добавен стил (без горната лента и списъка) и пише snimka/nachalo.jpg
+(изворът; оттам build.py я слага в docs/zhitia/og/).
 """
 import http.server, subprocess, sys, threading, functools, time
 from pathlib import Path
@@ -46,12 +47,11 @@ def main():
             time.sleep(1)
         else:
             sys.exit('снимката остана празна — провери ръчно')
-        Image.open(png).convert('RGB').save(OUT / 'og' / 'nachalo.jpg', quality=86, optimize=True, progressive=True)
-        # Същата картинка — и иконата при „Добави към началния екран“ / на десктопа (автора).
-        im = Image.open(OUT / 'og' / 'nachalo.jpg')
-        for r in (180, 192, 512):
-            im.resize((r, r), Image.LANCZOS).save(OUT / f'ikona-{r}.png', optimize=True)
         import spodelyane
+        spodelyane.SNIMKA.parent.mkdir(exist_ok=True)
+        Image.open(png).convert('RGB').save(spodelyane.SNIMKA, quality=86, optimize=True, progressive=True)
+        # Същата картинка — и иконата при „Добави към началния екран“ / на десктопа (автора).
+        spodelyane.postavi_snimka(OUT)
         print('og/nachalo.jpg — снимка на сайта; ikona-180/192/512.png; v=%s (%d страници)' % spodelyane.obnovi_og(OUT))
     finally:
         srv.shutdown(); (OUT / '_og.html').unlink(missing_ok=True); png.unlink(missing_ok=True)

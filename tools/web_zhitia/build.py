@@ -36,6 +36,7 @@ def main():
     idx = json.loads((ROOT / 'assets/audio_index.json').read_text())['books']
     li = json.loads((ROOT / 'assets/lives_index.json').read_text())
     zaglavie = {(v['book'], v['href'].split('/')[-1].rsplit('.', 1)[0]): v['title'] for v in li.values()}
+    spodelyane.proveri_snimka()                        # ПРЕДИ триенето на docs/zhitia/
     if OUT.exists():
         shutil.rmtree(OUT)
     (OUT / 'data').mkdir(parents=True)
@@ -147,8 +148,7 @@ def main():
     for f in (OUT / 'og').glob('*.jpg'):
         if not f.name.startswith('nachalo'):
             f.unlink()
-    if not (OUT / 'og' / 'nachalo.jpg').exists():
-        spodelyane.nachalo(ROOT, OUT / 'og' / 'nachalo.jpg')
+    spodelyane.postavi_snimka(OUT)
     poZ = {z['id']: z for z in spisak}
     for f in sorted((OUT / 'tekst').glob('*/*.json')):
         id_ = f'{f.parent.name}/{f.stem}'; d = json.loads(f.read_text()); m = int(f.parent.name[6:])
