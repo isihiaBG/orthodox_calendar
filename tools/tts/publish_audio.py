@@ -132,6 +132,8 @@ def main():
     ap.add_argument('book')
     ap.add_argument('--dry-run', action='store_true')
     ap.add_argument('--force', action='store_true', help='качва всичко наново')
+    ap.add_argument('--otkliuchi', action='store_true',
+                    help='само добавя ОТКЛЮЧЕНИ копия (.mp3/.json/.opus) на вече качените части')
     a = ap.parse_args()
     out = HERE / 'out' / a.book
     tag = f'{a.book}-audio-v1'
@@ -173,6 +175,9 @@ def main():
             if m.ok:
                 old = m.json().get('parts', {})
 
+    if a.otkliuchi:
+        otkliuchi(a, parts, old, assets, rel, hd, out)
+        return
     todo = [p for p, x in parts.items() if a.force or old.get(p, {}).get('v') != x['v']]
     todo_low = [p for p, x in parts.items() if a.force or old.get(p, {}).get('lv') != x['lv']]
     print(f'за качване: {len(todo)} — {", ".join(todo) or "нищо"}')
@@ -232,15 +237,19 @@ def main():
     for p in parts:
         if p not in todo and p not in todo_low:
             continue
+        # ⚠ И ОТКЛЮЧЕНО копие до шифрованото (автора, 02.01.2027: уеб сайтът; етап 1 от
+        # отключването — старите приложения теглят само `…x` и не го забелязват).
         if p in todo:
             for ext in ('mp3', 'json'):
                 name = f'{p}.{ext}x'
                 upload(name, keystream_xor((out / f'{p}.{ext}').read_bytes(), name),
                        'application/octet-stream')
+                upload(f'{p}.{ext}', (out / f'{p}.{ext}').read_bytes(), CTYPE[ext])
         if p in todo_low:
             name = f'{p}.opusx'
             upload(name, keystream_xor((out / f'{p}.opus').read_bytes(), name),
                    'application/octet-stream')
+            upload(f'{p}.opus', (out / f'{p}.opus').read_bytes(), CTYPE['opus'])
         cur[p] = parts[p]
         upload(f'{a.book}.json', json.dumps({'parts': cur}, ensure_ascii=False).encode(),
                'application/json')
@@ -261,6 +270,43 @@ def main():
     upload(f'{a.book}.json', json.dumps({'parts': cur}, ensure_ascii=False).encode(),
            'application/json')
     update_index(hd, a.book, tag, cur)
+
+
+CTYPE = {'mp3': 'audio/mpeg', 'json': 'application/json', 'opus': 'audio/ogg'}
+
+
+def otkliuchi(a, parts, old, assets, rel, hd, out):
+    """Етап 1 от отключването (автора, 02.01.2027): до всяко `…x` в изданието — отключено
+    копие. Качва се САМО ако местният файл е точно каченият (отпечатъкът в манифеста);
+    иначе — спира: отключеното трябва да е същият звук, който приложението тегли."""
+    up = rel['upload_url'].split('{')[0]
+    for p, x in parts.items():
+        o = old.get(p)
+        if not o:
+            print(f'  {p}: не е качена — пропуснах'); continue
+        for ext, kl in (('mp3', 'v'), ('json', 'v'), ('opus', 'lv')):
+            if o.get(kl) != x[kl]:
+                sys.exit(f'{p}: местният {ext} не е каченият ({x[kl]} ≠ {o.get(kl)}) — първо качи новото')
+        for ext in ('mp3', 'json', 'opus'):
+            name = f'{p}.{ext}'
+            if name in assets:
+                continue
+            if a.dry_run:
+                print(f'  би качил {name}'); continue
+            data = (out / name).read_bytes()
+            for attempt in range(4):
+                try:
+                    r = requests.post(up, params={'name': name}, data=data, timeout=1800,
+                                      headers={**hd, 'Content-Type': CTYPE[ext]})
+                    if (r.status_code == 408 or r.status_code >= 500) and attempt < 3:
+                        time.sleep(30); continue
+                    r.raise_for_status(); break
+                except (requests.exceptions.ConnectionError, requests.exceptions.Timeout):
+                    if attempt == 3:
+                        raise
+                    time.sleep(10)
+            print(f'  ↑ {name} ({len(data) // 1024} KB)', flush=True)
+    print('отключени копия: готово')
 
 
 def update_index(hd, book, tag, parts):

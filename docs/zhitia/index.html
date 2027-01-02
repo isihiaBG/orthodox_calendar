@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Жития и слова за слушане — Православен календар</title>
+<meta name="description" content="Жития на светиите и слова от „Жития на светиите“ на свт. Димитрий Ростовски — за четене и слушане, с осветяване на четения текст.">
+<meta property="og:title" content="Жития и слова за слушане">
+<meta property="og:description" content="Жития на светиите и слова — за четене и слушане, с осветяване на четения текст.">
+<meta property="og:image" content="https://isihiabg.github.io/orthodox_calendar/icon.png">
+<meta name="theme-color" content="#F2E7CF">
+<link rel="icon" href="../favicon.png">
+<link rel="stylesheet" href="style.css">
+<script>
+  // Темата и шрифтът — преди рисуването, за да няма премигване.
+  try {
+    const t = localStorage.getItem('zh_tema'); if (t) document.documentElement.dataset.tema = t;
+    const f = localStorage.getItem('zh_shrift'); if (f) document.documentElement.style.setProperty('--fs', f);
+  } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#glavno">Към съдържанието</a>
+<header class="gore">
+  <div class="gore-in">
+    <a class="marka" href="#/" aria-label="Жития и слова — начало">
+      <img src="../icon.png" alt="" width="34" height="34">
+      <span><b>Жития и слова</b><small>Православен календар</small></span>
+    </a>
+    <div class="kontroli">
+      <div class="shr" role="group" aria-label="Размер на шрифта">
+        <button type="button" id="fMinus" aria-label="По-малък шрифт"><span class="a1">А</span></button>
+        <button type="button" id="fPlus" aria-label="По-голям шрифт"><span class="a2">А</span></button>
+      </div>
+      <button type="button" class="ikb" id="tema" aria-label="Смени светлата и тъмната тема">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
+      </button>
+      <a class="svali" href="../">Свали приложението</a>
+    </div>
+  </div>
+</header>
+
+<main id="glavno">
+  <section id="nachalo" hidden>
+    <div class="uvod">
+      <p class="nad">Свт. Димитрий Ростовски</p>
+      <h1>Жития на светиите<span>и слова за слушане</span></h1>
+      <div class="ornament" aria-hidden="true"><i></i><svg viewBox="0 0 24 24"><path d="M11 2h2v5h4v2h-4v13h-2V9H7V7h4z"/></svg><i></i></div>
+      <p>Избери месец или четиво. Докато слушаш, четеното изречение се осветява и текстът сам върви след гласа.</p>
+    </div>
+    <div class="cf" id="cf" role="listbox" aria-label="Месеците на „Жития на светиите“" tabindex="0"></div>
+    <p class="cf-ime" id="cfIme" aria-live="polite"></p>
+    <div class="spisak-gore">
+      <h2 id="spZagl">Всички записи</h2>
+      <button type="button" class="chip" id="vsichki" hidden>Покажи всички</button>
+    </div>
+    <ol class="spisak" id="spisak"></ol>
+    <aside class="app-kutia">
+      <img src="../icon.png" alt="" width="56" height="56">
+      <div><h2>Приложението „Православен календар“</h2>
+      <p>Календар с жития, четива, пости, Библия и Молитвослов — и всички тези записи, свалени в телефона за слушане без мрежа.</p>
+      <a class="buton" href="../">Към страницата за сваляне</a></div>
+    </aside>
+    <p class="podnojie">Текстът — „Жития на светиите“ на свт. Димитрий Ростовски, на български.<br>Записите са същите, които се свалят в приложението.</p>
+  </section>
+
+  <section id="chetivo" hidden>
+    <div class="ch-in">
+      <nav class="ch-nav"><a href="#/" class="nazad">← Всички записи</a>
+        <button type="button" class="chip" id="spodeli"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16a3 3 0 0 0-2.4 1.2l-6.7-3.4a3 3 0 0 0 0-1.6l6.7-3.4A3 3 0 1 0 15 7l-6.7 3.4a3 3 0 1 0 0 3.2L15 17a3 3 0 1 0 3-1z"/></svg>Сподели</button></nav>
+      <header class="ch-glava"><p class="ch-vid" id="chVid"></p>
+      <h1 id="chZagl"></h1>
+      <p class="ch-pamet" id="chPamet"></p>
+      <div class="ornament" aria-hidden="true"><i></i><svg viewBox="0 0 24 24"><path d="M11 2h2v5h4v2h-4v13h-2V9H7V7h4z"/></svg><i></i></div></header>
+      <article class="tekst" id="tekst"></article>
+      <p class="kraj-nav" id="krajNav"></p>
+    </div>
+    <aside class="strana" aria-label="Другите записи"><h2>Записи</h2><ol class="spisak malak" id="strSpisak"></ol></aside>
+  </section>
+  <p id="greshka" class="greshka" hidden></p>
+</main>
+
+<div class="pleyar" id="pleyar" hidden>
+  <div class="pl-in">
+    <span class="pl-prazno"></span>
+    <button type="button" class="pl-b" id="nazad15" aria-label="15 секунди назад">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2L7 6l5 4V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></svg><span>15</span></button>
+    <button type="button" class="pl-glav" id="pusni" aria-label="Пусни">
+      <svg viewBox="0 0 24 24" aria-hidden="true" id="ikPusni"><path d="M8 5v14l11-7z"/></svg></button>
+    <button type="button" class="pl-b" id="napred15" aria-label="15 секунди напред">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2l5 4-5 4V7a6 6 0 1 0 6 6h2a8 8 0 1 1-8-8z"/></svg><span>15</span></button>
+    <div class="pl-lenta">
+      <input type="range" id="lenta" min="0" max="1000" value="0" step="1" aria-label="Къде е записът">
+      <div class="pl-vreme"><span id="vTek">0:00</span><span id="pZagl" class="pl-zagl"></span><span id="vObshto">0:00</span></div>
+    </div>
+    <button type="button" class="pl-sk" id="skorost" aria-label="Скорост на четене">1×</button>
+  </div>
+  <button type="button" class="kam-chet" id="kamChet" hidden>↧ Към четеното</button>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<audio id="zvuk" preload="metadata"></audio>
+<script src="app.js"></script>
+</body>
+</html>

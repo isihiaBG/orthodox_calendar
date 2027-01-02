@@ -1,0 +1,244 @@
+// „Жития и слова — за слушане“ (02.01.2027). Без рамки и без сглобяване: spisak.json + data/<книга>/<част>.json
+// (копирани от build.py) и звукът — отключеното копие в изданието на GitHub.
+// Адресите: #/                 — началото (cover-flow + всички записи)
+//           #/m/06             — само месец юни
+//           #/zhitia06/index_split_536         — четивото
+//           #/zhitia06/index_split_536/42      — …от изречение 42 (за споделяне на място)
+'use strict';
+const $ = (id) => document.getElementById(id);
+const MES = ['Януари', 'Февруари', 'Март', 'Април', 'Май', 'Юни', 'Юли', 'Август', 'Септември', 'Октомври', 'Ноември', 'Декември'];
+const IK_PUSNI = '<path d="M8 5v14l11-7z"/>', IK_PAUZA = '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>';
+const zvuk = $('zvuk');
+let SPISAK = [], tek = null, sents = [], spanove = [], aktivno = -1, sledi = true, avtoSkrol = 0;
+
+const vreme = (s) => { s = Math.max(0, Math.floor(s || 0)); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, c = String(s % 60).padStart(2, '0');
+  return h ? `${h}:${String(m).padStart(2, '0')}:${c}` : `${m}:${c}`; };
+const dalgo = (s) => { const m = Math.round(s / 60); return m < 60 ? `${m} мин.` : `${Math.floor(m / 60)} ч. ${m % 60} мин.`; };
+const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+function toast(t) { const x = $('toast'); x.textContent = t; x.classList.add('vid'); clearTimeout(toast.t); toast.t = setTimeout(() => x.classList.remove('vid'), 2200); }
+function greshka(t) { for (const s of ['nachalo', 'chetivo']) $(s).hidden = true; const g = $('greshka'); g.hidden = false; g.textContent = t; }
+
+// ── тема и шрифт (помнят се) ──────────────────────────────────────────
+const koren = document.documentElement;
+function tekushtaTema() { return koren.dataset.tema === 'tamna' ? 'tamna' : 'svetla'; }
+function slojiTema(t) { koren.dataset.tema = t; try { localStorage.setItem('zh_tema', t); } catch (e) {}
+  document.querySelector('meta[name=theme-color]').content = t === 'svetla' ? '#F2E7CF' : '#0D161D'; }
+$('tema').onclick = () => slojiTema(tekushtaTema() === 'svetla' ? 'tamna' : 'svetla');
+function shrift(d) {
+  const sega = parseFloat(getComputedStyle(koren).getPropertyValue('--fs')) || 19;
+  const n = Math.min(30, Math.max(14, sega + d));
+  // Мястото на четене остава на място при смяна на размера.
+  const kotva = spanove[aktivno] || nayBlizko();
+  const predi = kotva ? kotva.getBoundingClientRect().top : 0;
+  koren.style.setProperty('--fs', n + 'px'); try { localStorage.setItem('zh_shrift', n + 'px'); } catch (e) {}
+  if (kotva) scrollBy(0, kotva.getBoundingClientRect().top - predi);
+  toast(`Шрифт ${n}`);
+}
+$('fMinus').onclick = () => shrift(-1); $('fPlus').onclick = () => shrift(1);
+function nayBlizko() { for (const s of spanove) if (s.getBoundingClientRect().bottom > 90) return s; return null; }
+
+// ── cover-flow (огледално на lib/cover_flow.dart) ─────────────────────
+let cfPoz = 0, cfCel = 0, cfKarti = [], cfRaf = 0, cfIzbran = null;
+function cfStroi() {
+  const cf = $('cf'); cf.textContent = '';
+  const broi = (m) => SPISAK.filter((z) => z.m === m).length;
+  cfKarti = MES.map((ime, i) => {
+    const k = el('div', 'cf-k'); const n = broi(i + 1);
+    k.style.backgroundImage = `url(covers/${String(i + 1).padStart(2, '0')}.jpg)`;
+    k.setAttribute('role', 'option'); k.setAttribute('aria-label', `${ime}: ${n ? n + ' за слушане' : 'още няма записи'}`);
+    if (!n) k.classList.add('prazen');
+    const bel = el('span', 'bel'); if (n) bel.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-9 9v6a3 3 0 0 0 3 3h2v-8H5v-1a7 7 0 0 1 14 0v1h-3v8h2a3 3 0 0 0 3-3v-6a9 9 0 0 0-9-9z"/></svg>';
+    bel.append(n ? String(n) : 'скоро'); k.append(bel);
+    k.onclick = () => { if (Math.round(cfPoz) === i) izberiMesec(i + 1); else cfKam(i); };
+    cf.append(k); return k;
+  });
+  // Начало: първият месец със записи от днешния нататък.
+  const dnes = new Date().getMonth();
+  let start = dnes; for (let d = 0; d < 12; d++) if (broi(((dnes + d) % 12) + 1)) { start = (dnes + d) % 12; break; }
+  cfPoz = cfCel = start; cfRisuvai();
+  // Плъзгане — пръст и мишка; най-много една корица на жест (както в приложението).
+  let x0 = null, p0 = 0, t0 = 0, mrdnal = false;
+  cf.addEventListener('pointerdown', (e) => { x0 = e.clientX; p0 = cfPoz; t0 = performance.now(); mrdnal = false; });
+  addEventListener('pointermove', (e) => { if (x0 == null) return; const dx = e.clientX - x0; if (Math.abs(dx) > 6) mrdnal = true;
+    cfPoz = cfCel = Math.max(-0.4, Math.min(11.4, p0 - dx / (cfKarti[0].offsetWidth * 0.55))); cfRisuvai(); });
+  addEventListener('pointerup', (e) => { if (x0 == null) return; const dx = e.clientX - x0, bar = Math.abs(dx) / (performance.now() - t0) > 0.4;
+    x0 = null; let c = Math.round(cfPoz); if (bar && Math.round(cfPoz) === Math.round(p0)) c += dx < 0 ? 1 : -1; cfKam(c); });
+  cf.addEventListener('click', (e) => { if (mrdnal) { e.stopPropagation(); e.preventDefault(); } }, true);
+  cf.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') cfKam(Math.round(cfCel) + 1); else if (e.key === 'ArrowLeft') cfKam(Math.round(cfCel) - 1);
+    else if (e.key === 'Enter') izberiMesec(Math.round(cfCel) + 1); else return; e.preventDefault(); });
+  let koleloT = 0;
+  cf.addEventListener('wheel', (e) => { const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : 0; if (!d) return; e.preventDefault();
+    const s = performance.now(); if (s - koleloT < 260) return; koleloT = s; cfKam(Math.round(cfCel) + Math.sign(d)); }, { passive: false });
+}
+function cfKam(i) { cfCel = Math.max(0, Math.min(11, i)); cancelAnimationFrame(cfRaf); const krok = () => {
+  cfPoz += (cfCel - cfPoz) * 0.2; if (Math.abs(cfCel - cfPoz) < 0.002) cfPoz = cfCel; cfRisuvai(); if (cfPoz !== cfCel) cfRaf = requestAnimationFrame(krok); }; krok(); }
+function cfRisuvai() {
+  const w = cfKarti[0].offsetWidth || 160;
+  cfKarti.forEach((k, i) => {
+    const d = i - cfPoz, a = Math.abs(d), zn = Math.sign(d);
+    // Централната — с лице; съседните — завъртени навътре и застъпени.
+    const x = a < 1 ? d * w * 0.62 : zn * (w * 0.62 + (a - 1) * w * 0.3);
+    const ugal = -zn * Math.min(1, a) * 58, z = -Math.min(1, a) * w * 0.9 - Math.max(0, a - 1) * 8;
+    k.style.transform = `translateX(${x}px) translateZ(${z}px) rotateY(${ugal}deg)`;
+    k.style.zIndex = String(100 - Math.round(a * 10));
+    k.style.opacity = a > 5.5 ? '0' : '1'; k.style.setProperty('--tm', String(Math.min(0.55, a * 0.22)));
+    k.setAttribute('aria-selected', String(Math.round(cfPoz) === i));
+  });
+  const i = Math.max(0, Math.min(11, Math.round(cfPoz))), n = SPISAK.filter((z) => z.m === i + 1).length;
+  const ime = $('cfIme'); ime.textContent = ''; ime.append(el('b', '', MES[i]),
+    el('small', '', n ? `${n} ${n === 1 ? 'четиво' : 'четива'} за слушане` : 'още няма записи'));
+}
+function izberiMesec(m) { if (!SPISAK.some((z) => z.m === m)) { toast(`За ${MES[m - 1].toLowerCase()} още няма записи`); return; }
+  location.hash = `#/m/${String(m).padStart(2, '0')}`; }
+
+// ── списъкът ──────────────────────────────────────────────────────────
+const data = (z) => `${z.den % 100} ${MES[Math.floor(z.den / 100) - 1].toLowerCase()}`;
+function red(z, malak) {
+  const li = el('li', 'z'), a = el('a'); a.href = `#/${z.id}`;
+  if (!malak) { const ik = el('span', 'ik'); ik.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>'; a.append(ik); }
+  const sr = el('span'); sr.append(el('span', 'zg', z.title));
+  const md = el('span', 'md'); md.append(el('em', '', z.vid === 'slovo' ? 'слово' : 'житие'), data(z)); sr.append(md); a.append(sr);
+  a.append(el('span', 'dl', dalgo(z.dur)));
+  if (tek && tek.id === z.id) a.setAttribute('aria-current', 'page');
+  li.append(a); return li;
+}
+// Редовете — с месечни заглавия между тях.
+function napalni(ol, izb, malak) {
+  ol.textContent = ''; let m = 0;
+  if (!izb.length) ol.append(el('li', 'prazno', 'Тук още няма записи.'));
+  for (const z of izb) { if (z.m !== m) { m = z.m; ol.append(el('li', 'mes', MES[m - 1])); } ol.append(red(z, malak)); }
+}
+function pokaziSpisak(m) {
+  const izb = m ? SPISAK.filter((z) => z.m === m) : SPISAK;
+  const h = $('spZagl'); h.textContent = m ? MES[m - 1] : 'Всички записи';
+  h.append(el('small', '', `${izb.length} ${izb.length === 1 ? 'четиво' : 'четива'}`));
+  $('vsichki').hidden = !m;
+  napalni($('spisak'), izb, false);
+}
+$('vsichki').onclick = () => { location.hash = '#/'; };
+
+// ── четивото ──────────────────────────────────────────────────────────
+// Числата на бележките са залепени в текста („Нисийски760“) — тук бележките ги няма, махат се.
+function bezBelejki(s) { if (!s.n) return s.s; let t = s.s; for (const n of s.n) { const i = t.lastIndexOf(String(n)); if (i >= 0) t = t.slice(0, i) + t.slice(i + String(n).length); } return t; }
+
+async function otvori(id, otIzr) {
+  const z = SPISAK.find((x) => x.id === id);
+  if (!z) { greshka('Такова четиво няма. Може да е преместено — виж всички записи в началото.'); return; }
+  $('nachalo').hidden = true; $('greshka').hidden = true; $('chetivo').hidden = false;
+  if (!tek || tek.id !== id) {
+    $('chZagl').textContent = z.title; $('chPamet').textContent = z.pamet; $('chVid').textContent = z.vid === 'slovo' ? 'Слово' : 'Житие';
+    $('tekst').textContent = 'Зареждам…';
+    document.title = `${z.title} — Жития и слова`;
+    let d;
+    try { const r = await fetch(`data/${id}.json`); if (!r.ok) throw new Error(r.status); d = await r.json(); }
+    catch (e) { greshka('Текстът не се зареди. Провери връзката и опитай пак.'); return; }
+    tek = z; sents = d.sents; aktivno = -1;
+    risuvaiTekst(d.paras);
+    zvuk.src = z.audio; $('pZagl').textContent = z.title; $('pleyar').hidden = false;
+    $('vObshto').textContent = vreme(z.dur);
+    napalni($('strSpisak'), SPISAK, true);
+    const i = SPISAK.indexOf(z), kn = $('krajNav'); kn.textContent = '';
+    const vrazka = (x, nadpis, cls) => { const a = el('a', cls); a.href = `#/${x.id}`; a.append(el('small', '', nadpis), x.title); kn.append(a); };
+    if (i > 0) vrazka(SPISAK[i - 1], '← Предишно', '');
+    if (i < SPISAK.length - 1) vrazka(SPISAK[i + 1], 'Следващо →', 'sl');
+    scrollTo(0, 0);
+  }
+  if (otIzr != null && spanove[otIzr]) { zvuk.currentTime = sents[otIzr].t; osvetli(otIzr, true); }
+}
+function risuvaiTekst(paras) {
+  const t = $('tekst'); t.textContent = ''; spanove = [];
+  const poP = new Map(); sents.forEach((s, i) => { if (!poP.has(s.p)) poP.set(s.p, []); poP.get(s.p).push(i); });
+  let bukvica = true, zaglaviq = 0; // zaglaviq — скритите горни заглавия
+  [...poP.keys()].sort((a, b) => a - b).forEach((p) => {
+    const glava = paras[p] === 'head';
+    // Първите заглавия (името и паметта) вече са горе — тук не се повтарят, но изреченията им пак свирят.
+    const tx = poP.get(p).map((i) => sents[i].s).join(' ').trim();
+    const skrito = glava && bukvica && (tx === tek.title || tx === tek.pamet || zaglaviq === 0) && ++zaglaviq;
+    const e = el(glava ? 'h2' : 'p'); if (skrito) e.hidden = true;
+    if (!glava && bukvica) { e.className = 'bukvica'; bukvica = false; }
+    poP.get(p).forEach((i, k) => { const s = el('span', 's', bezBelejki(sents[i])); s.dataset.i = i; spanove[i] = s; if (k) e.append(' '); e.append(s); });
+    t.append(e);
+  });
+}
+$('tekst').addEventListener('click', (e) => { const s = e.target.closest('.s'); if (!s) return; const i = +s.dataset.i;
+  zvuk.currentTime = sents[i].t; osvetli(i); sledi = true; $('kamChet').hidden = true; zvuk.play().catch(() => {}); });
+
+// Кое изречение се чете — от времето на звука (двоично търсене, като AudioChapter.sentenceAt).
+function izrechenieV(t) { let lo = 0, hi = sents.length - 1, r = -1;
+  while (lo <= hi) { const m = (lo + hi) >> 1; if (sents[m].t <= t + 0.05) { r = m; lo = m + 1; } else hi = m - 1; } return r; }
+function osvetli(i, vednaga) {
+  if (i === aktivno) return;
+  if (spanove[aktivno]) spanove[aktivno].classList.remove('sega');
+  aktivno = i; const s = spanove[i]; if (!s) return; s.classList.add('sega');
+  if (!sledi || s.closest('[hidden]')) return;
+  const r = s.getBoundingClientRect(), gore = 90, dolu = innerHeight - ($('pleyar').offsetHeight + 30);
+  if (r.top < gore || r.bottom > dolu) { avtoSkrol = performance.now();
+    scrollBy({ top: r.top - innerHeight * 0.32, behavior: vednaga ? 'auto' : 'smooth' }); }
+}
+// Човекът превърти сам — спираме да го следим и предлагаме връщане.
+function ruchno() { if (performance.now() - avtoSkrol < 900 || zvuk.paused || !tek) return; if (sledi) { sledi = false; $('kamChet').hidden = false; } }
+addEventListener('wheel', ruchno, { passive: true }); addEventListener('touchmove', ruchno, { passive: true });
+addEventListener('keydown', (e) => { if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'].includes(e.key) && e.target === document.body) ruchno(); });
+$('kamChet').onclick = () => { sledi = true; $('kamChet').hidden = true; const i = aktivno; aktivno = -1; osvetli(i); };
+
+// ── плейърът ──────────────────────────────────────────────────────────
+const lenta = $('lenta'); let vlachi = false;
+zvuk.addEventListener('timeupdate', () => { if (!vlachi && zvuk.duration) { lenta.value = String(Math.round(zvuk.currentTime / zvuk.duration * 1000)); lenta.style.setProperty('--p', lenta.value / 10 + '%'); }
+  $('vTek').textContent = vreme(zvuk.currentTime); const i = izrechenieV(zvuk.currentTime); if (i >= 0) osvetli(i); pametMqsto(); });
+zvuk.addEventListener('loadedmetadata', () => { $('vObshto').textContent = vreme(zvuk.duration); });
+zvuk.addEventListener('play', () => { $('ikPusni').innerHTML = IK_PAUZA; $('pusni').setAttribute('aria-label', 'Пауза'); medija(); });
+zvuk.addEventListener('pause', () => { $('ikPusni').innerHTML = IK_PUSNI; $('pusni').setAttribute('aria-label', 'Пусни'); });
+zvuk.addEventListener('error', () => { if (zvuk.src) toast('Записът не се зареди — провери връзката'); });
+zvuk.addEventListener('ended', () => { const i = SPISAK.indexOf(tek); try { localStorage.removeItem('zh_poz_' + tek.id); } catch (e) {}
+  if (i >= 0 && i < SPISAK.length - 1) toast(`Край. Следва: ${SPISAK[i + 1].title}`); });
+$('pusni').onclick = () => { if (zvuk.paused) { sledi = true; $('kamChet').hidden = true; zvuk.play().catch(() => toast('Записът не тръгна')); } else zvuk.pause(); };
+$('nazad15').onclick = () => { zvuk.currentTime = Math.max(0, zvuk.currentTime - 15); };
+$('napred15').onclick = () => { zvuk.currentTime = Math.min(zvuk.duration || 1e9, zvuk.currentTime + 15); };
+lenta.addEventListener('input', () => { vlachi = true; lenta.style.setProperty('--p', lenta.value / 10 + '%'); const t = lenta.value / 1000 * (zvuk.duration || tek?.dur || 0); $('vTek').textContent = vreme(t); });
+lenta.addEventListener('change', () => { vlachi = false; zvuk.currentTime = lenta.value / 1000 * (zvuk.duration || tek?.dur || 0); sledi = true; $('kamChet').hidden = true; });
+const SKOROSTI = [0.8, 0.9, 1, 1.1, 1.25, 1.5];
+$('skorost').onclick = () => { const i = (SKOROSTI.indexOf(zvuk.playbackRate) + 1) % SKOROSTI.length; zvuk.playbackRate = SKOROSTI[i];
+  $('skorost').textContent = `${SKOROSTI[i]}×`.replace('.', ','); try { localStorage.setItem('zh_skorost', String(SKOROSTI[i])); } catch (e) {} };
+try { const s = parseFloat(localStorage.getItem('zh_skorost')); if (SKOROSTI.includes(s)) { zvuk.playbackRate = s; zvuk.defaultPlaybackRate = s; $('skorost').textContent = `${s}×`.replace('.', ','); } } catch (e) {}
+// Интервал (пауза) — без да пречи на писане в полета.
+addEventListener('keydown', (e) => { if (e.code === 'Space' && tek && !$('chetivo').hidden && !/INPUT|BUTTON|A/.test(e.target.tagName)) { e.preventDefault(); $('pusni').click(); } });
+// Докъде е слушано — помни се за всяко четиво.
+let pametT = 0;
+function pametMqsto() { const s = performance.now(); if (s - pametT < 4000 || !tek || zvuk.currentTime < 5) return; pametT = s;
+  try { localStorage.setItem('zh_poz_' + tek.id, String(Math.floor(zvuk.currentTime))); } catch (e) {} }
+function medija() { if (!('mediaSession' in navigator) || !tek) return;
+  navigator.mediaSession.metadata = new MediaMetadata({ title: tek.title, artist: 'Жития на светиите', album: MES[tek.m - 1],
+    artwork: [{ src: `covers/${String(tek.m).padStart(2, '0')}.jpg`, sizes: '360x557', type: 'image/jpeg' }] });
+  navigator.mediaSession.setActionHandler('seekbackward', () => $('nazad15').click());
+  navigator.mediaSession.setActionHandler('seekforward', () => $('napred15').click()); }
+
+// ── споделяне ─────────────────────────────────────────────────────────
+$('spodeli').onclick = async () => {
+  if (!tek) return;
+  const otTuk = !zvuk.paused || zvuk.currentTime > 5;
+  const url = `${location.origin}${location.pathname}#/${tek.id}${otTuk && aktivno > 0 ? '/' + aktivno : ''}`;
+  try { if (navigator.share) { await navigator.share({ title: tek.title, text: `${tek.title} — за слушане`, url }); return; } } catch (e) { if (e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(url); toast(otTuk && aktivno > 0 ? 'Линкът (от това място) е копиран' : 'Линкът е копиран'); }
+  catch (e) { prompt('Копирай линка:', url); }
+};
+
+// ── пътищата ──────────────────────────────────────────────────────────
+function marshrut() {
+  const h = location.hash.replace(/^#\/?/, '');
+  const m = h.match(/^m\/(\d\d)$/), c = h.match(/^(zhitia\d\d\/[\w-]+)(?:\/(\d+))?$/);
+  if (c) { otvori(c[1], c[2] != null ? +c[2] : null).then(() => {
+    // Без място в линка — продължава оттам, докъдето е слушано.
+    if (c[2] == null && zvuk.currentTime < 1) { const p = +(localStorage.getItem('zh_poz_' + c[1]) || 0);
+      if (p > 5) { zvuk.currentTime = p; const i = izrechenieV(p); if (i >= 0) osvetli(i, true); toast('Продължаваш оттам, докъдето беше'); } } });
+    return; }
+  $('chetivo').hidden = true; $('greshka').hidden = true; $('nachalo').hidden = false;
+  document.title = 'Жития и слова за слушане — Православен календар';
+  pokaziSpisak(m ? +m[1] : null);
+  if (m) { cfKam(+m[1] - 1); $('spZagl').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+}
+addEventListener('hashchange', marshrut);
+addEventListener('resize', () => { if (cfKarti.length) cfRisuvai(); });
+
+fetch('spisak.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then((s) => { SPISAK = s; cfStroi(); marshrut(); })
+  .catch(() => greshka('Списъкът не се зареди. Провери връзката и опитай пак.'));
