@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Кръг 18: каченият запис на Теофил (v=cbced2444c5a) + шестте сменени изречения → out/zhitia06/ (v=07ba9f16cd1d).
-Не вика гласа и не прекодира: сменя само mp3 кадрите на шестте изречения (parcheta.bin, по krapka.json).
+"""Кръг 18: каченият запис на Теофил (v=cbced2444c5a) + седемте сменени изречения → out/zhitia06/ (v=8d49641fad47).
+Не вика гласа и не прекодира: сменя само mp3 кадрите на седемте изречения (parcheta.bin, по krapka.json).
 
     python3 tools/tts/review/teofil/lab/k18/gotovo.py      # после: python3 tools/tts/publish_audio.py zhitia06
 """

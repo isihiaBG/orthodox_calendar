@@ -1,9 +1,10 @@
 from sgl import *
 import hashlib,sys
+R=P+'old/index_split_536.json'   # json-ът на каченото, не вече обновеният в хранилището
 orig=open(P+'t/orig.mp3','rb').read(); st,F=frames(orig); js=open(R,'rb').read()
 print('отпечатък на каченото:',hashlib.sha1(orig+js).hexdigest()[:12])
 J=json.loads(js); S=J['sents']; B=1152; SR=44100
-IZ={39:('t/0_sega','t/1_ужа-си'),67:('b/0_sega','b2/9'),86:('v/0_sega','v/1'),140:('g/0_sega','g/1'),157:('d/0_sega','d/1'),182:('e/0_sega','e2/10')}
+IZ={39:('t/0_sega','t/1_ужа-си'),67:('b/0_sega','b2/9'),86:('v/0_sega','v/1'),140:('g/0_sega','g/1'),157:('d/0_sega','d/1'),182:('e/0_sega','e2/10'),245:('z/0','z/2')}
 def dec(f): return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f,'-af','pan=mono|c0=c0','-f','s16le','-'],capture_output=True,check=True).stdout,np.int16)
 def up(f): return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-f','s16le','-ar','24000','-ac','1','-i',P+f+'.pcm','-ar','44100','-f','f32le','-'],capture_output=True,check=True).stdout,np.float32).astype(float)*32768
 O=dec(P+'t/orig.mp3'); G=None; plan=[]
