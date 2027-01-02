@@ -125,7 +125,8 @@ class DmitrySlovoDay {
   final Slovo slovo;
 
   /// Гражданската дата тази година и църковната ѝ съответна.
-  final DateTime civil, church;
+  /// И двете са null за слово, чиято неделя тази година не се пада.
+  final DateTime? civil, church;
   const DmitrySlovoDay(this.slovo, this.civil, this.church);
 }
 
@@ -388,6 +389,21 @@ class LivesPlusDb {
           if (seen.add(sl.id)) out.add(DmitrySlovoDay(sl, d, church));
         }
       }
+    }
+    // Подвижните, чиито недели тази година остават извън 1.IX–31.VIII, идват
+    // накрая без дата, за да не липсват от тома (автора, 02.01.2027; както в
+    // сайта). Взимат се от `slova`, не от `slovo_days` — и слово без ден.
+    final vsichki = await db.rawQuery('''
+      SELECT id, title_bg, book FROM slova
+      WHERE book IN ('nepe', 'pril', 'vosk') ORDER BY id
+    ''');
+    for (final r in vsichki) {
+      final id = r['id'] as String;
+      if (!seen.add(id)) continue;
+      out.add(DmitrySlovoDay(
+          Slovo(id: id, title: r['title_bg'] as String, address: '', book: r['book'] as String),
+          null,
+          null));
     }
     return out;
   }

@@ -7,11 +7,14 @@
 // ⚠ Текстовете НЕ се дублират: томът е само СЪДЪРЖАНИЕ, а четивата са
 // същите, които дневният изглед показва в „Слова за деня" (lives_plus.db).
 // Подвижните (неделите, Триодът, Пентикостарът) стоят на мястото си в
-// ТАЗИ година — виж [LivesPlusDb.dmitryChronology].
+// ТАЗИ година — виж [LivesPlusDb.dmitryChronology]. Онези, които тази година
+// не се падат, са накрая, под свое заглавие и без дата (`church == null`).
 //
 // Отворено оттук, словото получава опашка „предишно / следващо" по същата
 // хронология, като в томовете; отворено от календара — не (указание на
 // потребителя: там то стои само, без съседи).
+
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -98,7 +101,9 @@ class _SlovaVolumeState extends State<SlovaVolume> {
   final ScrollController _scroll = ScrollController();
   final GlobalKey _lastKey = GlobalKey();
 
-  static const double _kHeadH = 52, _kRowH = 58;
+  static const double _kHeadH = 52, _kRowH = 58, _kNoteH = 110;
+  static const TextStyle _kTitle =
+      TextStyle(color: AppColors.textPrimary, fontSize: 16, height: 1.25);
 
   @override
   void initState() {
@@ -131,15 +136,27 @@ class _SlovaVolumeState extends State<SlovaVolume> {
     if (all == null || last == null) return;
     final i = all.indexWhere((e) => e.slovo.id == last);
     if (i < 0) return;
-    var months = 0;
-    int? m;
+    // ⚠ Височините се МЕРЯТ: почти всяко заглавие е на 2–4 реда и сметката по
+    // номинална височина изоставаше с хиляди пиксели — glideToRow се отказваше
+    // (към края на тома спираше още на юни). Хванато от slova_volume_test.dart.
+    final mq = MediaQuery.of(context);
+    final w = mq.size.width - mq.padding.horizontal - 112; // полетата, денят, стрелката
+    final tp = TextPainter(textDirection: TextDirection.ltr, textScaler: mq.textScaler);
+    final base = Theme.of(context).textTheme.bodyMedium ?? const TextStyle();
+    var y = 8.0;
+    int? m = -1;
     for (var k = 0; k <= i; k++) {
-      if (all[k].church.month != m) {
-        m = all[k].church.month;
-        months++;
+      if (all[k].church?.month != m) {
+        m = all[k].church?.month;
+        y += m == null ? _kNoteH : _kHeadH;
       }
+      if (k == i) break;
+      tp
+        ..text = TextSpan(text: all[k].slovo.title, style: base.merge(_kTitle))
+        ..layout(maxWidth: w);
+      y += math.max(_kRowH, tp.height + 22.5);
     }
-    final y = 8 + months * _kHeadH + i * _kRowH;
+    tp.dispose();
     WidgetsBinding.instance.addPostFrameCallback(
         (_) => glideToRow(_scroll, _lastKey, y, () => mounted));
   }
@@ -172,12 +189,12 @@ class _SlovaVolumeState extends State<SlovaVolume> {
     final all = _all;
     if (all == null) return const Center(child: CircularProgressIndicator());
     final rows = <Widget>[];
-    int? month;
+    int? month = -1;
     for (var i = 0; i < all.length; i++) {
       final e = all[i];
-      if (e.church.month != month) {
-        month = e.church.month;
-        rows.add(_monthHeader(month));
+      if (e.church?.month != month) {
+        month = e.church?.month;
+        rows.add(month == null ? _outsideHeader(all) : _monthHeader(month));
       }
       rows.add(_row(all, i));
     }
@@ -203,8 +220,33 @@ class _SlovaVolumeState extends State<SlovaVolume> {
                 letterSpacing: 1.0)),
       );
 
+  /// Заглавието и пояснението над словата, които тази година не се падат.
+  Widget _outsideHeader(List<DmitrySlovoDay> all) {
+    final first = all.first.church;
+    final y = first == null ? null : (first.month >= 9 ? first.year : first.year - 1);
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 24, 16, 10),
+      decoration: const BoxDecoration(
+          border: Border(bottom: BorderSide(color: AppColors.sectionDivider))),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Text('НЕ СЕ ПАДАТ ТАЗИ ЦЪРКОВНА ГОДИНА',
+            style: TextStyle(
+                color: AppColors.sectionTitle,
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 1.0)),
+        const SizedBox(height: 6),
+        Text(
+            '${y == null ? '' : 'Църковната година е от 1 септември $y до 31 август ${y + 1}. '}'
+            'Неделите на тези слова са подвижни и този път остават извън нея.',
+            style: const TextStyle(color: AppColors.textSecondary, fontSize: 13, height: 1.35)),
+      ]),
+    );
+  }
+
   Widget _row(List<DmitrySlovoDay> all, int i) {
     final e = all[i];
+    final church = e.church;
     final isLast = e.slovo.id == SlovaVolumeLast.value;
     return Material(
       key: isLast ? _lastKey : null,
@@ -224,11 +266,11 @@ class _SlovaVolumeState extends State<SlovaVolume> {
             // дребно под него. Църковната дата — по нея е и подредбата.
             SizedBox(
               width: 44,
-              child: Column(children: [
-                Text('${e.church.day}',
+              child: church == null ? null : Column(children: [
+                Text('${church.day}',
                     style: const TextStyle(
                         color: AppColors.textPrimary, fontSize: 18, height: 1.1)),
-                Text(_kShort[e.church.month - 1],
+                Text(_kShort[church.month - 1],
                     style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
               ]),
             ),
@@ -236,8 +278,7 @@ class _SlovaVolumeState extends State<SlovaVolume> {
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.only(top: 2),
-                child: Text(e.slovo.title,
-                    style: const TextStyle(color: AppColors.textPrimary, fontSize: 16, height: 1.25)),
+                child: Text(e.slovo.title, style: _kTitle),
               ),
             ),
             const SizedBox(width: 4),
