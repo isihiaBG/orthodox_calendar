@@ -145,7 +145,7 @@ def main():
     # картинката е ЕДНА за целия сайт: квадратната снимка на началото (og_snimka.py, автора 02.01.2027).
     (OUT / 'og').mkdir(exist_ok=True)
     for f in (OUT / 'og').glob('*.jpg'):
-        if f.name != 'nachalo.jpg':
+        if not f.name.startswith('nachalo'):
             f.unlink()
     if not (OUT / 'og' / 'nachalo.jpg').exists():
         spodelyane.nachalo(ROOT, OUT / 'og' / 'nachalo.jpg')

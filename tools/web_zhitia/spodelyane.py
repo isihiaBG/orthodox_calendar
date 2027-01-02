@@ -145,15 +145,19 @@ def stranica(izhod, id_, title, opis, img, zvuk):
 
 
 def obnovi_og(out):
-    """Отпечатък на картинката в адреса ѝ (og/nachalo.jpg?v=…) във ВСИЧКИ страници: Viber кешира
-    картинката по адрес и продължава да показва старата (автора, 02.01.2027). Пуска се от build.py
-    и от og_snimka.py — след всяка нова снимка."""
-    import hashlib, re
-    v = hashlib.md5((out / 'og' / 'nachalo.jpg').read_bytes()).hexdigest()[:10]
-    rx = re.compile(r'og/nachalo\.jpg(\?v=[0-9a-f]+)?')
+    """Отпечатъкът е В ИМЕТО на картинката (og/nachalo-<v>.jpg) във ВСИЧКИ страници: Viber кешира
+    картинката по адрес, а „?v=…“ явно пренебрегва — показваше старата (автора, 02.01.2027).
+    Пуска се от build.py и от og_snimka.py — след всяка нова снимка."""
+    import hashlib, re, shutil
+    src = out / 'og' / 'nachalo.jpg'
+    v = hashlib.md5(src.read_bytes()).hexdigest()[:10]
+    for f in (out / 'og').glob('nachalo-*.jpg'):
+        f.unlink()
+    shutil.copy2(src, out / 'og' / f'nachalo-{v}.jpg')
+    rx = re.compile(r'og/nachalo(-[0-9a-f]+)?\.jpg(\?v=[0-9a-f]+)?')
     n = 0
     for f in out.rglob('*.html'):
-        t = f.read_text(); u = rx.sub(f'og/nachalo.jpg?v={v}', t)
+        t = f.read_text(); u = rx.sub(f'og/nachalo-{v}.jpg', t)
         if u != t:
             f.write_text(u); n += 1
     return v, n
