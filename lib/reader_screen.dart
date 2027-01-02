@@ -2775,6 +2775,7 @@ class _ReaderScreenState extends State<ReaderScreen>
   // Завършекът: звън и пеене след житието (audio_prehod.dart). Тук
   // следващо четиво няма — преходът просто отзвучава.
   final AudioPrehod _prehod = AudioPrehod();
+  String get _prehodKey => 'life|${widget.texts.slug}';
   bool _prehodBegun = false;
   int _prehodRetries = 0;
 
@@ -2790,7 +2791,7 @@ class _ReaderScreenState extends State<ReaderScreen>
       }
       return;
     }
-    if (pb.position.value >= pb.readEnd - PrehodTiming.lead) {
+    if (pb.position.value >= prehodStart(_prehodKey, readEnd: pb.readEnd, phone: pb.isPhoneVoice)) {
       _prehodRetries = 0;
       _beginPrehod();
     }
@@ -2798,7 +2799,7 @@ class _ReaderScreenState extends State<ReaderScreen>
 
   void _beginPrehod() {
     _prehodBegun = true;
-    unawaited(_prehod.beginBed('life|${widget.texts.slug}'));
+    unawaited(_prehod.beginBed(_prehodKey));
   }
 
   /// Откъде почват тропарите и кондаците (-1 — няма).

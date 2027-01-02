@@ -1593,7 +1593,7 @@ class _BookReaderState extends State<BookReader>
     if (_prehodOn) {
       // Звънът влиза малко преди края на гласа (преди тропарите, ако те
       // не се четат).
-      if (t >= pb.readEnd - PrehodTiming.lead) {
+      if (t >= prehodStart(_prehodKey, readEnd: pb.readEnd, phone: pb.isPhoneVoice)) {
         _outroBegun = true;
         unawaited(_outro.beginBed(_prehodKey));
       }

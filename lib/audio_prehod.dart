@@ -25,6 +25,8 @@ class PrehodTiming {
   // 4 → 10 (автора, 22.12.2026): при 4 почваше „буквално при последните
   // думи“ — по-добре да е фон на последното (понякога и предпоследното) изречение.
   static const double lead = 10; // звънът влиза толкова преди края на гласа
+  // Теофил: толкова след „Амин“ — музиката в записа тъкмо е заглъхнала (−40 dB).
+  static const double afterMusic = 8.2;
   static const double fadeIn = 6; // звънът — от нищо до пълна сила
   static const double enter = 8; // пеенето влиза (от началото на звъна)
   static const double enterKlepalo = 9; // …след клепалото — малко по-късно
@@ -43,6 +45,7 @@ const int kPrehodPesen = 15;
 /// Кой звън и кое пеене за четиво [key] — ВИНАГИ едни и същи за едно
 /// четиво (както дудуците на беседите), а различни четива ги редуват.
 (int zvan, int pesen) prehodFor(String key) {
+  if (prehodSledMuzika(key)) return (7, 8); // едни и същи в тома и в дневния изглед
   // FNV-1a — стабилно между пусканията (String.hashCode не е).
   var h = 0x811c9dc5;
   for (final c in key.codeUnits) {
@@ -51,6 +54,20 @@ const int kPrehodPesen = 15;
   final n = h % (kPrehodZvan * kPrehodPesen);
   return (n % kPrehodZvan + 1, n ~/ kPrehodZvan % kPrehodPesen + 1);
 }
+
+/// „Повест за покаянието на Теофил" (23 юни) — единственото четиво със СВОЯ
+/// музика в записа: след „Амин" тя се надига и стихва за ~9 s. Камбаните под
+/// последните думи влизаха в конфликт с нея (автора, 02.01.2027).
+bool prehodSledMuzika(String key) =>
+    key == 'life|534' || (key.contains(' - 06(') && key.endsWith('/index_split_536.xhtml'));
+
+/// Кога влиза звънът (секунди в записа). Обикновено — [PrehodTiming.lead]
+/// преди края на гласа; при четиво със своя музика — след нея. Гласът на
+/// телефона [phone] няма музика, там е както навсякъде.
+double prehodStart(String key, {required double readEnd, required bool phone}) =>
+    prehodSledMuzika(key) && !phone
+        ? readEnd + PrehodTiming.afterMusic
+        : readEnd - PrehodTiming.lead;
 
 /// Силата на звъна в момент [t] от началото на прехода.
 double prehodZvanGain(double t, double enter, double total) {
