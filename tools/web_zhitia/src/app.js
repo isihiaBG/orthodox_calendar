@@ -22,7 +22,7 @@ function greshka(t) { for (const s of ['nachalo', 'chetivo']) $(s).hidden = true
 const koren = document.documentElement;
 function tekushtaTema() { return koren.dataset.tema === 'tamna' ? 'tamna' : 'svetla'; }
 function slojiTema(t) { koren.dataset.tema = t; try { localStorage.setItem('zh_tema', t); } catch (e) {}
-  document.querySelector('meta[name=theme-color]').content = t === 'svetla' ? '#F2E7CF' : '#0D161D'; }
+  document.querySelector('meta[name=theme-color]').content = t === 'svetla' ? '#F2E7CF' : '#17120D'; }
 $('tema').onclick = () => slojiTema(tekushtaTema() === 'svetla' ? 'tamna' : 'svetla');
 function shrift(d) {
   const sega = parseFloat(getComputedStyle(koren).getPropertyValue('--fs')) || 19;

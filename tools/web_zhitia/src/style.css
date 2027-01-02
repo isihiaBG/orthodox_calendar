@@ -1,6 +1,6 @@
 /* „Жития и слова — за слушане“ (02.01.2027).
-   Светлата тема (по подразбиране, автора) — топъл папирус без текстура; тъмната — нощното синьо на
-   иконата. Шрифтовете са на приложението: Charis SIL (текстът), Tamburin Modern (заглавията),
+   Светлата тема (по подразбиране, автора) — топъл папирус без текстура; тъмната — топло
+   тъмнокафяво (автора: „да не синее“). Шрифтовете са на приложението: Charis SIL (текстът), Tamburin Modern (заглавията),
    Bukvica (буквицата). Изящество чрез мярка: тънки златни черти, един орнамент (кръстът), разредка
    в малките надписи, спокойни сенки. Първо телефон; таблет и компютър — по ширината. */
 @font-face { font-family: Charis; src: url(../fonts/charis-regular.woff2) format('woff2'); font-weight: 400; font-display: swap; }
@@ -23,11 +23,12 @@
   color-scheme: light;
 }
 :root[data-tema=tamna] {
-  --bg: #0D161D; --bg2: #121E27; --bg3: #1A2934; --kart: #15222C;
-  --ink: #E9E3D6; --ink2: #C9C2B4; --muted: #8E98A6; --gold: #D9BC78; --gold2: #A88848; --wine: #B4485A; --wine-bt: #8C2433;
-  --line: rgba(217,188,120,.15); --line2: rgba(217,188,120,.3); --hl: rgba(217,188,120,.15); --hl-line: rgba(217,188,120,.55);
-  --shadow: 0 18px 40px -12px rgba(0,0,0,.65);
-  --scena-svet: rgba(217,188,120,.10); --scena-gore: #0A1218; --scena-sreda: #101C25; --pod-gore: #0B141A; --pod-dolu: #0D161D;
+  /* тъмна — топло кафяво, не синьо (автора) */
+  --bg: #17120D; --bg2: #1E1812; --bg3: #2A2219; --kart: #211A13;
+  --ink: #ECE3D2; --ink2: #CDC1AC; --muted: #9D8F7A; --gold: #D9BC78; --gold2: #A88848; --wine: #B4485A; --wine-bt: #8C2433;
+  --line: rgba(217,188,120,.14); --line2: rgba(217,188,120,.28); --hl: rgba(217,188,120,.15); --hl-line: rgba(217,188,120,.55);
+  --shadow: 0 18px 40px -12px rgba(0,0,0,.7);
+  --scena-svet: rgba(217,188,120,.10); --scena-gore: #140F0A; --scena-sreda: #1C160F; --pod-gore: #120E09; --pod-dolu: #17120D;
   --pod-liniq: rgba(217,188,120,.22); --pod-sianka: rgba(0,0,0,.6);
   color-scheme: dark;
 }
@@ -87,14 +88,18 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 18px 160px; }
 /* Сцената: осветен център, който потъмнява към краищата, и под, на който падат отраженията
    (автора: „лек фон, имитиращ пространство“). Краищата се стопяват (mask). */
 .cf { --w: clamp(150px, 42vw, 212px); --pod: calc(18px + var(--w) * 1.547);
+  /* хоризонтът — на една трета от долния край на книгата (автора), не точно под нея */
+  --hor: calc(18px + var(--w) * 1.547 * .667);
   position: relative; height: calc(var(--pod) + clamp(56px, 16vw, 96px)); perspective: 1000px; perspective-origin: 50% 40%;
   margin: 30px -18px 0; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; outline: none;
+  /* горе и долу — без граница: и двата края се стопяват във фона */
   background:
-    radial-gradient(60% 75% at 50% 42%, var(--scena-svet), transparent 70%),
-    linear-gradient(180deg, var(--bg) 0%, var(--scena-gore) 14%, var(--scena-sreda) calc(var(--pod) - 1px), var(--pod-gore) var(--pod), var(--pod-dolu) 100%);
+    radial-gradient(60% 70% at 50% 40%, var(--scena-svet), transparent 70%),
+    linear-gradient(180deg, var(--bg) 0%, var(--scena-gore) 32%, var(--scena-sreda) var(--hor), var(--pod-gore) var(--hor),
+      color-mix(in srgb, var(--pod-gore) 55%, var(--bg)) calc(var(--pod) + 10px), var(--bg) 100%);
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
           mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); }
-.cf::after { content: ''; position: absolute; left: 0; right: 0; top: var(--pod); height: 1px; pointer-events: none;
+.cf::after { content: ''; position: absolute; left: 0; right: 0; top: var(--hor); height: 1px; pointer-events: none;
   background: linear-gradient(90deg, transparent, var(--pod-liniq) 30%, var(--pod-liniq) 70%, transparent); }
 .cf:active { cursor: grabbing; }
 .cf::before { content: ''; position: absolute; left: 50%; top: var(--pod); width: calc(var(--w) * 2.2); height: 40px; transform: translate(-50%, -50%);
