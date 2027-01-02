@@ -320,3 +320,9 @@ a.chip { text-decoration: none; }
 .za-str h2 { font-family: Tamburin, Charis, serif; font-weight: 400; font-size: 28px; text-align: center; margin: 44px 0 20px; }
 .za-str .bukva { float: left; font-family: Bukvica, Charis, serif; font-size: 7.6em; line-height: .86; margin: .02em .06em -.05em 0; color: var(--wine); }
 .podnojie a { color: var(--gold); text-decoration: none; }
+
+/* „За приложението и сайта“ — в горната лента и в карето (автора, 02.01.2027: връзката само в дъното не се виждаше) */
+.ikb.za { text-decoration: none; }
+@media (max-width: 860px) { .ikb.zap.za { width: 40px; padding: 0; display: inline-grid; place-items: center; } .ikb.zap.za span { display: none; } }
+.buton.vtori { background: transparent; color: var(--gold); border: 1px solid currentColor; }
+@media (max-width: 860px) { body:not(.za) .svali { display: none; } }   /* няма място до „За нас“; има го в карето долу */
