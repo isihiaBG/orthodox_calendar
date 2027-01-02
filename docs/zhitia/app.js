@@ -101,6 +101,9 @@ function cfStroi() {
     cfPoz = cfCel = Math.max(-0.4, Math.min(TOM.length - 0.6, p0 - dx / (cfKarti[0].offsetWidth * 0.55))); cfRisuvai(); });
   addEventListener('pointerup', (e) => { if (x0 == null) return; const dx = e.clientX - x0, bar = Math.abs(dx) / (performance.now() - t0) > 0.4;
     x0 = null; let c = Math.round(cfPoz); if (bar && Math.round(cfPoz) === Math.round(p0)) c += dx < 0 ? 1 : -1; cfKam(c); });
+  // ⚠ Тръгне ли пръстът нагоре/надолу, браузърът взима жеста за скролване и праща pointercancel ВМЕСТО pointerup. Без
+  // това кориците оставаха между две, а следващото плъзгане — където и да е — ги влачеше (автора, 02.01.2027).
+  addEventListener('pointercancel', () => { if (x0 == null) return; x0 = null; cfKam(Math.round(p0)); });
   cf.addEventListener('click', (e) => { if (mrdnal) { e.stopPropagation(); e.preventDefault(); } }, true);
   cf.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') cfKam(Math.round(cfCel) + 1); else if (e.key === 'ArrowLeft') cfKam(Math.round(cfCel) - 1);
     else if (e.key === 'Enter') izberiMesec(TOM[Math.round(cfCel)]); else return; e.preventDefault(); });
