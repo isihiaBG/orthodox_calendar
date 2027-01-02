@@ -8,17 +8,20 @@ KONT={'s1':('изр. 55','после Калина: „– попита влъх�
 's3a':('изр. 62, първа част','после Калина: „– каза дяволът на влъхвата, –“'),
 's3b':('изр. 62–64, втора част','до „…ще получи поисканото.“'),
 's4':('изр. 68','после Калина: „– му рече той.“')}
-VID=[('сурово, от ElevenLabs',''),('темпо ×0,9 + реверберация','_t09'),('темпо ×0,8 + реверберация','_t08'),
-     ('×0,9, силна реверберация','_t09_r08'),('×0,9, много силна реверберация','_t09_r13'),('×0,9, огромна реверберация','_t09_r20')]   # нови — в края (ключовете стабилни)
+# Видовете 0–5 (кръг 1 на страницата) вече не се показват — оценките им остават в db.
+VID=[(None,'')]*8+[('×0,9, отек наполовина от първия (вид 2)','_t09_r018'),('×0,9, отек малко над половината от първия','_t09_r025')]
 cards=''
 for n,t in T.items():
     a,b=KONT[n]; rows=''
+    pok=0
     for vi,(lab,suf) in enumerate(VID):
+        if lab is None: continue
+        pok+=1
         f=f'{n}{suf}.mp3'
-        btn=(f'<div class="ctl"><button type="button" class="pl" data-f="{f}" aria-label="Пусни вид {vi+1}">▶</button>'
+        btn=(f'<div class="ctl"><button type="button" class="pl" data-f="{f}" aria-label="Пусни вид {pok}">▶</button>'
              f'<div class="sk"><button type="button" class="skb" data-d="-5" aria-label="5 секунди назад">−5</button>'
              f'<button type="button" class="skb" data-d="5" aria-label="5 секунди напред">+5</button></div></div>')
-        rows+=(f'<div class="row" data-id="sat_{n}_{vi}">{btn}<div class="tx"><span class="n">{vi+1}.</span> '
+        rows+=(f'<div class="row" data-id="sat_{n}_{vi}">{btn}<div class="tx"><span class="n">{pok}.</span> '
                f'<span class="x">{html.escape(lab)}</span></div>'
                f'<div class="fb"><button type="button" data-o="da">Става</button><button type="button" data-o="ne">Не става</button></div></div>')
     cards+=(f'<section class="card" data-w="sat_{n}"><h2>{html.escape(a)}</h2><p class="meta">{html.escape(b)}</p>'
@@ -66,7 +69,7 @@ button:focus-visible,input:focus-visible{{outline:2px solid var(--acc);outline-o
 <label class="f"><input type="checkbox" id="samo"> само неоценените реплики</label>
 <div id="db">Свързвам се за обратната връзка…</div></div></header>
 <main>
-<p class="lead">Глас №5 (Ancient Vampire Lord), ElevenLabs. Ударенията са сложени само на „отрече́“, както го отбеляза. Всяка реплика е в три вида: сурова, по-бавна (×0,9) с реверберация и още по-бавна (×0,8) с реверберация; височината не е пипана. ⚠ Поправено (02.01, 09:35): досега реверберацията не се прилагаше изобщо — видове 2–6 бяха само забавени. Сега отекът е истински; ако си оценил вид 2 или 3, чуй ги пак. Отбележи „Става“ на избрания вид и пиши в бележката, ако има грешно ударение.</p>
+<p class="lead">Глас №5 (Ancient Vampire Lord), ElevenLabs, темпо ×0,9 (височината не е пипана). По твоята бележка — отекът е наполовина от първия вид с реверберация; два вида за всяка реплика. Ударенията са сложени само на „отрече́“. Отбележи „Става“ на избрания вид и пиши в бележката, ако има грешно ударение.</p>
 {cards}
 </main>
 <audio id="a" preload="none"></audio>

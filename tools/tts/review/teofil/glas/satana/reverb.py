@@ -10,7 +10,9 @@ def dekod(f,t):
 def conv(x,h):
     n=1<<int(np.ceil(np.log2(len(x)+len(h)))); return np.fft.irfft(np.fft.rfft(x,n)*np.fft.rfft(h,n),n)[:len(x)+len(h)]
 rms=lambda a:np.sqrt((a**2).mean())
-VID={'_t09':(0.9,0.35),'_t08':(0.8,0.35),'_t09_r08':(0.9,0.7),'_t09_r13':(0.9,1.1),'_t09_r20':(0.9,1.7)}
+# 02.01 09:35 — _t09 (0.35), _t08, _t09_r08 (0.7), _r13 (1.1), _r20 (1.7); автора: „много силна — намали я двойно, по 2 варианта“
+# 09:37 — _t09_r035, _t09_r055; автора: „наполовина от първия вариант на реверберация“ (вид 2, 0.35)
+VID={'_t09_r018':(0.9,0.175),'_t09_r025':(0.9,0.25)}
 for n in json.load(open('tekst.json')):
     for suf,(t,k) in VID.items():
         x=dekod(f'{n}.mp3',t)
