@@ -19,8 +19,13 @@ const dalgo = (s) => { const m = Math.round(s / 60); return m < 60 ? `${m} ми�
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 function toast(t) { const x = $('toast'); x.textContent = t; x.classList.add('vid'); clearTimeout(toast.t); toast.t = setTimeout(() => x.classList.remove('vid'), 2200); }
 const SEKCII = ['nachalo', 'mesec', 'chetivo'];
-function pokazhi(id) { for (const s of SEKCII) $(s).hidden = s !== id; $('greshka').hidden = true; }
-function greshka(t) { for (const s of SEKCII) $(s).hidden = true; const g = $('greshka'); g.hidden = false; g.textContent = t; }
+function pokazhi(id) { for (const s of SEKCII) $(s).hidden = s !== id; $('greshka').hidden = true; plOpresni(); }
+function greshka(t) { for (const s of SEKCII) $(s).hidden = true; const g = $('greshka'); g.hidden = false; g.textContent = t; plOpresni(); }
+// Плейърът и кръглото копче „Слушай“ — едно от двете, изведено от (има ли запис, затворен ли е). Затвореното важи
+// и за следващите четива, докато човек не го отвори или не презареди страницата.
+let zatvoren = false, plMqsto = 0;                                   // plMqsto — докъде е бил записът при затварянето
+function plOpresni() { const ima = !!(tek && tek.audio); $('pleyar').hidden = !ima || zatvoren; $('pleyar').classList.remove('otiva');
+  $('slushai').hidden = !(ima && zatvoren && !$('chetivo').hidden); if (!ima || zatvoren) $('kamChet').hidden = true; }
 
 // ── тема и шрифт (помнят се) ──────────────────────────────────────────
 const koren = document.documentElement;
@@ -201,10 +206,11 @@ async function otvori(id, otIzr) {
     aktivno = -1; spanove = []; sents = [];
     if (z) {
       sents = d.sents; risuvaiTekst(d.paras);
-      zvuk.src = z.audio; $('pZagl').textContent = z.title; $('pleyar').hidden = false; $('vObshto').textContent = vreme(z.dur);
+      if (zatvoren) plMqsto = 0; else zvuk.src = z.audio;      // затворен плейър — записът не се закача
+      $('pZagl').textContent = z.title; plOpresni(); $('vObshto').textContent = vreme(z.dur);
     } else {
       // Без запис — само текстът; плейърът не се вижда (автора). Щом се качи запис — излиза сам.
-      zvuk.pause(); zvuk.removeAttribute('src'); zvuk.load(); $('pleyar').hidden = true; $('kamChet').hidden = true;
+      zvuk.pause(); zvuk.removeAttribute('src'); zvuk.load(); plOpresni();
       risuvaiSamoTekst(t.b);
     }
     napalni($('strSpisak'), SPISAK, true);
@@ -219,6 +225,7 @@ async function otvori(id, otIzr) {
     else vrazka(`#/m/${String(m).padStart(2, '0')}`, '← Съдържанието', MES[m - 1], '');
     scrollTo(0, 0);
   }
+  if (otIzr != null && zatvoren) otvoriPl();      // линк към място в записа — за слушане е
   if (otIzr != null && spanove[otIzr]) { zvuk.currentTime = sents[otIzr].t; osvetli(otIzr, true); }
 }
 function belejka(n) { const s = el('sup', 'bel', n); s.dataset.n = n; return s; }
@@ -292,14 +299,14 @@ document.addEventListener('click', (e) => {
 }, true);
 addEventListener('scroll', () => { kutia.hidden = true; }, { passive: true });
 
-$('tekst').addEventListener('click', (e) => { const s = e.target.closest('.s'); if (!s || !sents.length) return; const i = +s.dataset.i;
+$('tekst').addEventListener('click', (e) => { const s = e.target.closest('.s'); if (!s || !sents.length || zatvoren) return; const i = +s.dataset.i;
   zvuk.currentTime = sents[i].t; osvetli(i); sledi = true; $('kamChet').hidden = true; zvuk.play().catch(() => {}); });
 
 // Кое изречение се чете — от времето на звука (двоично търсене, като AudioChapter.sentenceAt).
 function izrechenieV(t) { let lo = 0, hi = sents.length - 1, r = -1;
   while (lo <= hi) { const m = (lo + hi) >> 1; if (sents[m].t <= t + 0.05) { r = m; lo = m + 1; } else hi = m - 1; } return r; }
 function osvetli(i, vednaga) {
-  if (i === aktivno) return;
+  if (i === aktivno || zatvoren) return;
   if (spanove[aktivno]) spanove[aktivno].classList.remove('sega');
   aktivno = i; const s = spanove[i]; if (!s) return; s.classList.add('sega');
   if (!sledi || s.closest('[hidden]')) return;
@@ -328,12 +335,28 @@ $('nazad15').onclick = () => { zvuk.currentTime = Math.max(0, zvuk.currentTime -
 $('napred15').onclick = () => { zvuk.currentTime = Math.min(zvuk.duration || 1e9, zvuk.currentTime + 15); };
 lenta.addEventListener('input', () => { vlachi = true; lenta.style.setProperty('--p', lenta.value / 10 + '%'); const t = lenta.value / 1000 * (zvuk.duration || tek?.dur || 0); $('vTek').textContent = vreme(t); });
 lenta.addEventListener('change', () => { vlachi = false; zvuk.currentTime = lenta.value / 1000 * (zvuk.duration || tek?.dur || 0); sledi = true; $('kamChet').hidden = true; });
+// × — спира и прибира плейъра (остава само текстът); кръглото копче го връща на същото място в записа.
+// ⚠ Записът се РАЗКАЧА, не само спира (автора): на пауза телефонът пак го държи в „острова“ и известията.
+$('plZatvori').onclick = () => { pametT = -1e9; pametMqsto(); plMqsto = zvuk.currentTime || 0;
+  if (spanove[aktivno]) spanove[aktivno].classList.remove('sega'); aktivno = -1; zatvoren = true; razkachi();
+  $('kamChet').hidden = true; $('slushai').hidden = false; $('pleyar').classList.add('otiva'); setTimeout(() => { if (zatvoren) plOpresni(); }, 340);
+  $('slushai').focus({ preventScroll: true }); };
+function razkachi() { zvuk.pause(); zvuk.removeAttribute('src'); zvuk.load();
+  if (!('mediaSession' in navigator)) return; const ms = navigator.mediaSession; ms.metadata = null;
+  try { ms.playbackState = 'none'; for (const d of ['seekbackward', 'seekforward']) ms.setActionHandler(d, null); } catch (e) {} }
+function otvoriPl() { zatvoren = false; plOpresni(); sledi = false;       // без превъртане — човекът е там, където чете
+  if (!tek || !tek.audio || zvuk.getAttribute('src')) return;
+  const p = plMqsto, kude = tek.audio; zvuk.src = kude; plMqsto = 0; $('vTek').textContent = vreme(p); $('vObshto').textContent = vreme(tek.dur);
+  const d = p / (tek.dur || 1) * 100; lenta.value = String(Math.round(d * 10)); lenta.style.setProperty('--p', d + '%');
+  if (p > 1) { const i = izrechenieV(p); if (i >= 0) osvetli(i); zvuk.currentTime = p;
+    zvuk.addEventListener('loadedmetadata', () => { if (zvuk.getAttribute('src') === kude && zvuk.currentTime < 1) zvuk.currentTime = p; }, { once: true }); } }
+$('slushai').onclick = () => { otvoriPl(); $('pusni').focus({ preventScroll: true }); toast('Докосни изречение, за да слушаш оттам'); };
 const SKOROSTI = [0.8, 0.9, 1, 1.1, 1.25, 1.5];
-$('skorost').onclick = () => { const i = (SKOROSTI.indexOf(zvuk.playbackRate) + 1) % SKOROSTI.length; zvuk.playbackRate = SKOROSTI[i];
+$('skorost').onclick = () => { const i = (SKOROSTI.indexOf(zvuk.playbackRate) + 1) % SKOROSTI.length; zvuk.playbackRate = zvuk.defaultPlaybackRate = SKOROSTI[i];
   $('skorost').textContent = `${SKOROSTI[i]}×`.replace('.', ','); try { localStorage.setItem('zh_skorost', String(SKOROSTI[i])); } catch (e) {} };
 try { const s = parseFloat(localStorage.getItem('zh_skorost')); if (SKOROSTI.includes(s)) { zvuk.playbackRate = s; zvuk.defaultPlaybackRate = s; $('skorost').textContent = `${s}×`.replace('.', ','); } } catch (e) {}
 // Интервал (пауза) — без да пречи на писане в полета.
-addEventListener('keydown', (e) => { if (e.code === 'Space' && tek && sents.length && !$('chetivo').hidden && !/INPUT|BUTTON|A/.test(e.target.tagName)) { e.preventDefault(); $('pusni').click(); } });
+addEventListener('keydown', (e) => { if (e.code === 'Space' && tek && sents.length && !zatvoren && !$('chetivo').hidden && !/INPUT|BUTTON|A/.test(e.target.tagName)) { e.preventDefault(); $('pusni').click(); } });
 // Докъде е слушано — помни се за всяко четиво.
 let pametT = 0;
 function pametMqsto() { const s = performance.now(); if (s - pametT < 4000 || !tek || zvuk.currentTime < 5) return; pametT = s;
@@ -395,7 +418,8 @@ function marshrut() {
   if (c) { otvori(c[1], c[2] != null ? +c[2] : null).then(() => {
     // Без място в линка — продължава оттам, докъдето е слушано.
     if (c[2] == null && zvuk.currentTime < 1) { const p = +(localStorage.getItem('zh_poz_' + c[1]) || 0);
-      if (p > 5) { zvuk.currentTime = p; const i = izrechenieV(p); if (i >= 0) osvetli(i, true); toast('Продължаваш оттам, докъдето беше'); } } });
+      if (p > 5 && zatvoren) plMqsto = p;
+      else if (p > 5) { zvuk.currentTime = p; const i = izrechenieV(p); if (i >= 0) osvetli(i, true); toast('Продължаваш оттам, докъдето беше'); } } });
     return; }
   if (m && +m[1] >= 1 && +m[1] <= 12) { pokaziMesec(+m[1]); return; }
   pokazhi('nachalo'); cfRisuvai();

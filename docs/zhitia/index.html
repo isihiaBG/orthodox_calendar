@@ -16,7 +16,7 @@
 <link rel="icon" href="../favicon.png">
 <link rel="apple-touch-icon" href="ikona-180.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=1850104092">
+<link rel="stylesheet" href="style.css?v=b0db98310f">
 <script>
   // Темата и шрифтът — преди рисуването, за да няма премигване.
   try {
@@ -105,7 +105,6 @@
 
 <div class="pleyar" id="pleyar" hidden>
   <div class="pl-in">
-    <span class="pl-prazno"></span>
     <button type="button" class="pl-b" id="nazad15" aria-label="15 секунди назад">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2L7 6l5 4V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></svg><span>15</span></button>
     <button type="button" class="pl-glav" id="pusni" aria-label="Пусни">
@@ -117,12 +116,16 @@
       <div class="pl-vreme"><span id="vTek">0:00</span><span id="pZagl" class="pl-zagl"></span><span id="vObshto">0:00</span></div>
     </div>
     <button type="button" class="pl-sk" id="skorost" aria-label="Скорост на четене">1×</button>
+    <button type="button" class="pl-x" id="plZatvori" aria-label="Затвори плейъра" title="Затвори плейъра">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></svg></button>
   </div>
   <button type="button" class="kam-chet" id="kamChet" hidden>↧ Към четеното</button>
 </div>
+<button type="button" class="slushai" id="slushai" aria-label="Слушай — отвори плейъра" title="Слушай" hidden>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-9 9v6a3 3 0 0 0 3 3h2v-8H5v-1a7 7 0 0 1 14 0v1h-3v8h2a3 3 0 0 0 3-3v-6a9 9 0 0 0-9-9z"/></svg></button>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <audio id="zvuk" preload="metadata"></audio>
-<script src="app.js?v=1850104092"></script>
-<script src="palec.js?v=1850104092"></script>
+<script src="app.js?v=b0db98310f"></script>
+<script src="palec.js?v=b0db98310f"></script>
 </body>
 </html>
