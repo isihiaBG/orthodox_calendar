@@ -2,11 +2,17 @@
 // (копирани от build.py) и звукът — отключеното копие в изданието на GitHub.
 // Адресите: #/                 — началото (cover-flow + всички записи)
 //           #/m/06             — само месец юни
+//           #/m/13             — томът „Слова и поучения“; #/slova/vosk-005 — слово от него
 //           #/zhitia06/index_split_536         — четивото
 //           #/zhitia06/index_split_536/42      — …от изречение 42 (за споделяне на място)
 'use strict';
 const $ = (id) => document.getElementById(id);
-const MES = ['Януари', 'Февруари', 'Март', 'Април', 'Май', 'Юни', 'Юли', 'Август', 'Септември', 'Октомври', 'Ноември', 'Декември'];
+const MES = ['Януари', 'Февруари', 'Март', 'Април', 'Май', 'Юни', 'Юли', 'Август', 'Септември', 'Октомври', 'Ноември', 'Декември', 'Слова и поучения'];
+// Томовете в cover-flow: 13 („Слова и поучения“) стои между август и септември, както в приложението — началото
+// на църковната година. Картата i е том TOM[i]; обратно — TOM.indexOf(m).
+const SLOVA = 13, TOM = [1, 2, 3, 4, 5, 6, 7, 8, SLOVA, 9, 10, 11, 12];
+const tomOt = (id) => id.startsWith('slova/') ? SLOVA : +id.slice(6, 8);
+const broiChetiva = (m, n) => n ? `${n} ${n === 1 ? 'четиво' : 'четива'} за слушане` : m === SLOVA ? 'свт. Димитрий Ростовски' : 'още няма записи';
 const IK_PUSNI = '<path d="M8 5v14l11-7z"/>', IK_PAUZA = '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>';
 const zvuk = $('zvuk');
 // Версията на сглобката (build.py) — в адресите на данните, за да не се чете стар кеш.
@@ -69,16 +75,16 @@ let cfPoz = 0, cfCel = 0, cfKarti = [], cfRaf = 0, cfIzbran = null;
 function cfStroi() {
   const cf = $('cf'); cf.textContent = '';
   const broi = (m) => SPISAK.filter((z) => z.m === m).length;
-  cfKarti = MES.map((ime, i) => {
-    const k = el('div', 'cf-k'); const n = broi(i + 1);
-    k.style.backgroundImage = `url(covers/${String(i + 1).padStart(2, '0')}.webp?v=${VER})`; // с вграденото отражение
-    k.setAttribute('role', 'option'); k.setAttribute('aria-label', `${ime}: ${n ? n + ' за слушане' : 'още няма записи'}`);
+  cfKarti = TOM.map((m, i) => { const ime = MES[m - 1];
+    const k = el('div', 'cf-k'); const n = broi(m);
+    k.style.backgroundImage = `url(covers/${String(m).padStart(2, '0')}.webp?v=${VER})`; // с вграденото отражение
+    k.setAttribute('role', 'option'); k.setAttribute('aria-label', `${ime}: ${broiChetiva(m, n)}`);
     if (!n) k.classList.add('prazen');
     const bel = el('span', 'bel'); if (n) bel.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-9 9v6a3 3 0 0 0 3 3h2v-8H5v-1a7 7 0 0 1 14 0v1h-3v8h2a3 3 0 0 0 3-3v-6a9 9 0 0 0-9-9z"/></svg>';
     // Без записи — без значка (автора: „скоро“ обърква).
     if (n) { bel.append(String(n)); k.append(bel); }
     k.append(el('span', 'fd'), el('span', 'sn'));
-    k.onclick = () => { if (Math.round(cfPoz) === i) izberiMesec(i + 1); else cfKam(i); };
+    k.onclick = () => { if (Math.round(cfPoz) === i) izberiMesec(m); else cfKam(i); };
     cf.append(k); return k;
   });
   cf.append(el('div', 'cf-s l'), el('div', 'cf-s r'));
@@ -87,33 +93,33 @@ function cfStroi() {
   if ('ResizeObserver' in window) new ResizeObserver(() => { if (cf.offsetWidth) cfRisuvai(); }).observe(cf);
   // Начало: текущият месец ПО СТАР СТИЛ (автора) — юлианската дата е с 13 дни назад (1900–2099).
   const start = new Date(Date.now() - 13 * 864e5).getMonth();
-  cfPoz = cfCel = start; cfRisuvai();
+  cfPoz = cfCel = TOM.indexOf(start + 1); cfRisuvai();
   // Плъзгане — пръст и мишка; най-много една корица на жест (както в приложението).
   let x0 = null, p0 = 0, t0 = 0, mrdnal = false;
   cf.addEventListener('pointerdown', (e) => { x0 = e.clientX; p0 = cfPoz; t0 = performance.now(); mrdnal = false; });
   addEventListener('pointermove', (e) => { if (x0 == null) return; const dx = e.clientX - x0; if (Math.abs(dx) > 6) mrdnal = true;
-    cfPoz = cfCel = Math.max(-0.4, Math.min(11.4, p0 - dx / (cfKarti[0].offsetWidth * 0.55))); cfRisuvai(); });
+    cfPoz = cfCel = Math.max(-0.4, Math.min(TOM.length - 0.6, p0 - dx / (cfKarti[0].offsetWidth * 0.55))); cfRisuvai(); });
   addEventListener('pointerup', (e) => { if (x0 == null) return; const dx = e.clientX - x0, bar = Math.abs(dx) / (performance.now() - t0) > 0.4;
     x0 = null; let c = Math.round(cfPoz); if (bar && Math.round(cfPoz) === Math.round(p0)) c += dx < 0 ? 1 : -1; cfKam(c); });
   cf.addEventListener('click', (e) => { if (mrdnal) { e.stopPropagation(); e.preventDefault(); } }, true);
   cf.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') cfKam(Math.round(cfCel) + 1); else if (e.key === 'ArrowLeft') cfKam(Math.round(cfCel) - 1);
-    else if (e.key === 'Enter') izberiMesec(Math.round(cfCel) + 1); else return; e.preventDefault(); });
+    else if (e.key === 'Enter') izberiMesec(TOM[Math.round(cfCel)]); else return; e.preventDefault(); });
   let koleloT = 0;
   cf.addEventListener('wheel', (e) => { const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : 0; if (!d) return; e.preventDefault();
     const s = performance.now(); if (s - koleloT < 260) return; koleloT = s; cfKam(Math.round(cfCel) + Math.sign(d)); }, { passive: false });
 }
 // Догонването — по ВРЕМЕ, като _follow в приложението (0.11 с): еднакво плавно и при бавен кадър.
-function cfKam(i) { cfCel = Math.max(0, Math.min(11, i)); cancelAnimationFrame(cfRaf); let t0 = performance.now();
+function cfKam(i) { cfCel = Math.max(0, Math.min(TOM.length - 1, i)); cancelAnimationFrame(cfRaf); let t0 = performance.now();
   const krok = (t) => { const dt = Math.min(0.05, ((t || performance.now()) - t0) / 1000); t0 = t || performance.now();
     cfPoz += (cfCel - cfPoz) * (1 - Math.exp(-dt / 0.11)); if (Math.abs(cfCel - cfPoz) < 0.0008) cfPoz = cfCel;
     cfRisuvai(); if (cfPoz !== cfCel) cfRaf = requestAnimationFrame(krok); };
   cfRaf = requestAnimationFrame(krok); }
 function cfRisuvai() {
   const w = cfKarti[0].offsetWidth; if (!w) return;   // скрито — без мерки няма подреждане
-  // Стъпката назад — по ширината на екрана, за да се съберат всичките 12 (на телефон задните излизат извън него).
+  // Стъпката назад — по ширината на екрана, за да се съберат всичките (на телефон задните излизат извън него).
   // (автора: „прекалено нагъсто“) — не по-гъсто от 24 % от корицата; на тесен екран далечните излизат извън него.
   const shir = $('cf').offsetWidth || innerWidth;
-  const stapka = Math.max(w * 0.24, Math.min(w * 0.32, (shir * 0.5 - w * 0.62 - w * 0.3) / 10));
+  const stapka = Math.max(w * 0.24, Math.min(w * 0.32, (shir * 0.5 - w * 0.62 - w * 0.3) / (TOM.length - 2)));
   // Геометрията — от lib/cover_flow.dart (автора: „вземи разстоянията от приложението“):
   // кубичен път през средата (_offsetFor), бързо отвръщане (_ease, _turnSpan), дълбочина e·w·0.30.
   // БЕЗ смаляване в далечината — нарочно (автора: така е по-добре от приложението), затова
@@ -139,11 +145,10 @@ function cfRisuvai() {
     // Задните — в лека постепенна сянка (автора): до 40 % за най-далечната.
     k.lastChild.style.opacity = String(Math.min(0.4, 0.1 * e + Math.max(0, a - 1) * 0.03));
   });
-  const i = Math.max(0, Math.min(11, Math.round(cfPoz))), n = SPISAK.filter((z) => z.m === i + 1).length;
+  const i = Math.max(0, Math.min(TOM.length - 1, Math.round(cfPoz))), m = TOM[i], n = SPISAK.filter((z) => z.m === m).length;
   // Надписът — само при смяна на месеца (пренаписване на всеки кадър преподрежда страницата → насичане).
   if (i === cfRisuvai.posleden) return; cfRisuvai.posleden = i;
-  const ime = $('cfIme'); ime.textContent = ''; ime.append(el('b', '', MES[i]),
-    el('small', '', n ? `${n} ${n === 1 ? 'четиво' : 'четива'} за слушане` : 'още няма записи'));
+  const ime = $('cfIme'); ime.textContent = ''; ime.append(el('b', '', MES[m - 1]), el('small', '', broiChetiva(m, n)));
 }
 function izberiMesec(m) { location.hash = `#/m/${String(m).padStart(2, '0')}`; }
 
@@ -192,14 +197,14 @@ async function otvori(id, otIzr) {
       if (z) { const r = await fetch(`data/${id}.json?v=${VER}`); if (!r.ok) throw new Error(r.status); d = await r.json();
         t = await tx.catch((e) => { console.warn('бележките не се заредиха', id, e); return null; }); }
       else t = await tx;
-    } catch (e) { greshka(z || /^zhitia\d\d\//.test(id) ? 'Текстът не се зареди. Провери връзката и опитай пак.'
+    } catch (e) { greshka(z || /^(zhitia\d\d|slova)\//.test(id) ? 'Текстът не се зареди. Провери връзката и опитай пак.'
       : 'Такова четиво няма. Виж съдържанието на месеците в началото.'); return; }
     BELEJKI = (t && t.n) || {};
-    const title = z ? z.title : t.t, pamet = z ? z.pamet : t.p, m = +id.slice(6, 8);
+    const title = z ? z.title : t.t, pamet = z ? z.pamet : t.p, m = tomOt(id);
     $('chZagl').textContent = title;
     if (t && t.tn) for (const n of t.tn) $('chZagl').append(belejka(n));
     $('chPamet').textContent = pamet;
-    $('chVid').textContent = /^(Слово|Сказание|Поучение|Беседа)/.test(title) ? 'Слово' : 'Житие';
+    $('chVid').textContent = m === SLOVA || /^(Слово|Сказание|Поучение|Беседа)/.test(title) ? 'Слово' : 'Житие';
     document.title = `${title} — Жития и слова`;
     const dm = pamet.match(MES_RE);
     tek = z || { id, title, pamet, m, den: dm ? m * 100 + +dm[1] : m * 100 };
@@ -222,6 +227,11 @@ async function otvori(id, otIzr) {
     if (z) { const i = SPISAK.indexOf(z);
       if (i > 0) vrazka(`#/${SPISAK[i - 1].id}`, '← Предишен запис', SPISAK[i - 1].title, '');
       if (i < SPISAK.length - 1) vrazka(`#/${SPISAK[i + 1].id}`, 'Следващ запис →', SPISAK[i + 1].title, 'sl'); }
+    else if (m === SLOVA) slovaSadarjanie().then((s) => {          // съседите — по църковната година, както в приложението
+      if (tek.id !== id) return; const i = s.red.findIndex((x) => 'slova/' + x[1] === id), p = s.red[i - 1], n = s.red[i + 1];
+      if (i > 0) vrazka(`#/slova/${p[1]}`, '← Предишно', s.z[p[1]].t, '');
+      if (i >= 0 && n) vrazka(`#/slova/${n[1]}`, 'Следващо →', s.z[n[1]].t, 'sl'); })
+      .catch((e) => { console.warn('съседните слова не се заредиха', e); vrazka('#/m/13', '← Съдържанието', MES[m - 1], ''); });
     else vrazka(`#/m/${String(m).padStart(2, '0')}`, '← Съдържанието', MES[m - 1], '');
     scrollTo(0, 0);
   }
@@ -245,8 +255,8 @@ function bukvicaDOM(p) {
 function risuvaiSamoTekst(bl) {
   const t = $('tekst'); t.textContent = ''; let bukvica = true;
   for (const [k, h] of bl) {
-    const e = el(k === 'h' ? 'h2' : 'p'); e.innerHTML = h;          // HTML-ът е наш (tekst.py): i, b, sup.bel, span.tl
-    if (k !== 'h' && bukvica) { e.className = 'bukvica'; bukvicaDOM(e); bukvica = false; }
+    const e = el(k === 'h' ? 'h2' : 'p', k === 'z' ? 'zab' : ''); e.innerHTML = h;          // HTML-ът е наш (tekst.py): i, b, sup.bel, span.tl
+    if (k === 'p' && bukvica) { e.className = 'bukvica'; bukvicaDOM(e); bukvica = false; }
     t.append(e);
   }
 }
@@ -374,7 +384,7 @@ $('spodeli').onclick = async () => {
   // Собствената страничка на четивото (c/…html) — с неговия преглед във Viber/Facebook; тя препраща насам.
   const baza = location.origin + location.pathname.replace(/index\.html$/, '');
   const url = `${baza}c/${tek.id}.html${otTuk && aktivno > 0 ? '?i=' + aktivno : ''}`;
-  try { if (navigator.share) { await navigator.share({ title: tek.title, text: `${tek.title} — за слушане`, url }); return; } } catch (e) { if (e.name === 'AbortError') return; }
+  try { if (navigator.share) { await navigator.share({ title: tek.title, text: tek.audio ? `${tek.title} — за слушане` : tek.title, url }); return; } } catch (e) { if (e.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(url); toast(otTuk && aktivno > 0 ? 'Линкът (от това място) е копиран' : 'Линкът е копиран'); }
   catch (e) { prompt('Копирай линка:', url); }
 };
@@ -383,13 +393,43 @@ $('spodeli').onclick = async () => {
 // ── съдържанието на месеца (toc.ncx на тома, по дни) ───────────────────
 const IK_SLUSH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-9 9v6a3 3 0 0 0 3 3h2v-8H5v-1a7 7 0 0 1 14 0v1h-3v8h2a3 3 0 0 0 3-3v-6a9 9 0 0 0-9-9z"/></svg>';
 const RIM = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+// Томът „Слова и поучения“: редът за текущата църковна година (от 1 септември, стар стил); словата, които
+// тази година не се падат на никой ден, идват накрая (den = 0), за да не липсват.
+let slovaD = null;
+async function slovaSadarjanie() {
+  if (!slovaD) { const r = await fetch(`sadarjanie/13.json?v=${VER}`); if (!r.ok) throw new Error(r.status); slovaD = await r.json(); }
+  const jul = new Date(Date.now() - 13 * 864e5), g = jul.getFullYear() - (jul.getMonth() < 8 ? 1 : 0);
+  const god = slovaD.r[g] || slovaD.r[Object.keys(slovaD.r).pop()], ima = new Set(god.map((x) => x[1]));
+  return { z: slovaD.z, red: [...god, ...Object.keys(slovaD.z).filter((i) => !ima.has(i)).map((i) => [0, i])] };
+}
+function risuvaiSlova(box, s) {
+  const jul = new Date(Date.now() - 13 * 864e5), dnes = (jul.getMonth() + 1) * 100 + jul.getDate();
+  box.textContent = ''; let mes = -1, den = null, ul = null, dnesEl = null;
+  for (const [d, id] of s.red) {
+    const m = Math.floor(d / 100);
+    if (m !== mes) { mes = m; den = null; box.append(el('h2', 'sl-mes', m ? MES[m - 1] : 'Не се падат тази година')); }
+    if (den !== d) { den = d; const r = el('div', 'den'), dt = el('div', 'dt', d ? String(d % 100) : '');
+      if (d) dt.append(el('small', '', MES[m - 1].slice(0, 3).toLowerCase())); ul = el('ul'); r.append(dt, ul); box.append(r);
+      if (d === dnes) { r.classList.add('dnes'); dnesEl = r; } }
+    const li = el('li'), a = el('a'); a.href = `#/slova/${id}`; a.append(el('span', '', s.z[id].t)); li.append(a); ul.append(li);
+  }
+  return dnesEl;
+}
+
 async function pokaziMesec(m) {
-  pokazhi('mesec'); cfKam(m - 1);
+  pokazhi('mesec'); cfKam(TOM.indexOf(m));
   const nn = String(m).padStart(2, '0'), n = SPISAK.filter((z) => z.m === m).length;
   $('msIme').textContent = MES[m - 1]; $('msKor').src = `covers/${nn}.jpg`;
-  $('msPod').textContent = `Том ${RIM[m - 1]} · ${n ? `${n} ${n === 1 ? 'четиво' : 'четива'} за слушане` : 'още без записи'}`;
+  $('mesec').querySelector('.ch-vid').textContent = m === SLOVA ? 'Свт. Димитрий Ростовски' : 'Жития на светиите';
+  $('msPod').textContent = m === SLOVA ? 'Подредени по църковната година' : `Том ${RIM[m - 1]} · ${n ? `${n} ${n === 1 ? 'четиво' : 'четива'} за слушане` : 'още без записи'}`;
   document.title = `${MES[m - 1]} — Жития и слова`;
   const box = $('sadarjanie'); box.textContent = 'Зареждам…'; scrollTo(0, 0);
+  if (m === SLOVA) {
+    try { const s = await slovaSadarjanie(); if (location.hash !== '#/m/13') return;
+      const d = risuvaiSlova(box, s); if (d) setTimeout(() => d.scrollIntoView({ block: 'center', behavior: 'smooth' }), 250); }
+    catch (e) { console.warn(e); box.textContent = 'Съдържанието не се зареди. Провери връзката и опитай пак.'; }
+    return;
+  }
   let dni;
   try { const r = await fetch(`sadarjanie/${nn}.json?v=${VER}`); if (!r.ok) throw new Error(r.status); dni = await r.json(); }
   catch (e) { box.textContent = 'Съдържанието не се зареди. Провери връзката и опитай пак.'; return; }
@@ -414,14 +454,14 @@ async function pokaziMesec(m) {
 // ── пътищата ──────────────────────────────────────────────────────────
 function marshrut() {
   const h = location.hash.replace(/^#\/?/, '');
-  const m = h.match(/^m\/(\d\d)$/), c = h.match(/^(zhitia\d\d\/[\w-]+)(?:\/(\d+))?$/);
+  const m = h.match(/^m\/(\d\d)$/), c = h.match(/^((?:zhitia\d\d|slova)\/[\w-]+)(?:\/(\d+))?$/);
   if (c) { otvori(c[1], c[2] != null ? +c[2] : null).then(() => {
     // Без място в линка — продължава оттам, докъдето е слушано.
     if (c[2] == null && zvuk.currentTime < 1) { const p = +(localStorage.getItem('zh_poz_' + c[1]) || 0);
       if (p > 5 && zatvoren) plMqsto = p;
       else if (p > 5) { zvuk.currentTime = p; const i = izrechenieV(p); if (i >= 0) osvetli(i, true); toast('Продължаваш оттам, докъдето беше'); } } });
     return; }
-  if (m && +m[1] >= 1 && +m[1] <= 12) { pokaziMesec(+m[1]); return; }
+  if (m && +m[1] >= 1 && +m[1] <= SLOVA) { pokaziMesec(+m[1]); return; }
   pokazhi('nachalo'); cfRisuvai();
   document.title = 'Жития и слова за слушане — Православен календар';
   pokaziSpisak(null);

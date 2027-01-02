@@ -18,6 +18,9 @@ https://isihiabg.github.io/orthodox_calendar/zhitia/), до страницата
   подрязани): `pyftsubset "assets/fonts/Tamburin Modern.ttf" --unicodes="U+0020-007E,U+00A0-00FF,U+0300-0301,U+0400-045F,U+2010-2027,U+2116,U+2212" --flavor=woff2`;
   Bukvica — само главните букви.
 - Адресите: `#/`, `#/m/06` (месец), `#/zhitia06/index_split_536` (четиво), `…/42` (от изречение 42).
+- Томът „Слова и поучения“ (`slova.py`, `#/m/13`, `#/slova/vosk-005`): 100 слова от `assets/db/lives_plus.db`, само за четене.
+  Редът по църковни години (2026–2040, стар стил) е в `slova_red.json` — прави го `flutter test tools/web_zhitia/slova_red_test.dart`
+  през сметката на приложението; пуска се наново само при нови слова или адреси. В cover-flow е между август и септември (`TOM` в app.js).
 - Помни в браузъра: темата (папирус / нощно синьо), шрифта, скоростта и докъде е слушано.
 
 Новото качено четиво: `publish_audio.py <книга>` → обнови `assets/audio_index.json` → `build.py` → commit.

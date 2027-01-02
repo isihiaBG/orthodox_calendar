@@ -21,6 +21,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from tekst import izvadi
+import slova
 import spodelyane
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -109,13 +110,14 @@ def main():
         lipsvat = [z['id'] for z in spisak if z['m'] == mesec and not any(x.get('id') == z['id'] for d in dni for x in d['z'])]
         if lipsvat:
             print(f'⚠ {mesec:02d}: записани, но ги няма в съдържанието:', ', '.join(lipsvat))
+    print('слова:', slova.napravi(OUT, ROOT, Path(__file__).resolve().parent))
     (OUT / 'spisak.json').write_text(json.dumps(spisak, ensure_ascii=False, separators=(',', ':')))
     # Кориците — С ВГРАДЕНО ОТРАЖЕНИЕ (автора, 02.01.2027: „вгради ги в картинките“): обърнатото
     # долно парче, полупрозрачно и преливащо до нула — WebP с прозрачност, става и на двата фона.
     # Браузърът само мести картинката; нищо не се смята при движение (отражението в CSS насичаше).
     from PIL import Image
     W = 320
-    for n in range(1, 13):
+    for n in range(1, 14):                             # 13 — „Слова и поучения“
         im = Image.open(ROOT / f'assets/books_covers/{n:02d}.jpg').convert('RGB')
         im = im.resize((W, round(im.height * W / im.width)), Image.LANCZOS)
         h = im.height; rh = round(h * ODR); gap = 2
@@ -151,7 +153,7 @@ def main():
     spodelyane.postavi_snimka(OUT)
     poZ = {z['id']: z for z in spisak}
     for f in sorted((OUT / 'tekst').glob('*/*.json')):
-        id_ = f'{f.parent.name}/{f.stem}'; d = json.loads(f.read_text()); m = int(f.parent.name[6:])
+        id_ = f'{f.parent.name}/{f.stem}'; d = json.loads(f.read_text())
         z = poZ.get(id_)
         parvo = re.sub(r'<[^>]+>', '', next((h for k, h in d['b'] if k == 'p'), ''))
         parvo = (parvo[:150].rsplit(' ', 1)[0] + '…') if len(parvo) > 150 else parvo
@@ -162,6 +164,8 @@ def main():
         else:
             title = d['t']
             opis = f'{d["p"]}. {parvo}' if d['p'] else parvo
+            if f.parent.name == 'slova':
+                opis = f'Свт. Димитрий Ростовски. {parvo}'
         spodelyane.stranica(OUT / 'c' / f'{id_}.html', id_, title, opis, spodelyane.SITE + img, bool(z))
     print('картинка за споделяне: v=%s (%d страници)' % spodelyane.obnovi_og(OUT))
     print(f'текстове за четене: {broi_t[0]}')
