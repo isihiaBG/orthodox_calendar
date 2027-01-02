@@ -5,7 +5,8 @@ import subprocess,wave,json,numpy as np
 SR=44100
 w=wave.open('../ir_hram.wav'); ir=np.frombuffer(w.readframes(w.getnframes()),'<i2').astype(float).reshape(-1,2)/32768
 def dekod(f,t):
-    r=subprocess.run(['ffmpeg','-v','error','-i',f,'-af',f'aresample={SR},rubberband=tempo={t}:pitch={PITCH}:formant=preserved','-ac','1','-f','s16le','-'],capture_output=True,check=True)
+    r=subprocess.run(['ffmpeg','-v','error','-i',f,'-af',# фонът: afftdn (шумът ~−60 dB между думите), тишината в краищата — махната, 30 ms плавно влизане
+        f'aresample={SR},afftdn=nr=24:nf=-50:tn=1,silenceremove=start_periods=1:start_threshold=-50dB,areverse,silenceremove=start_periods=1:start_threshold=-50dB,areverse,afade=t=in:d=0.03,rubberband=tempo={t}:pitch={PITCH}:formant=preserved','-ac','1','-f','s16le','-'],capture_output=True,check=True)
     return np.frombuffer(r.stdout,'<i2').astype(float)/32768
 def conv(x,h):
     n=1<<int(np.ceil(np.log2(len(x)+len(h)))); return np.fft.irfft(np.fft.rfft(x,n)*np.fft.rfft(h,n),n)[:len(x)+len(h)]
@@ -13,7 +14,8 @@ rms=lambda a:np.sqrt((a**2).mean())
 # 02.01 09:35 — _t09 (0.35), _t08, _t09_r08 (0.7), _r13 (1.1), _r20 (1.7); автора: „много силна — намали я двойно, по 2 варианта“
 # 09:37 — _t09_r035, _t09_r055; автора: „наполовина от първия вариант на реверберация“ (вид 2, 0.35)
 # 09:38 — _t09_r018, _t09_r025; автора: „занижи леко pitch-а“ → −1 полутон (0.9439, тембърът — запазен)
-VID={'_t09_r018_p1':(0.9,0.175),'_t09_r025_p1':(0.9,0.25)}
+# 09:40 — _t09_r018_p1, _t09_r025_p1; автора: „намали шума на фона … и още реверберацията (още наполовина)“
+VID={'_t09_r009_p1_d':(0.9,0.0875),'_t09_r0125_p1_d':(0.9,0.125)}
 PITCH=0.9439
 for n in json.load(open('tekst.json')):
     for suf,(t,k) in VID.items():
