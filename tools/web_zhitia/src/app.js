@@ -52,9 +52,8 @@ function cfStroi() {
     k.onclick = () => { if (Math.round(cfPoz) === i) izberiMesec(i + 1); else cfKam(i); };
     cf.append(k); return k;
   });
-  // Начало: първият месец със записи от днешния нататък.
-  const dnes = new Date().getMonth();
-  let start = dnes; for (let d = 0; d < 12; d++) if (broi(((dnes + d) % 12) + 1)) { start = (dnes + d) % 12; break; }
+  // Начало: текущият месец ПО СТАР СТИЛ (автора) — юлианската дата е с 13 дни назад (1900–2099).
+  const start = new Date(Date.now() - 13 * 864e5).getMonth();
   cfPoz = cfCel = start; cfRisuvai();
   // Плъзгане — пръст и мишка; най-много една корица на жест (както в приложението).
   let x0 = null, p0 = 0, t0 = 0, mrdnal = false;
