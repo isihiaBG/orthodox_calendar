@@ -159,10 +159,11 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 18px 160px; }
 .app-kutia img { border-radius: 50%; box-shadow: 0 0 0 1px var(--line2), var(--shadow); }
 .app-kutia h2 { margin: 0 0 6px; font-family: Tamburin, Charis, serif; font-weight: 400; font-size: 26px; line-height: 1.1; }
 .app-kutia p { margin: 0 0 16px; color: var(--muted); font-size: 15.5px; }
+.butoni { display: flex; flex-wrap: wrap; gap: 14px 12px; }   /* един под друг на телефон — с въздух помежду им (автора, 02.01.2027) */
 .buton { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 20px; border-radius: 22px; background: var(--gold); color: var(--bg); /* златен (автора) */
   text-decoration: none; letter-spacing: .03em; font-size: 15px; transition: filter .2s; }
 @media (hover: hover) and (pointer: fine) { .buton:hover { filter: brightness(1.12); } }
-@media (max-width: 520px) { .app-kutia { grid-template-columns: 1fr; text-align: center; justify-items: center; padding: 26px 20px; } }
+@media (max-width: 520px) { .app-kutia { grid-template-columns: 1fr; text-align: center; justify-items: center; padding: 26px 20px; } .butoni { justify-content: center; } }
 .podnojie { text-align: center; color: var(--muted); font-size: 13px; margin: 40px auto 0; max-width: 600px; line-height: 1.6; }
 
 /* ── четивото ──────────────────────────────────────────────── */
