@@ -66,7 +66,7 @@ function cfStroi() {
     if (!n) k.classList.add('prazen');
     const bel = el('span', 'bel'); if (n) bel.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-9 9v6a3 3 0 0 0 3 3h2v-8H5v-1a7 7 0 0 1 14 0v1h-3v8h2a3 3 0 0 0 3-3v-6a9 9 0 0 0-9-9z"/></svg>';
     bel.append(n ? String(n) : 'скоро'); k.append(bel);
-    k.append(el('span', 'sn'));
+    k.append(el('span', 'fd'), el('span', 'sn'));
     k.onclick = () => { if (Math.round(cfPoz) === i) izberiMesec(i + 1); else cfKam(i); };
     cf.append(k); return k;
   });
@@ -88,24 +88,40 @@ function cfStroi() {
   cf.addEventListener('wheel', (e) => { const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : 0; if (!d) return; e.preventDefault();
     const s = performance.now(); if (s - koleloT < 260) return; koleloT = s; cfKam(Math.round(cfCel) + Math.sign(d)); }, { passive: false });
 }
-function cfKam(i) { cfCel = Math.max(0, Math.min(11, i)); cancelAnimationFrame(cfRaf); const krok = () => {
-  cfPoz += (cfCel - cfPoz) * 0.2; if (Math.abs(cfCel - cfPoz) < 0.002) cfPoz = cfCel; cfRisuvai(); if (cfPoz !== cfCel) cfRaf = requestAnimationFrame(krok); }; krok(); }
+// Догонването — по ВРЕМЕ, като _follow в приложението (0.11 с): еднакво плавно и при бавен кадър.
+function cfKam(i) { cfCel = Math.max(0, Math.min(11, i)); cancelAnimationFrame(cfRaf); let t0 = performance.now();
+  const krok = (t) => { const dt = Math.min(0.05, ((t || performance.now()) - t0) / 1000); t0 = t || performance.now();
+    cfPoz += (cfCel - cfPoz) * (1 - Math.exp(-dt / 0.11)); if (Math.abs(cfCel - cfPoz) < 0.0008) cfPoz = cfCel;
+    cfRisuvai(); if (cfPoz !== cfCel) cfRaf = requestAnimationFrame(krok); };
+  cfRaf = requestAnimationFrame(krok); }
 function cfRisuvai() {
   const w = cfKarti[0].offsetWidth || 160;
   // Стъпката назад — по ширината на екрана, за да се съберат всичките 12 (на телефон задните излизат извън него).
   // (автора: „прекалено нагъсто“) — не по-гъсто от 24 % от корицата; на тесен екран далечните излизат извън него.
   const shir = $('cf').offsetWidth || innerWidth;
   const stapka = Math.max(w * 0.24, Math.min(w * 0.32, (shir * 0.5 - w * 0.62 - w * 0.3) / 10));
+  // Геометрията — от lib/cover_flow.dart (автора: „вземи разстоянията от приложението“):
+  // кубичен път през средата (_offsetFor), бързо отвръщане (_ease, _turnSpan), дълбочина e·w·0.30.
+  // БЕЗ смаляване в далечината — нарочно (автора: така е по-добре от приложението), затова
+  // стъпката в тестето е по-широка от неговите 0.17.
+  const FIRST = 0.66, CENTER = 0.56, TURN = 0.8, ANGLE = 58, side = stapka / w;
+  const k1 = CENTER, k3 = side + CENTER - 2 * FIRST, k2 = 3 * FIRST - 2 * CENTER - side;
+  const gladko = (u) => u * u * (3 - 2 * u);
+  // Колко корици се виждат до ръба — при много (хоризонтален изглед, компютър) далечните
+  // избледняват към фона (автора); при малко — почти нищо.
+  const doRaba = Math.max(1, (shir * 0.5 - FIRST * w) / stapka + 1);
   cfKarti.forEach((k, i) => {
     const d = i - cfPoz, a = Math.abs(d), zn = Math.sign(d);
-    // Централната — с лице; съседните — завъртени навътре и застъпени.
-    const x = a < 1 ? d * w * 0.62 : zn * (w * 0.62 + (a - 1) * stapka);
-    const ugal = -zn * Math.min(1, a) * 58, z = -Math.min(1, a) * w * 0.9 - Math.max(0, a - 1) * 8;
-    k.style.transform = `translateX(${x}px) translateZ(${z}px) rotateY(${ugal}deg)`;
+    const dal = doRaba > 4 ? Math.max(0, Math.min(1, (a - 1) / (doRaba - 1)) - 0.3) / 0.7 : 0;
+    k.children[k.children.length - 2].style.opacity = String((dal * dal * 0.85).toFixed(3));
+    const e = gladko(Math.min(1, a / TURN));                  // отвръщането — ъгъл, дълбочина, сянка
+    const off = a <= 1 ? k3 * a * a * a + k2 * a * a + k1 * a : FIRST + (a - 1) * side;
+    const x = zn * off * w, ugal = -zn * ANGLE * e, z = -e * w * 0.30 - Math.max(0, a - 1) * 4;
+    k.style.transform = `translateX(${x.toFixed(1)}px) translateZ(${z.toFixed(1)}px) rotateY(${ugal.toFixed(2)}deg)`;
     k.style.zIndex = String(100 - Math.round(a * 10));
-    // Всичките 12 се виждат; задните влизат в сянка постепенно, но леко (автора): до 40 % за най-далечната.
-    k.lastChild.style.opacity = String(Math.min(0.4, a <= 1 ? a * 0.1 : 0.1 + (a - 1) * 0.03));
     const izb = String(Math.round(cfPoz) === i); if (k.getAttribute('aria-selected') !== izb) k.setAttribute('aria-selected', izb);
+    // Задните — в лека постепенна сянка (автора): до 40 % за най-далечната.
+    k.lastChild.style.opacity = String(Math.min(0.4, 0.1 * e + Math.max(0, a - 1) * 0.03));
   });
   const i = Math.max(0, Math.min(11, Math.round(cfPoz))), n = SPISAK.filter((z) => z.m === i + 1).length;
   // Надписът — само при смяна на месеца (пренаписване на всеки кадър преподрежда страницата → насичане).
