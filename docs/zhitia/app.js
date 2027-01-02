@@ -54,7 +54,7 @@ const naEkran = () => { const v = document.fullscreenElement || document.webkitF
 // Угасване след натискане — фонът светва и плавно изчезва, за да се види, че докосването е прието (автора, 02.01.2027).
 document.addEventListener('click', (e) => { const b = e.target.closest?.('.shr button, .ikb, .chip, .pl-b, .pl-sk');
   if (!b || !b.animate) return;
-  b.animate([{ backgroundColor: getComputedStyle(koren).getPropertyValue('--hl').trim() }, {}], { duration: 700, easing: 'ease-out' }); });
+  b.animate([{ opacity: 1 }, {}], { duration: 1100, easing: 'cubic-bezier(.4, 0, .3, 1)', pseudoElement: '::after' }); });
 document.addEventListener('fullscreenchange', naEkran); document.addEventListener('webkitfullscreenchange', naEkran);
 $('fMinus').onclick = () => shrift(-1); $('fPlus').onclick = () => shrift(1);
 function nayBlizko() { for (const s of spanove) if (s.getBoundingClientRect().bottom > 90) return s; return null; }

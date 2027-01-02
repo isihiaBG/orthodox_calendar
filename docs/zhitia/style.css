@@ -59,7 +59,6 @@ button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent
 .shr { display: flex; height: 40px; border: 1px solid var(--line2); border-radius: 20px; overflow: hidden; }
 .shr button { width: 42px; border: 0; background: transparent; cursor: pointer; display: grid; place-items: center; color: var(--ink2); transition: background-color .2s; }
 .shr button + button { border-left: 1px solid var(--line); }
-@media (hover: hover) and (pointer: fine) { .shr button:hover, .ikb:hover { background: var(--hl); } }
 .shr .a1 { font-size: 13px; } .shr .a2 { font-size: 19px; }
 .ikb { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line2); background: transparent; cursor: pointer; display: grid; place-items: center; transition: background-color .2s; }
 .ikb svg { width: 18px; height: 18px; fill: var(--gold); }
@@ -131,7 +130,6 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 18px 160px; }
 .spisak-gore h2 small { font-family: Charis, serif; color: var(--muted); font-size: 15px; margin-left: 8px; font-style: italic; }
 .chip { height: 38px; padding: 0 16px; border-radius: 19px; border: 1px solid var(--line2); background: transparent; cursor: pointer; font-size: 14.5px;
   color: var(--ink2); display: inline-flex; align-items: center; gap: 7px; transition: background-color .2s; flex: none; }
-@media (hover: hover) and (pointer: fine) { .chip:hover { background: var(--hl); } }
 .chip svg { width: 15px; height: 15px; fill: var(--gold); }
 .spisak { list-style: none; margin: 0 auto; padding: 0; max-width: 820px; }
 .spisak .mes { margin: 30px 0 4px; color: var(--gold); font-size: 11.5px; letter-spacing: .26em; text-transform: uppercase; display: flex; align-items: center; gap: 12px; }
@@ -211,7 +209,6 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 18px 160px; }
 .pl-in { max-width: 820px; margin: 0 auto; display: grid; grid-template-columns: auto auto auto 1fr auto; align-items: center; gap: 4px 12px; padding: 10px 16px 12px; }
 /* ±15 с — по-едри (автора) */
 .pl-b { width: 52px; height: 52px; border-radius: 50%; border: 0; background: transparent; cursor: pointer; position: relative; display: grid; place-items: center; transition: background-color .2s; }
-@media (hover: hover) and (pointer: fine) { .pl-b:hover { background: var(--hl); } }
 .pl-b svg { width: 34px; height: 34px; fill: var(--ink2); }
 .pl-b span { position: absolute; font-size: 10.5px; top: 21px; font-family: system-ui, sans-serif; font-weight: 700; color: var(--ink2); }
 .pl-glav { width: 58px; height: 58px; border-radius: 50%; border: 0; background: var(--gold); cursor: pointer; display: grid; place-items: center;
@@ -329,7 +326,12 @@ a.chip { text-decoration: none; }
 /* „:hover“ — само с мишка: на телефон след докосване остава „залепнал“ и бутонът стои като натиснат
    (цял екран, автора, 02.01.2027). При натискане светва веднага и угасва ПЛАВНО
    (и в app.js, „угасване“ — за бързото докосване, при което :active почти не се вижда). */
-.shr button, .ikb, .chip, .pl-b, .pl-sk { transition: background-color .7s ease-out; }
-.shr button:active, .ikb:active, .chip:active, .pl-b:active, .pl-sk:active { background-color: var(--hl); transition-duration: 0s; }
+/* Светлината е ОТДЕЛЕН слой (::after) и се мени само прозрачността му — това го прави графичният чип.
+   Анимиран background-color се пребоядисваше в главната нишка и насичаше (автора, 02.01.2027). */
+.shr button, .ikb, .chip, .pl-b, .pl-sk { position: relative; isolation: isolate; }
+.shr button::after, .ikb::after, .chip::after, .pl-b::after, .pl-sk::after { content: ''; position: absolute; inset: 0; z-index: -1;
+  border-radius: inherit; background: var(--hl); opacity: 0; will-change: opacity; pointer-events: none; transition: opacity 1.1s cubic-bezier(.4, 0, .3, 1); }
+@media (hover: hover) and (pointer: fine) { .shr button:hover::after, .ikb:hover::after, .chip:hover::after, .pl-b:hover::after, .pl-sk:hover::after { opacity: 1; transition-duration: .2s; } }
+.shr button:active::after, .ikb:active::after, .chip:active::after, .pl-b:active::after, .pl-sk:active::after { opacity: 1; transition-duration: 0s; }
 /* В цял екран бутонът СТОИ натиснат; угасва при връщане към нормалния изглед (автора). */
-.ikb.vkl { background-color: var(--hl); }
+.ikb.vkl::after { opacity: 1; }
