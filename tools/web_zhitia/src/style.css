@@ -338,8 +338,8 @@ a.chip { text-decoration: none; }
 
 /* ── палецът за превъртане (palec.js) ──────────────────────── */
 .s-palec { scrollbar-width: none; } .s-palec::-webkit-scrollbar { display: none; }
-.palec { position: fixed; top: 0; right: env(safe-area-inset-right); z-index: 25; width: 30px; opacity: 0; pointer-events: none; touch-action: none;
+.palec { position: fixed; top: 0; right: env(safe-area-inset-right); z-index: 25; width: 34px; opacity: 0; pointer-events: none; touch-action: none;
   user-select: none; -webkit-user-select: none; will-change: opacity, transform; transition: opacity .9s cubic-bezier(.4, 0, .3, 1); }
-.palec::before { content: ''; position: absolute; inset: 0 4px 0 auto; width: 5px; border-radius: 4px; background: var(--gold2); opacity: .8; transition: width .2s, opacity .2s; }
+.palec::before { content: ''; position: absolute; inset: 0 3px 0 auto; width: 9px; border-radius: 7px; background: var(--gold2); opacity: .8; transition: width .2s, opacity .2s; }
 .palec.vid { opacity: 1; pointer-events: auto; transition-duration: .15s; }
-.palec.hvanat::before { width: 9px; opacity: 1; }
+.palec.hvanat::before { width: 13px; opacity: 1; }
