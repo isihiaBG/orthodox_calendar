@@ -16,7 +16,9 @@ const vreme = (s) => { s = Math.max(0, Math.floor(s || 0)); const h = Math.floor
 const dalgo = (s) => { const m = Math.round(s / 60); return m < 60 ? `${m} мин.` : `${Math.floor(m / 60)} ч. ${m % 60} мин.`; };
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 function toast(t) { const x = $('toast'); x.textContent = t; x.classList.add('vid'); clearTimeout(toast.t); toast.t = setTimeout(() => x.classList.remove('vid'), 2200); }
-function greshka(t) { for (const s of ['nachalo', 'chetivo']) $(s).hidden = true; const g = $('greshka'); g.hidden = false; g.textContent = t; }
+const SEKCII = ['nachalo', 'mesec', 'chetivo'];
+function pokazhi(id) { for (const s of SEKCII) $(s).hidden = s !== id; $('greshka').hidden = true; }
+function greshka(t) { for (const s of SEKCII) $(s).hidden = true; const g = $('greshka'); g.hidden = false; g.textContent = t; }
 
 // ── тема и шрифт (помнят се) ──────────────────────────────────────────
 const koren = document.documentElement;
@@ -74,8 +76,9 @@ function cfKam(i) { cfCel = Math.max(0, Math.min(11, i)); cancelAnimationFrame(c
 function cfRisuvai() {
   const w = cfKarti[0].offsetWidth || 160;
   // Стъпката назад — по ширината на екрана, за да се съберат всичките 12 (на телефон задните излизат извън него).
+  // (автора: „прекалено нагъсто“) — не по-гъсто от 24 % от корицата; на тесен екран далечните излизат извън него.
   const shir = $('cf').offsetWidth || innerWidth;
-  const stapka = Math.max(w * 0.12, Math.min(w * 0.3, (shir * 0.5 * 0.9 - w * 0.62 - w * 0.35) / 10));
+  const stapka = Math.max(w * 0.24, Math.min(w * 0.32, (shir * 0.5 - w * 0.62 - w * 0.3) / 10));
   cfKarti.forEach((k, i) => {
     const d = i - cfPoz, a = Math.abs(d), zn = Math.sign(d);
     // Централната — с лице; съседните — завъртени навътре и застъпени.
@@ -91,8 +94,7 @@ function cfRisuvai() {
   const ime = $('cfIme'); ime.textContent = ''; ime.append(el('b', '', MES[i]),
     el('small', '', n ? `${n} ${n === 1 ? 'четиво' : 'четива'} за слушане` : 'още няма записи'));
 }
-function izberiMesec(m) { if (!SPISAK.some((z) => z.m === m)) { toast(`За ${MES[m - 1].toLowerCase()} още няма записи`); return; }
-  location.hash = `#/m/${String(m).padStart(2, '0')}`; }
+function izberiMesec(m) { location.hash = `#/m/${String(m).padStart(2, '0')}`; }
 
 // ── списъкът ──────────────────────────────────────────────────────────
 const data = (z) => `${z.den % 100} ${MES[Math.floor(z.den / 100) - 1].toLowerCase()}`;
@@ -115,7 +117,7 @@ function pokaziSpisak(m) {
   const izb = m ? SPISAK.filter((z) => z.m === m) : SPISAK;
   const h = $('spZagl'); h.textContent = m ? MES[m - 1] : 'Всички записи';
   h.append(el('small', '', `${izb.length} ${izb.length === 1 ? 'четиво' : 'четива'}`));
-  $('vsichki').hidden = !m;
+  $('vsichki').hidden = true;
   napalni($('spisak'), izb, false);
 }
 $('vsichki').onclick = () => { location.hash = '#/'; };
@@ -127,7 +129,7 @@ function bezBelejki(s) { if (!s.n) return s.s; let t = s.s; for (const n of s.n)
 async function otvori(id, otIzr) {
   const z = SPISAK.find((x) => x.id === id);
   if (!z) { greshka('Такова четиво няма. Може да е преместено — виж всички записи в началото.'); return; }
-  $('nachalo').hidden = true; $('greshka').hidden = true; $('chetivo').hidden = false;
+  pokazhi('chetivo');
   if (!tek || tek.id !== id) {
     $('chZagl').textContent = z.title; $('chPamet').textContent = z.pamet; $('chVid').textContent = z.vid === 'slovo' ? 'Слово' : 'Житие';
     $('tekst').textContent = 'Зареждам…';
@@ -226,6 +228,39 @@ $('spodeli').onclick = async () => {
 };
 
 // ── пътищата ──────────────────────────────────────────────────────────
+// ── съдържанието на месеца (toc.ncx на тома, по дни) ───────────────────
+const IK_SLUSH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-9 9v6a3 3 0 0 0 3 3h2v-8H5v-1a7 7 0 0 1 14 0v1h-3v8h2a3 3 0 0 0 3-3v-6a9 9 0 0 0-9-9z"/></svg>';
+const RIM = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+async function pokaziMesec(m) {
+  pokazhi('mesec'); cfKam(m - 1);
+  const nn = String(m).padStart(2, '0'), n = SPISAK.filter((z) => z.m === m).length;
+  $('msIme').textContent = MES[m - 1]; $('msKor').src = `covers/${nn}.jpg`;
+  $('msPod').textContent = `Том ${RIM[m - 1]} · ${n ? `${n} ${n === 1 ? 'четиво' : 'четива'} за слушане` : 'още без записи'}`;
+  document.title = `${MES[m - 1]} — Жития и слова`;
+  const box = $('sadarjanie'); box.textContent = 'Зареждам…'; scrollTo(0, 0);
+  let dni;
+  try { const r = await fetch(`sadarjanie/${nn}.json`); if (!r.ok) throw new Error(r.status); dni = await r.json(); }
+  catch (e) { box.textContent = 'Съдържанието не се зареди. Провери връзката и опитай пак.'; return; }
+  // Днешният ден по стар стил — отбелязан.
+  const jul = new Date(Date.now() - 13 * 864e5), dnesDen = jul.getMonth() + 1 === m ? jul.getDate() : 0;
+  box.textContent = ''; let dnesEl = null;
+  for (const d of dni) {
+    const dm = d.d.match(/(\d+)\s+(\S+)/), den = el('div', 'den');
+    const dt = el('div', 'dt', dm ? dm[1] : ''); dt.append(el('small', '', dm ? dm[2].slice(0, 3) : ''));
+    const ul = el('ul');
+    for (const x of d.z) {
+      const li = el('li');
+      if (x.id) { const a = el('a'); a.href = `#/${x.id}`; a.innerHTML = IK_SLUSH; a.append(el('span', '', x.t)); li.append(a); }
+      else li.textContent = x.t;
+      ul.append(li);
+    }
+    den.append(dt, ul); box.append(den);
+    if (dm && +dm[1] === dnesDen) { den.classList.add('dnes'); dnesEl = den; }
+  }
+  if (dnesEl) setTimeout(() => dnesEl.scrollIntoView({ block: 'center', behavior: 'smooth' }), 250);
+}
+
+// ── пътищата ──────────────────────────────────────────────────────────
 function marshrut() {
   const h = location.hash.replace(/^#\/?/, '');
   const m = h.match(/^m\/(\d\d)$/), c = h.match(/^(zhitia\d\d\/[\w-]+)(?:\/(\d+))?$/);
@@ -234,10 +269,11 @@ function marshrut() {
     if (c[2] == null && zvuk.currentTime < 1) { const p = +(localStorage.getItem('zh_poz_' + c[1]) || 0);
       if (p > 5) { zvuk.currentTime = p; const i = izrechenieV(p); if (i >= 0) osvetli(i, true); toast('Продължаваш оттам, докъдето беше'); } } });
     return; }
-  $('chetivo').hidden = true; $('greshka').hidden = true; $('nachalo').hidden = false;
+  if (m && +m[1] >= 1 && +m[1] <= 12) { pokaziMesec(+m[1]); return; }
+  pokazhi('nachalo');
   document.title = 'Жития и слова за слушане — Православен календар';
-  pokaziSpisak(m ? +m[1] : null);
-  if (m) { cfKam(+m[1] - 1); $('spZagl').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  pokaziSpisak(null);
+  if (h === 'zapisi') setTimeout(() => $('spZagl').scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
 }
 addEventListener('hashchange', marshrut);
 addEventListener('resize', () => { if (cfKarti.length) cfRisuvai(); });

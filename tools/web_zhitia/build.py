@@ -63,6 +63,35 @@ def main():
                            'vid': 'slovo' if re.match(r'(Слово|Сказание|Поучение|Беседа)', title) else 'zhitie',
                            'dur': j['duration'], 'audio': f"{REL}/{b['release']}/{part}.mp3?v={x['v']}"})
     spisak.sort(key=lambda z: z['den'])
+    # Съдържанието на всеки том (toc.ncx, по дни) — както в приложението; записаните — със знак и връзка.
+    zapisani = {z['id'] for z in spisak}
+    (OUT / 'sadarjanie').mkdir()
+    import zipfile, xml.etree.ElementTree as ET
+    ns = {'n': 'http://www.daisy.org/z3986/2005/ncx/'}
+    for path in sorted((ROOT / 'assets/books').glob('Жития на светиите - *.epub')):
+        mesec = int(re.search(r' - (\d\d)\(', path.name).group(1)); kniga = f'zhitia{mesec:02d}'
+        with zipfile.ZipFile(path) as z:
+            ncx = next(n for n in z.namelist() if n.endswith('.ncx'))
+            koren = ET.fromstring(z.read(ncx))
+        dni = []
+        for np in koren.find('n:navMap', ns).findall('n:navPoint', ns):
+            zagl = np.find('n:navLabel/n:text', ns).text.strip()
+            deca = np.findall('n:navPoint', ns)
+            if not deca:
+                continue                               # заглавната страница, предговорът
+            red = []
+            for c in deca:
+                part = c.find('n:content', ns).get('src').split('/')[-1].rsplit('.', 1)[0].split('#')[0]
+                x = {'t': c.find('n:navLabel/n:text', ns).text.strip()}
+                if f'{kniga}/{part}' in zapisani:
+                    x['id'] = f'{kniga}/{part}'
+                red.append(x)
+            dni.append({'d': zagl, 'z': red})
+        (OUT / 'sadarjanie' / f'{mesec:02d}.json').write_text(
+            json.dumps(dni, ensure_ascii=False, separators=(',', ':')))
+        lipsvat = [z['id'] for z in spisak if z['m'] == mesec and not any(x.get('id') == z['id'] for d in dni for x in d['z'])]
+        if lipsvat:
+            print(f'⚠ {mesec:02d}: записани, но ги няма в съдържанието:', ', '.join(lipsvat))
     (OUT / 'spisak.json').write_text(json.dumps(spisak, ensure_ascii=False, separators=(',', ':')))
     for n in range(1, 13):                             # корици 480 px — остри и на плътен екран
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(ROOT / f'assets/books_covers/{n:02d}.jpg'),
