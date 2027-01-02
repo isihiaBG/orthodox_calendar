@@ -1,12 +1,21 @@
 {
- "build": 2257,
- "apk": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2257.apk",
- "size": 132848957,
- "sha256": "7d79f7c6a4d770f610c67984e06cfcc4c5183de1b842a4db597a82f60808b071",
- "apk_gz": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2257.apk.gz",
- "gz_size": 117270646,
+ "build": 2258,
+ "apk": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2258.apk",
+ "size": 132849137,
+ "sha256": "f02b43af0d2af7c2eb43d7d80fa75ff0a8cda361a1921cbfedb7c27c2f59e692",
+ "apk_gz": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2258.apk.gz",
+ "gz_size": 117281218,
  "date": "2027-01-02",
  "news": [
+  {
+   "build": 2258,
+   "date": "2 януари 2027",
+   "items": [
+    "При слушане: докосни изречение и четенето продължава оттам. Топчето на лентата вече се мести с пръст.",
+    "Плъзнеш ли текста сам, той остава, където си го спрял; „Към четеното“ те връща при гласа.",
+    "„Повест за покаянието на Теофил“: камбаните в края влизат след музиката."
+   ]
+  },
   {
    "build": 2257,
    "date": "2 януари 2027",
