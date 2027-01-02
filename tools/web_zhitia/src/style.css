@@ -241,7 +241,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 18px 160px; }
 }
 /* × — затваря плейъра, когато човек иска само да чете; после кръглото копче долу вдясно го отваря (автора, 02.01.2027) */
 .pl-x { width: 52px; height: 52px; /* колкото ±15 (автора) */ border-radius: 50%; border: 0; background: transparent; cursor: pointer; display: grid; place-items: center; }
-.pl-x svg { width: 40px; height: 40px; fill: var(--ink2); transition: fill .2s; }
+.pl-x svg { width: 30px; height: 30px; fill: var(--ink2); transition: fill .2s; }
 .pleyar.otiva { transform: translateY(100%); transition: transform .32s var(--ease); }
 .slushai { position: fixed; right: calc(env(safe-area-inset-right) + 18px); bottom: calc(env(safe-area-inset-bottom) + 20px); z-index: 30; width: 56px; height: 56px; border-radius: 50%;
   border: 1px solid var(--line2); background: var(--kart); box-shadow: var(--shadow); cursor: pointer; display: grid; place-items: center; animation: slIzliza .45s var(--ease) .12s backwards; }
