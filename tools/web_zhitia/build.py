@@ -21,6 +21,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from tekst import izvadi
+import spodelyane
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / 'docs' / 'zhitia'
@@ -136,6 +137,30 @@ def main():
     ver = h.hexdigest()[:10]
     ix = OUT / 'index.html'
     ix.write_text(ix.read_text().replace('@V@', ver))
+    # Прегледът при споделяне — собствена страничка и широка картинка (spodelyane.py).
+    (OUT / 'og').mkdir(exist_ok=True)
+    spodelyane.nachalo(ROOT, OUT / 'og' / 'nachalo.jpg')
+    for m in range(1, 13):
+        n = sum(1 for z in spisak if z['m'] == m)
+        spodelyane.karta(ROOT, m, 'Жития на светиите', spodelyane.MES_I[m - 1],
+                         f'Том {["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII"][m - 1]}',
+                         f'За слушане: {n}' if n else 'За четене', OUT / 'og' / f'm{m:02d}.jpg')
+    poZ = {z['id']: z for z in spisak}
+    for f in sorted((OUT / 'tekst').glob('*/*.json')):
+        id_ = f'{f.parent.name}/{f.stem}'; d = json.loads(f.read_text()); m = int(f.parent.name[6:])
+        z = poZ.get(id_)
+        parvo = re.sub(r'<[^>]+>', '', next((h for k, h in d['b'] if k == 'p'), ''))
+        parvo = (parvo[:150].rsplit(' ', 1)[0] + '…') if len(parvo) > 150 else parvo
+        if z:
+            img = f'og/{f.parent.name}_{f.stem}.jpg'
+            spodelyane.karta(ROOT, m, 'Слово' if z['vid'] == 'slovo' else 'Житие', z['title'], z['pamet'],
+                             f'За слушане · {round(z["dur"] / 60)} мин.', OUT / img)
+            opis = f'За слушане · {round(z["dur"] / 60)} мин. · {z["pamet"]}. {parvo}'
+            title = z['title']
+        else:
+            img = f'og/m{m:02d}.jpg'; title = d['t']
+            opis = f'{d["p"]}. {parvo}' if d['p'] else parvo
+        spodelyane.stranica(OUT / 'c' / f'{id_}.html', id_, title, opis, spodelyane.SITE + img, bool(z))
     print(f'текстове за четене: {broi_t[0]}')
     print(f'четива: {len(spisak)}; {", ".join(z["id"] for z in spisak)}')
     if lipsi:

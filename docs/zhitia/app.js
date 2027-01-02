@@ -343,7 +343,9 @@ function medija() { if (!('mediaSession' in navigator) || !tek) return;
 $('spodeli').onclick = async () => {
   if (!tek) return;
   const otTuk = !zvuk.paused || zvuk.currentTime > 5;
-  const url = `${location.origin}${location.pathname}#/${tek.id}${otTuk && aktivno > 0 ? '/' + aktivno : ''}`;
+  // Собствената страничка на четивото (c/…html) — с неговия преглед във Viber/Facebook; тя препраща насам.
+  const baza = location.origin + location.pathname.replace(/index\.html$/, '');
+  const url = `${baza}c/${tek.id}.html${otTuk && aktivno > 0 ? '?i=' + aktivno : ''}`;
   try { if (navigator.share) { await navigator.share({ title: tek.title, text: `${tek.title} — за слушане`, url }); return; } } catch (e) { if (e.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(url); toast(otTuk && aktivno > 0 ? 'Линкът (от това място) е копиран' : 'Линкът е копиран'); }
   catch (e) { prompt('Копирай линка:', url); }

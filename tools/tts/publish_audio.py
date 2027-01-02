@@ -282,21 +282,27 @@ def otkliuchi(a, parts, old, assets, rel, hd, out):
     """Етап 1 от отключването (автора, 02.01.2027): до всяко `…x` в изданието — отключено
     копие. Качва се САМО ако местният файл е точно каченият (отпечатъкът в манифеста);
     иначе — спира: отключеното трябва да е същият звук, който приложението тегли."""
+    # ⚠ Източникът е КАЧЕНОТО шифровано `…x` (сваля се и се дешифрира), не местната папка: тя може
+    # да е по-нова от каченото (Разговори, c01: местният opus ≠ каченият) — а отключеното трябва да е
+    # точно звукът, който приложението вече тегли.
     up = rel['upload_url'].split('{')[0]
-    for p, x in parts.items():
-        o = old.get(p)
-        if not o:
-            print(f'  {p}: не е качена — пропуснах'); continue
-        for ext, kl in (('mp3', 'v'), ('json', 'v'), ('opus', 'lv')):
-            if o.get(kl) != x[kl]:
-                sys.exit(f'{p}: местният {ext} не е каченият ({x[kl]} ≠ {o.get(kl)}) — първо качи новото')
+    for p in old:
         for ext in ('mp3', 'json', 'opus'):
             name = f'{p}.{ext}'
             if name in assets:
                 continue
+            if f'{name}x' not in assets:
+                print(f'  {p}: няма {name}x в изданието — пропуснах'); continue
             if a.dry_run:
-                print(f'  би качил {name}'); continue
-            data = (out / name).read_bytes()
+                print(f'  би качил {name} (от {name}x)'); continue
+            r = requests.get(assets[f'{name}x']['url'], timeout=1800,
+                             headers={**hd, 'Accept': 'application/octet-stream'})
+            r.raise_for_status()
+            data = keystream_xor(r.content, f'{name}x')
+            if ext == 'json':
+                json.loads(data)                       # проверка, че ключът е верен
+            elif not (data[:3] == b'ID3' or data[:2] in (b'\xff\xfb', b'\xff\xf3', b'\xff\xf2') or data[:4] == b'OggS'):
+                sys.exit(f'{name}: след дешифриране не е звук — спирам')
             for attempt in range(4):
                 try:
                     r = requests.post(up, params={'name': name}, data=data, timeout=1800,
