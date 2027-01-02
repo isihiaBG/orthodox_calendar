@@ -256,13 +256,13 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 18px 160px; }
 .ms-leg { max-width: 820px; margin: 22px auto 0; color: var(--muted); font-size: 14px; display: flex; align-items: center; gap: 8px; font-style: italic; }
 .ms-leg svg, .sadarjanie svg { width: 16px; height: 16px; fill: var(--gold); flex: none; }
 .sadarjanie { max-width: 820px; margin: 8px auto 0; }
-.sadarjanie .den { display: grid; grid-template-columns: 74px 1fr; gap: 0 18px; padding: 14px 0; border-top: 1px solid var(--line); }
+.sadarjanie .den { display: grid; grid-template-columns: 74px 1fr; gap: 0 18px; padding: 9px 0; border-top: 1px solid var(--line); }
 .sadarjanie .den.dnes { background: linear-gradient(90deg, var(--hl), transparent 70%); border-radius: 10px; }
-.sadarjanie .dt { font-family: Tamburin, Charis, serif; font-size: 30px; line-height: 1; color: var(--gold); text-align: right; padding-top: 2px; }
-.sadarjanie .dt small { display: block; font-family: Charis, serif; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
+.sadarjanie .dt { font-family: Tamburin, Charis, serif; font-size: 26px; line-height: 1; color: var(--gold); text-align: right; padding-top: 2px; }
+.sadarjanie .dt small { display: block; font-family: Charis, serif; font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin-top: 2px; }
 .sadarjanie ul { list-style: none; margin: 0; padding: 0; }
-.sadarjanie li { padding: 4px 0; line-height: 1.4; font-size: 16.5px; color: var(--ink2); }
-.sadarjanie a { display: inline-flex; gap: 9px; align-items: baseline; color: var(--ink); text-decoration: none; font-weight: 700; }
+.sadarjanie li { padding: 2px 0 2px 1em; text-indent: -1em; line-height: 1.32; font-size: 16.5px; /* по-сбито (автора) */ color: var(--ink2); }
+.sadarjanie a { text-indent: 0; display: inline-flex; gap: 9px; align-items: baseline; color: var(--ink); text-decoration: none; font-weight: 700; }
 .sadarjanie a svg { transform: translateY(2px); }
 .sadarjanie a:hover span { text-decoration: underline; text-decoration-color: var(--gold2); }
 @media (max-width: 520px) { .sadarjanie .den { grid-template-columns: 52px 1fr; gap: 0 12px; } .sadarjanie .dt { font-size: 25px; } .sadarjanie li { font-size: 15.5px; } }
