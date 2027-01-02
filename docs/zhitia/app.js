@@ -24,7 +24,7 @@ function greshka(t) { for (const s of SEKCII) $(s).hidden = true; const g = $('g
 // Плейърът и кръглото копче „Слушай“ — едно от двете, изведено от (има ли запис, затворен ли е). Затвореното важи
 // и за следващите четива, докато човек не го отвори или не презареди страницата.
 let zatvoren = false, plMqsto = 0;                                   // plMqsto — докъде е бил записът при затварянето
-function plOpresni() { const ima = !!(tek && tek.audio); $('pleyar').hidden = !ima || zatvoren; $('pleyar').classList.remove('otiva');
+function plOpresni() { const ima = !!(tek && tek.audio); $('pleyar').hidden = !ima || zatvoren; $('pleyar').classList.remove('otiva'); $('tekst').classList.toggle('chetene', zatvoren);
   $('slushai').hidden = !(ima && zatvoren && !$('chetivo').hidden); if (!ima || zatvoren) $('kamChet').hidden = true; }
 
 // ── тема и шрифт (помнят се) ──────────────────────────────────────────
