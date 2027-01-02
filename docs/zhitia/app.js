@@ -73,14 +73,18 @@ function cfKam(i) { cfCel = Math.max(0, Math.min(11, i)); cancelAnimationFrame(c
   cfPoz += (cfCel - cfPoz) * 0.2; if (Math.abs(cfCel - cfPoz) < 0.002) cfPoz = cfCel; cfRisuvai(); if (cfPoz !== cfCel) cfRaf = requestAnimationFrame(krok); }; krok(); }
 function cfRisuvai() {
   const w = cfKarti[0].offsetWidth || 160;
+  // Стъпката назад — по ширината на екрана, за да се съберат всичките 12 (на телефон задните излизат извън него).
+  const shir = $('cf').offsetWidth || innerWidth;
+  const stapka = Math.max(w * 0.12, Math.min(w * 0.3, (shir * 0.5 * 0.9 - w * 0.62 - w * 0.35) / 10));
   cfKarti.forEach((k, i) => {
     const d = i - cfPoz, a = Math.abs(d), zn = Math.sign(d);
     // Централната — с лице; съседните — завъртени навътре и застъпени.
-    const x = a < 1 ? d * w * 0.62 : zn * (w * 0.62 + (a - 1) * w * 0.3);
+    const x = a < 1 ? d * w * 0.62 : zn * (w * 0.62 + (a - 1) * stapka);
     const ugal = -zn * Math.min(1, a) * 58, z = -Math.min(1, a) * w * 0.9 - Math.max(0, a - 1) * 8;
     k.style.transform = `translateX(${x}px) translateZ(${z}px) rotateY(${ugal}deg)`;
     k.style.zIndex = String(100 - Math.round(a * 10));
-    k.style.opacity = a > 5.5 ? '0' : '1'; k.style.setProperty('--tm', String(Math.min(0.25, a * 0.1)));
+    // Всичките 12 се виждат; задните влизат в сянка постепенно, но леко (автора): до 40 % за най-далечната.
+    k.style.setProperty('--tm', String(Math.min(0.4, a <= 1 ? a * 0.1 : 0.1 + (a - 1) * 0.03)));
     k.setAttribute('aria-selected', String(Math.round(cfPoz) === i));
   });
   const i = Math.max(0, Math.min(11, Math.round(cfPoz))), n = SPISAK.filter((z) => z.m === i + 1).length;

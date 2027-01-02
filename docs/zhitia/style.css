@@ -35,7 +35,7 @@
 
 * { box-sizing: border-box; min-width: 0; }
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: 84px; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.55 Charis, Georgia, serif;
+body { margin: 0; overflow-x: hidden; background: var(--bg); color: var(--ink); font: 400 16px/1.55 Charis, Georgia, serif;
   -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; font-kerning: normal;
   transition: background-color .4s var(--ease), color .4s var(--ease); }
 a { color: var(--gold); text-decoration-thickness: 1px; text-underline-offset: 3px; -webkit-tap-highlight-color: transparent; }
@@ -92,14 +92,14 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 18px 160px; }
   /* хоризонтът — на една трета от долния край на книгата (автора), не точно под нея */
   --hor: calc(18px + var(--w) * 1.547 * .667);
   position: relative; height: calc(var(--pod) + clamp(56px, 16vw, 96px)); perspective: 1000px; perspective-origin: 50% 40%;
-  margin: 30px -18px 0; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; outline: none;
+  margin: 30px calc(50% - 50vw) 0; width: 100vw; overflow: hidden; touch-action: pan-y; /* през целия екран — без ръбове отстрани */ user-select: none; -webkit-user-select: none; cursor: grab; outline: none;
   /* горе и долу — без граница: и двата края се стопяват във фона */
   background:
     radial-gradient(60% 70% at 50% 40%, var(--scena-svet), transparent 70%),
     linear-gradient(180deg, var(--bg) 0%, var(--scena-gore) 32%, var(--scena-sreda) var(--hor), var(--pod-gore) var(--hor),
       color-mix(in srgb, var(--pod-gore) 55%, var(--bg)) calc(var(--pod) + 10px), var(--bg) 100%);
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
-          mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); }
+  -webkit-mask-image: linear-gradient(90deg, transparent, rgba(0,0,0,.35) 8%, rgba(0,0,0,.8) 18%, #000 28%, #000 72%, rgba(0,0,0,.8) 82%, rgba(0,0,0,.35) 92%, transparent);
+          mask-image: linear-gradient(90deg, transparent, rgba(0,0,0,.35) 8%, rgba(0,0,0,.8) 18%, #000 28%, #000 72%, rgba(0,0,0,.8) 82%, rgba(0,0,0,.35) 92%, transparent); }
 .cf::after { content: ''; position: absolute; left: 0; right: 0; top: var(--hor); height: 1px; pointer-events: none;
   background: linear-gradient(90deg, transparent, var(--pod-liniq) 30%, var(--pod-liniq) 70%, transparent); }
 .cf:active { cursor: grabbing; }
