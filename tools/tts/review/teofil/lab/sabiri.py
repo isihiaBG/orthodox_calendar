@@ -1,4 +1,4 @@
-# Победителите от кръговете 9–16 (автора, 01–02.01.2027) → МЕСТАТА в главата: всяко изписване
+# Победителите от кръговете 9–17 (автора, 01–02.01.2027) → МЕСТАТА в главата: всяко изписване
 # се слага само там, където авторът го е отбелязал при слушането (belejki_udar_k1), не по цялата
 # глава. Изход: tools/tts/mesta_zhitia06_index_split_536.json (чете го azure_life.py).
 # Пускане: python3 sabiri.py   (таблицата за преглед — на екрана)
@@ -41,7 +41,7 @@ koren={(gol(w['duma']),w['izr']):[tuple(m) for m in w['mesta']] for w in V9}
 
 # Победителят по (дума, изречение): последният кръг със „Става“.
 pob={}
-for k in range(9,17):
+for k in range(9,18):
     V=json.load(open(f'{L}/k{k}/varianti.json')); O={}
     fn=[f for f in os.listdir(f'{L}/k{k}/otzivi') if 'final' in f][0]
     for l in open(f'{L}/k{k}/otzivi/{fn}'):
