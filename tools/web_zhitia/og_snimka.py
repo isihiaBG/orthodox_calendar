@@ -51,7 +51,8 @@ def main():
         im = Image.open(OUT / 'og' / 'nachalo.jpg')
         for r in (180, 192, 512):
             im.resize((r, r), Image.LANCZOS).save(OUT / f'ikona-{r}.png', optimize=True)
-        print('og/nachalo.jpg — снимка на сайта; ikona-180/192/512.png')
+        import spodelyane
+        print('og/nachalo.jpg — снимка на сайта; ikona-180/192/512.png; v=%s (%d страници)' % spodelyane.obnovi_og(OUT))
     finally:
         srv.shutdown(); (OUT / '_og.html').unlink(missing_ok=True); png.unlink(missing_ok=True)
 

@@ -163,6 +163,7 @@ def main():
             title = d['t']
             opis = f'{d["p"]}. {parvo}' if d['p'] else parvo
         spodelyane.stranica(OUT / 'c' / f'{id_}.html', id_, title, opis, spodelyane.SITE + img, bool(z))
+    print('картинка за споделяне: v=%s (%d страници)' % spodelyane.obnovi_og(OUT))
     print(f'текстове за четене: {broi_t[0]}')
     print(f'четива: {len(spisak)}; {", ".join(z["id"] for z in spisak)}')
     if lipsi:
