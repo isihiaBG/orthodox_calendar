@@ -303,3 +303,20 @@ a.chip { text-decoration: none; }
 .tekst .tl { color: var(--gold); font-style: italic; }
 .tekst i { font-style: italic; }
 
+
+/* „За приложението“ (za.html) — почти 1:1 с екрана в приложението (lib/about_screen.dart) */
+.za-str { max-width: 640px; padding: 28px 22px 90px; font-size: calc(19px * var(--fs, 1)); line-height: 1.45; color: var(--ink); }
+.za-logo { display: block; width: min(55vw, 240px); height: auto; margin: 0 auto 22px; }
+.za-str h1 { font-family: Tamburin, Charis, serif; font-weight: 400; font-size: 36px; line-height: 1.2; text-align: center; margin: 0; }
+.za-ver { text-indent: 0 !important; text-align: center !important; color: var(--muted); font-size: 13px; letter-spacing: .06em; margin: 8px 0 6px; min-height: 1.2em; }
+.za-vrazki { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 22px; margin: 0 0 26px; }
+.za-vrazki a { display: inline-flex; align-items: center; gap: 6px; color: var(--gold); text-decoration: none; font-size: 14.5px; padding: 6px 2px; }
+.za-vrazki svg { width: 16px; height: 16px; fill: currentColor; }
+.za-str p { text-align: justify; hyphens: auto; text-indent: 1.4em; margin: 0 0 20px; }
+.za-str p.bukvica { text-indent: 0; }
+.za-str p.m { font-style: italic; font-size: .92em; }
+.za-str p a { color: var(--gold); text-decoration: none; font-size: .9em; word-break: break-word; }
+.za-str p a:hover { text-decoration: underline; }
+.za-str h2 { font-family: Tamburin, Charis, serif; font-weight: 400; font-size: 28px; text-align: center; margin: 44px 0 20px; }
+.za-str .bukva { float: left; font-family: Bukvica, Charis, serif; font-size: 7.6em; line-height: .86; margin: .02em .06em -.05em 0; color: var(--wine); }
+.podnojie a { color: var(--gold); text-decoration: none; }

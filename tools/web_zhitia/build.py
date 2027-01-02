@@ -128,6 +128,8 @@ def main():
         im.save(OUT / 'covers' / f'{n:02d}.jpg', quality=82)       # без отражение — за съдържанието на месеца
     for f in SRC.iterdir():
         (shutil.copytree if f.is_dir() else shutil.copy2)(f, OUT / f.name)
+    # Емблемата за „За приложението“ (za.html) — като в приложението, но по-лека.
+    Image.open(ROOT / 'assets/icon_trans.png').resize((480, 480), Image.LANCZOS).save(OUT / 'icon_trans.png', optimize=True)
     # Версия в адресите (style.css?v=…, app.js?v=…, данните) — отпечатък на всичко сглобено; иначе
     # телефонът държи стария стил до 10 мин. (кешът на GitHub Pages; автора видя старите корици).
     h = hashlib.sha1()
@@ -136,31 +138,29 @@ def main():
             h.update(f.read_bytes())
     ver = h.hexdigest()[:10]
     ix = OUT / 'index.html'
-    ix.write_text(ix.read_text().replace('@V@', ver))
-    # Прегледът при споделяне — собствена страничка и широка картинка (spodelyane.py).
+    for ime in ('index.html', 'za.html'):
+        ix = OUT / ime
+        ix.write_text(ix.read_text().replace('@V@', ver))
+    # Прегледът при споделяне — собствена страничка за всяко четиво (заглавие и описание — негови);
+    # картинката е ЕДНА за целия сайт: квадратната снимка на началото (og_snimka.py, автора 02.01.2027).
     (OUT / 'og').mkdir(exist_ok=True)
-    # Началото: снимка на самия сайт (og_snimka.py, след сглобката); рисуваната е само резерва.
+    for f in (OUT / 'og').glob('*.jpg'):
+        if f.name != 'nachalo.jpg':
+            f.unlink()
     if not (OUT / 'og' / 'nachalo.jpg').exists():
         spodelyane.nachalo(ROOT, OUT / 'og' / 'nachalo.jpg')
-    for m in range(1, 13):
-        n = sum(1 for z in spisak if z['m'] == m)
-        spodelyane.karta(ROOT, m, 'Жития на светиите', spodelyane.MES_I[m - 1],
-                         f'Том {["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII"][m - 1]}',
-                         f'За слушане: {n}' if n else 'За четене', OUT / 'og' / f'm{m:02d}.jpg')
     poZ = {z['id']: z for z in spisak}
     for f in sorted((OUT / 'tekst').glob('*/*.json')):
         id_ = f'{f.parent.name}/{f.stem}'; d = json.loads(f.read_text()); m = int(f.parent.name[6:])
         z = poZ.get(id_)
         parvo = re.sub(r'<[^>]+>', '', next((h for k, h in d['b'] if k == 'p'), ''))
         parvo = (parvo[:150].rsplit(' ', 1)[0] + '…') if len(parvo) > 150 else parvo
+        img = 'og/nachalo.jpg'
         if z:
-            img = f'og/{f.parent.name}_{f.stem}.jpg'
-            spodelyane.karta(ROOT, m, 'Слово' if z['vid'] == 'slovo' else 'Житие', z['title'], z['pamet'],
-                             f'За слушане · {round(z["dur"] / 60)} мин.', OUT / img)
             opis = f'За слушане · {round(z["dur"] / 60)} мин. · {z["pamet"]}. {parvo}'
             title = z['title']
         else:
-            img = f'og/m{m:02d}.jpg'; title = d['t']
+            title = d['t']
             opis = f'{d["p"]}. {parvo}' if d['p'] else parvo
         spodelyane.stranica(OUT / 'c' / f'{id_}.html', id_, title, opis, spodelyane.SITE + img, bool(z))
     print(f'текстове за четене: {broi_t[0]}')

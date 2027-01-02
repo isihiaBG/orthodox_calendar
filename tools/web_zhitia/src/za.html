@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>За приложението — Православен календар</title>
+<meta name="description" content="Православен календар на български: приложение за телефон и уеб сайт с житията на светиите за четене и слушане. С отворен код, с некомерсиална, просветителска цел.">
+<meta property="og:title" content="За приложението — Православен календар">
+<meta property="og:description" content="Приложение и уеб сайт за православния църковен календар на български език — с отворен код, с некомерсиална, просветителска цел.">
+<meta property="og:image" content="https://isihiabg.github.io/orthodox_calendar/zhitia/og/nachalo.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="1200">
+<meta name="theme-color" content="#F2E7CF">
+<link rel="icon" href="../favicon.png">
+<link rel="apple-touch-icon" href="ikona-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css?v=@V@">
+<!--
+  „За приложението“ — почти 1:1 с екрана в приложението (lib/about_screen.dart, автора 02.01.2027),
+  с по-широки формулировки: важи и за приложението, и за уеб сайта. Достъпна от сайта (долу на
+  началото) и от страницата за сваляне (docs/index.html). ⚠ Промяна на текста в приложението →
+  и тук (и обратно); източниците са дължимо цитиране, не украса.
+-->
+<script>
+  try { const t = localStorage.getItem('zh_tema'); if (t) { document.documentElement.dataset.tema = t;
+    if (t === 'tamna') document.querySelector('meta[name=theme-color]').content = '#17120D'; } } catch (e) {}
+</script>
+</head>
+<body class="za">
+<header class="gore">
+  <div class="gore-in">
+    <a class="marka" href="./" aria-label="Жития и слова — начало">
+      <img src="../icon.png" alt="" width="34" height="34">
+      <span><b>Жития и слова</b><small>Православен календар</small></span>
+    </a>
+    <div class="kontroli">
+      <button type="button" class="ikb" id="tema" aria-label="Смени светлата и тъмната тема">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
+      </button>
+      <a class="svali" href="../">Свали приложението</a>
+    </div>
+  </div>
+</header>
+
+<main id="glavno" class="za-str">
+  <img class="za-logo" src="icon_trans.png" alt="" width="240" height="240">
+  <h1>Православен календар</h1>
+  <p class="za-ver" id="ver"></p>
+  <nav class="za-vrazki">
+    <a href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-9 9v6a3 3 0 0 0 3 3h2v-8H5v-1a7 7 0 0 1 14 0v1h-3v8h2a3 3 0 0 0 3-3v-6a9 9 0 0 0-9-9z"/></svg>Жития и слова</a>
+    <a href="../"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3h2v10.2l3.6-3.6 1.4 1.4-6 6-6-6 1.4-1.4 3.6 3.6zM5 19h14v2H5z"/></svg>Страница за сваляне</a>
+    <a href="#" id="spodeli"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16a3 3 0 0 0-2.4 1.2l-6.7-3.4a3 3 0 0 0 0-1.6l6.7-3.4A3 3 0 1 0 15 7l-6.7 3.4a3 3 0 1 0 0 3.2L15 17a3 3 0 1 0 3-1z"/></svg>Сподели</a>
+  </nav>
+
+  <p class="bukvica"><span class="bukva">П</span>риложение и уеб сайт за православния църковен календар на български език.
+    Приложението показва паметта на светиите, жития, тропари и кондаци за всеки ден, както по стар
+    (юлиански), така и по нов (григориански) стил, а сайтът предлага житията на светиите и словата за
+    четене и слушане. И двете са с отворен код и се разработват с некомерсиална, просветителска цел.</p>
+
+  <p>Създател е йером. Калиник (Пецев). Негов старец е архим. Евгений (Райков), под чието духовно
+    ръководство се наставлява от 1994 год. и до днес.</p>
+
+  <p class="m">Молим за прошка, ако се натъкнете тук на неточност или неудобство. С благодарност бихме
+    приели забележки и препоръки за подобряване на приложението и сайта:<br>
+    <a href="mailto:isihiaBG.orthodox.calendar@gmail.com">isihiaBG.orthodox.calendar@gmail.com</a></p>
+
+  <p class="m">Можете свободно да разгледате изходния код на приложението и сайта на следния адрес:<br>
+    <a href="https://github.com/isihiaBG/orthodox_calendar">github.com/isihiaBG/orthodox_calendar</a></p>
+
+  <p class="m">Приятно и спасително прекарване на времето с вдъхновяващите разкази от житията и
+    възпоменанията за нашите хубави православни празници!</p>
+
+  <h2>Използвани източници</h2>
+
+  <p class="m">Съдържанието на приложението и сайта е плод преди всичко на чужд труд, за който дължим и
+    признание, и благодарност.</p>
+
+  <p class="m"><a href="https://www.pravoslavieto.com/bible/">pravoslavieto.com/bible</a> — оттам са
+    Свещеното Писание на български език, житията на българските светии и голяма част от българските
+    текстове в „Молитвослов“ (молитви, канони, акатисти).</p>
+
+  <p class="m"><a href="https://azbyka.ru">azbyka.ru</a> — оттам са Свещеното Писание на
+    църковнославянски и чужди езици, житията на светиите по свт. Димитрий Ростовски, тропарите,
+    кондаците, молитвите и величанията, мислите на свт. Теофан Затворник и сентенциите на Оптинските
+    старци, словата на свт. Димитрий Ростовски, прп. Юстин (Попович) и свт. Йоан Златоуст, „Дни на
+    богослужението“ на прот. Григорий Дебольски, Типиконът, статиите за празниците и богослужебните
+    книги на църковнославянски. Под всяко библейско четиво стои и пряка връзка към същата глава в сайта.</p>
+
+  <p class="m"><a href="https://github.com/AlexandrKozlovskiy/OrthodoxCalendar">github.com/AlexandrKozlovskiy/OrthodoxCalendar</a>
+    — руското приложение „Православный календарь“ от Олександр Котюк с отворен код. Оттам са
+    взаимствани четивата в раздел „Справочник“, а също и устройството на дневния изглед с
+    разгъващите се секции.</p>
+
+  <p class="m">Ползвани са още: молитвеникът на Българската патриаршия (bg-patriarshia.bg), житията от
+    сайта на Софийската митрополия (mitropolia-sofia.org), pravoslavie.bg и dveri.bg; Канонникът на
+    изд. „Вертоград“, Великият канон на фондация „Свети Седмочисленици“ и Псалтирът по Септуагинта в
+    превод на инок Евтимий (Хинов); Ирмологият, Празничният и Общият миней и няколко служби и канони от
+    Псалтира с последования — от библиотеката orthlib.ru. Музиката в края на беседите (дудук) е от
+    Wikimedia Commons: изпълнения на I. Mazia и Ikuzusotnek (CC BY-SA 4.0) и на SERGO.TEL (CC BY 3.0).
+    Всяко четиво посочва своя източник накрая.</p>
+
+  <p class="m">Руските текстове са преведени машинно и след това редактирани. Шрифтовете за основния
+    текст и за църковнославянската графика — Charis SIL, Triodion и Monomakh — са със свободен лиценз
+    (SIL OFL).</p>
+</main>
+
+<script>
+  // Тема — същият ключ като сайта (zh_tema), за да не прескача при преминаване.
+  document.getElementById('tema').onclick = () => {
+    const h = document.documentElement, t = h.dataset.tema === 'tamna' ? '' : 'tamna';
+    if (t) h.dataset.tema = t; else delete h.dataset.tema;
+    document.querySelector('meta[name=theme-color]').content = t ? '#17120D' : '#F2E7CF';
+    try { localStorage.setItem('zh_tema', t); } catch (e) {}
+  };
+  // Последната версия на приложението — от update.json (пише го publish_app.py).
+  fetch('../update.json?x=' + Date.now()).then((r) => r.json()).then((u) => {
+    const v = u.version || (u.build ? '0.9.' + u.build : '');
+    if (v) document.getElementById('ver').textContent = 'Версия ' + v + (u.date ? ' · ' + u.date : '');
+  }).catch((e) => console.warn('update.json', e));
+  document.getElementById('spodeli').onclick = async (e) => {
+    e.preventDefault();
+    const d = { title: 'Православен календар', url: location.href.replace(/za\.html.*$/, '') };
+    try { if (navigator.share) await navigator.share(d); else { await navigator.clipboard.writeText(d.url); e.target.closest('a').lastChild.textContent = 'Линкът е копиран'; } }
+    catch (x) { if (x.name !== 'AbortError') console.warn(x); }
+  };
+</script>
+</body>
+</html>

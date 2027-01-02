@@ -47,7 +47,11 @@ def main():
         else:
             sys.exit('снимката остана празна — провери ръчно')
         Image.open(png).convert('RGB').save(OUT / 'og' / 'nachalo.jpg', quality=86, optimize=True, progressive=True)
-        print('og/nachalo.jpg — снимка на сайта')
+        # Същата картинка — и иконата при „Добави към началния екран“ / на десктопа (автора).
+        im = Image.open(OUT / 'og' / 'nachalo.jpg')
+        for r in (180, 192, 512):
+            im.resize((r, r), Image.LANCZOS).save(OUT / f'ikona-{r}.png', optimize=True)
+        print('og/nachalo.jpg — снимка на сайта; ikona-180/192/512.png')
     finally:
         srv.shutdown(); (OUT / '_og.html').unlink(missing_ok=True); png.unlink(missing_ok=True)
 

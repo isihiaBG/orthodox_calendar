@@ -121,10 +121,12 @@ STR = '''<!doctype html>
 <meta property="og:title" content="{t}">
 <meta property="og:description" content="{o}">
 <meta property="og:image" content="{img}">
-<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="1200">
 <meta property="og:url" content="{url}">
 <meta property="og:site_name" content="Жития и слова · Православен календар">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="../../ikona-180.png">
+<link rel="manifest" href="../../manifest.webmanifest">
 <meta name="theme-color" content="#F2E7CF">
 <meta http-equiv="refresh" content="0;url={cel}">
 <link rel="canonical" href="{url}">
