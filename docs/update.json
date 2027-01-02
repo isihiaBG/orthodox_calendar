@@ -1,12 +1,19 @@
 {
- "build": 2256,
- "apk": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2256.apk",
- "size": 132848865,
- "sha256": "39181ad81076575429bebe8d6a3e4239852486a1214204f09a1da9a59770cb96",
- "apk_gz": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2256.apk.gz",
- "gz_size": 117272464,
- "date": "2027-01-01",
+ "build": 2257,
+ "apk": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2257.apk",
+ "size": 132848957,
+ "sha256": "7d79f7c6a4d770f610c67984e06cfcc4c5183de1b842a4db597a82f60808b071",
+ "apk_gz": "https://github.com/isihiaBG/orthodox_calendar/releases/download/app-latest/pravoslaven-kalendar-2257.apk.gz",
+ "gz_size": 117270646,
+ "date": "2027-01-02",
  "news": [
+  {
+   "build": 2257,
+   "date": "2 януари 2027",
+   "items": [
+    "„Повест за покаянието на Теофил“ (23 юни): поправени седем ударения в записа и няколко места в превода."
+   ]
+  },
   {
    "build": 2256,
    "date": "1 януари 2027",
