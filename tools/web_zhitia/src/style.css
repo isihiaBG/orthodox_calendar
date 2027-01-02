@@ -108,7 +108,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 18px 160px; }
   border-radius: 3px 6px 6px 3px; background: #1a1a1a center/cover no-repeat; box-shadow: var(--shadow);
   -webkit-box-reflect: below 2px linear-gradient(transparent 78%, rgba(255,255,255,.14)); will-change: transform; }
 .cf-k::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: #05090c; opacity: var(--tm, 0); pointer-events: none; }
-.cf-k.prazen { filter: grayscale(.75); }
+/* празен месец — без посивяване (автора: „кориците избледняха“); значката „скоро“ стига */
 .cf-k .bel { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); white-space: nowrap; font-size: 12px; letter-spacing: .05em;
   padding: 3px 10px 3px 8px; border-radius: 20px; background: rgba(10,16,21,.8); color: #E2C47E; border: 1px solid rgba(226,196,126,.3);
   display: inline-flex; align-items: center; gap: 5px; z-index: 1; }

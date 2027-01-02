@@ -81,7 +81,7 @@ function cfRisuvai() {
     const ugal = -zn * Math.min(1, a) * 58, z = -Math.min(1, a) * w * 0.9 - Math.max(0, a - 1) * 8;
     k.style.transform = `translateX(${x}px) translateZ(${z}px) rotateY(${ugal}deg)`;
     k.style.zIndex = String(100 - Math.round(a * 10));
-    k.style.opacity = a > 5.5 ? '0' : '1'; k.style.setProperty('--tm', String(Math.min(0.55, a * 0.22)));
+    k.style.opacity = a > 5.5 ? '0' : '1'; k.style.setProperty('--tm', String(Math.min(0.25, a * 0.1)));
     k.setAttribute('aria-selected', String(Math.round(cfPoz) === i));
   });
   const i = Math.max(0, Math.min(11, Math.round(cfPoz))), n = SPISAK.filter((z) => z.m === i + 1).length;
@@ -208,7 +208,7 @@ function pametMqsto() { const s = performance.now(); if (s - pametT < 4000 || !t
   try { localStorage.setItem('zh_poz_' + tek.id, String(Math.floor(zvuk.currentTime))); } catch (e) {} }
 function medija() { if (!('mediaSession' in navigator) || !tek) return;
   navigator.mediaSession.metadata = new MediaMetadata({ title: tek.title, artist: 'Жития на светиите', album: MES[tek.m - 1],
-    artwork: [{ src: `covers/${String(tek.m).padStart(2, '0')}.jpg`, sizes: '360x557', type: 'image/jpeg' }] });
+    artwork: [{ src: `covers/${String(tek.m).padStart(2, '0')}.jpg`, sizes: '480x742', type: 'image/jpeg' }] });
   navigator.mediaSession.setActionHandler('seekbackward', () => $('nazad15').click());
   navigator.mediaSession.setActionHandler('seekforward', () => $('napred15').click()); }
 

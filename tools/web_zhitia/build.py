@@ -64,9 +64,9 @@ def main():
                            'dur': j['duration'], 'audio': f"{REL}/{b['release']}/{part}.mp3?v={x['v']}"})
     spisak.sort(key=lambda z: z['den'])
     (OUT / 'spisak.json').write_text(json.dumps(spisak, ensure_ascii=False, separators=(',', ':')))
-    for n in range(1, 13):                             # корици 360 px — бързо и на телефон
+    for n in range(1, 13):                             # корици 480 px — остри и на плътен екран
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(ROOT / f'assets/books_covers/{n:02d}.jpg'),
-                        '-vf', 'scale=360:-2', '-q:v', '4', str(OUT / 'covers' / f'{n:02d}.jpg')], check=True)
+                        '-vf', 'scale=480:-2', '-q:v', '3', str(OUT / 'covers' / f'{n:02d}.jpg')], check=True)
     for f in SRC.iterdir():
         (shutil.copytree if f.is_dir() else shutil.copy2)(f, OUT / f.name)
     print(f'четива: {len(spisak)}; {", ".join(z["id"] for z in spisak)}')
