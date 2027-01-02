@@ -165,7 +165,16 @@ function risuvaiTekst(paras) {
     const skrito = glava && bukvica && (tx === tek.title || tx === tek.pamet || zaglaviq === 0) && ++zaglaviq;
     const e = el(glava ? 'h2' : 'p'); if (skrito) e.hidden = true;
     if (!glava && bukvica) { e.className = 'bukvica'; bukvica = false; }
-    poP.get(p).forEach((i, k) => { const s = el('span', 's', bezBelejki(sents[i])); s.dataset.i = i; spanove[i] = s; if (k) e.append(' '); e.append(s); });
+    const buk = e.className === 'bukvica';
+    poP.get(p).forEach((i, k) => {
+      const tx = bezBelejki(sents[i]); let s;
+      // Буквицата — ПЪРВАТА БУКВА; отваряща кавичка пред нея виси вляво, в обикновен шрифт
+      // (както leadingQuote в lib/drop_cap.dart). ::first-letter взимаше и кавичката („«К“).
+      const m = buk && !k ? tx.match(/^([^\p{L}\d]*)([\p{L}\d])([\s\S]*)$/u) : null;
+      if (m) { s = el('span', 's'); if (m[1].trim()) s.append(el('span', 'kav', m[1].trim())); s.append(el('span', 'bukva', m[2]), m[3]); }
+      else s = el('span', 's', tx);
+      s.dataset.i = i; spanove[i] = s; if (k) e.append(' '); e.append(s);
+    });
     t.append(e);
   });
 }
